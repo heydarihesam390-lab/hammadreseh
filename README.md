@@ -21,7 +21,7 @@ The next release is coming soon.
 
 ## Language
 
-[فارسی | Persian README](README.fa.md)
+[Persian README](README.fa.md)
 
 ---
 
