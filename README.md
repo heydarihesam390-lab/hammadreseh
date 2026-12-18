@@ -1,19 +1,19 @@
 # HamMadreseh
 
-[English](README.md) · [Persian](README.fa.md) · [Live application](https://hammadreseh.vercel.app)
+[English](README.md) · [Persian README](README.fa.md) · [Live application](https://hammadreseh.vercel.app)
 
-**A cross-platform school companion for Windows 11, Android, iOS, and the web.** HamMadreseh brings schedules, homework, grades, attendance, announcements, study tracking, and school tools into one connected experience.
+**A cross-platform school companion for Windows 11, Android, iOS, and the web.** HamMadreseh brings schedules, homework, grades, attendance, announcements, study tracking, and role-based school tools into one connected experience.
 
 ## Applications
 
-| Platform | Technology | Status |
+| Target | Technology | Status and scope |
 |---|---|---|
-| Windows 11 | Native Windows application | Native desktop version. |
-| Web / PWA | React, TypeScript, Vite | Main cross-platform web application; installable and includes an offline app shell. |
-| Android | Capacitor, Android project | The current APK runs the web application. A fully native Android app is in development and will replace it. |
-| iOS | SwiftUI, Xcode | Separate native student app in [`ios/`](ios/). |
+| Native Windows 11 | WinUI 3 | Native Windows desktop application. |
+| Web / PWA | React 18, TypeScript, Vite | Main cross-platform web application; installable and includes an offline app shell. |
+| Android | Capacitor 7, Android project | The current APK runs the web application. A fully native Android app is in development and will replace it. |
+| Native iOS | SwiftUI, Xcode project | Separate native student app in [`ios/`](ios/); currently a student-focused first release. |
 
-The web application also offers selectable design languages inspired by Windows 11, Windows 10, Android / Material 3 Expressive, and iPhone. These are web implementations, not native applications. The Windows 11 native app and the SwiftUI iOS app are separate native experiences.
+The web application offers four selectable design languages over one shared codebase: **Windows 11**, **Windows 10**, **Android / Material 3 Expressive**, and an **iPhone-inspired design**. The iPhone web theme is a browser implementation, not a native iOS interface. The SwiftUI app in `ios/` is the separate native iOS application.
 
 ## Features
 
@@ -37,9 +37,9 @@ HamMadreseh/
 └── .github/workflows/   CI workflows
 ```
 
-- **Windows 11:** native desktop application.
+- **Windows 11:** native WinUI 3 desktop application.
 - **Web:** React, TypeScript, Vite, Motion, Lucide, and Supabase JS.
-- **Android:** current Capacitor-based package; a native Android application is under development.
+- **Android:** current Capacitor-based package around the web application; a native Android application is under development and will replace it.
 - **iOS:** SwiftUI application with its own Xcode project and tests.
 - **Backend:** Supabase Auth and PostgreSQL with row-level security (RLS), plus Edge Functions.
 
@@ -55,7 +55,7 @@ HamMadreseh/
 
 ### Android
 
-The current Android project is based on Capacitor. Open it in Android Studio and follow the project's Android build workflow. The native Android application is in development and will replace the current web-based APK.
+The current Android project is based on Capacitor. Open it in Android Studio and follow the project's Android build workflow. The native Android application is in development and will replace the current web-based APK. The project is under [`android/`](android/).
 
 ### Native iOS
 
@@ -75,7 +75,7 @@ Open [`ios/HammadresehIOS.xcodeproj`](ios/HammadresehIOS.xcodeproj) in Xcode. Se
 
 ## Verification and limitations
 
-The repository contains automated tests and documented browser checks, but not every platform has been verified on physical hardware. The web UI has been exercised in Chromium; the native iOS project requires an Xcode/macOS build to validate on an iOS simulator or device. Do not interpret a successful web build as proof that the Android or iOS targets build successfully.
+The repository contains automated tests and documented browser checks, but not every platform has been verified on physical hardware. The web UI has been exercised in Chromium; native platform projects require their respective development environments and devices or simulators for full validation. Do not interpret a successful web build as proof that the Windows, Android, or iOS targets build successfully.
 
 The native iOS app is currently student-focused. Staff workflows, the AI advisor, exam schedules, and school requests are not included in that first native release. Some web features are local-only or have simulated previews; see the in-app limitations and the documentation before relying on them in production.
 
