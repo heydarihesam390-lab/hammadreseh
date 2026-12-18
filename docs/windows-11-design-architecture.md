@@ -1,4 +1,7 @@
-# هم‌مدرسه — Windows 11 design architecture (Phase 0)
+# HamMadreseh — Windows 11 design architecture (Phase 0)
+
+[English](#) · [فارسی: راهنمای مستندات](README.fa.md) · [Project documentation index](README.md)
+
 
 Status: **proposal for approval.** Research and documentation only. No application code, CSS, dependencies, routing or other platform designs were changed in this phase.
 

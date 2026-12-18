@@ -1,5 +1,8 @@
 # هم‌مدرسه — iPhone design system (follows 7–9, superseded for icons, dock and glass by follow-up 12)
 
+[English](#) · [فارسی: راهنمای مستندات](README.fa.md) · [Project documentation index](README.md)
+
+
 > **Follow-up 12 (current state — read this first).** Where the older sections below disagree, this section wins.
 >
 > - **Icons: restored (follow-up 13).** The iPhone theme shows symbols again, from the Icons8 "Apple SF Symbols" family (sf-regular / sf-regular-filled, free PNG tier, 100 px), packed in `public/ios-symbols/sprite.png` and masked onto the Lucide `<svg>` elements (`src/styles/ds/iphone-symbols.css`, `src/ds/ios-symbol-map.ts`). These are Icons8 drawings, **not** Apple's files, and are not official Apple artwork. The exclusive-source rule of follow-up 12 was overridden by the user's explicit Icons8 instruction. Licence: free use needs a visible link to icons8.com; the restored credit is in Profile › درباره only, and the Icons8 licence asks for it on all pages that use the icons (open item). The andrewtavis/sf-symbols-online repo, phuocqb9/sf-symbols-online, brendanballon/sfsymbols-svg and wan-kong/sf-symbols-online all have no licence and contain Apple artwork; they are not used.

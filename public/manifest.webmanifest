@@ -1,28 +1,89 @@
 {
   "id": "/",
-  "name": "هم‌مدرسه — دستیار مدرسهٔ من",
+  "name": "HamMadreseh | هم‌مدرسه",
   "short_name": "هم‌مدرسه",
-  "description": "برنامهٔ کلاسی، تکالیف، نمره‌ها و پیام‌های مدرسه در یک برنامهٔ ساده و سریع.",
+  "description": "A school companion for schedules, homework, grades, attendance, and school updates. | همراه مدرسه برای برنامهٔ کلاسی، تکالیف، نمره‌ها، حضور و غیاب و اطلاعیه‌ها.",
   "lang": "fa-IR",
   "dir": "rtl",
   "start_url": "/?source=pwa",
   "scope": "/",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui"],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "any",
   "background_color": "#0F1220",
   "theme_color": "#0F1220",
-  "categories": ["education", "productivity"],
+  "categories": [
+    "education",
+    "productivity"
+  ],
   "icons": [
-    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
-    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
-    { "src": "/icons/monochrome-512.png", "sizes": "512x512", "type": "image/png", "purpose": "monochrome" }
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icons/monochrome-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "monochrome"
+    }
   ],
   "shortcuts": [
-    { "name": "برنامهٔ امروز", "short_name": "برنامه", "url": "/schedule", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "تکالیف", "short_name": "تکالیف", "url": "/homework", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "پیام‌ها", "short_name": "پیام‌ها", "url": "/messages", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+    {
+      "name": "Today’s schedule | برنامهٔ امروز",
+      "short_name": "برنامه",
+      "url": "/schedule",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Homework | تکالیف",
+      "short_name": "تکالیف",
+      "url": "/homework",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Messages | پیام‌ها",
+      "short_name": "پیام‌ها",
+      "url": "/messages",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ]
 }

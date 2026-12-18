@@ -1,24 +1,18 @@
-# COPYRIGHT & INTELLECTUAL PROPERTY NOTICE
+# Copyright and Intellectual Property Notice
 
-### PROPRIETARY WORK — ALL RIGHTS RESERVED
+[English](COPYRIGHT.md) · [فارسی](COPYRIGHT.fa.md)
 
-© 2026 Hesam Heydari. All Rights Reserved.
+## Proprietary work — all rights reserved
 
-نرم‌افزار HamMadreseh و کلیه حقوق مالکیت فکری قابل حمایت مرتبط با آن، به‌صورت انحصاری متعلق به صاحب حقوق این اثر است.
+© 2026 Hesam Heydari. All rights reserved.
 
-این اثر تحت حمایت قوانین و مقررات مربوط به مالکیت فکری و حقوق پدیدآورندگان قرار دارد. هیچ‌گونه مجوز، امتیاز یا حق بهره‌برداری از طریق دسترسی، مشاهده، دریافت، بررسی یا تعامل با این اثر به اشخاص ثالث اعطا نمی‌شود.
+HamMadreseh and the original project materials are proprietary works. To the extent permitted by applicable law, all rights in the project code, original designs, documentation, and original assets are reserved by the rights holder.
 
-هرگونه استفاده، نسخه‌برداری، بازتولید، اقتباس، بازنشر، انتشار، توزیع، انتقال، بهره‌برداری یا ایجاد آثار مشتق‌شده، تماماً یا جزئاً، بدون مجوز کتبی و قبلی صاحب حقوق، ممنوع است.
+Viewing, downloading, or accessing this public repository does **not** grant a licence or other permission to use, reproduce, adapt, publish, distribute, sublicense, or create derivative works from the protected parts of the project.
 
-هرگونه اقدام ناقض حقوق قانونی صاحب اثر، حسب مورد، می‌تواند موجب پیگیری حقوقی و مطالبه جبران خسارات از طریق مراجع ذی‌صلاح شود.
+Any such use requires prior written permission from the rights holder, unless a specific component is expressly identified as third-party material and governed by its own licence. Rights and obligations relating to third-party libraries, fonts, icons, trademarks, and other separately licensed materials remain subject to their respective terms.
 
-عدم درج نام صاحب اثر، تغییر قالب یا ساختار، ایجاد تغییرات ظاهری یا فنی و استفاده از روش‌های غیرمستقیم، به‌خودی‌خود موجب رفع مسئولیت ناشی از نقض حقوق قانونی نخواهد بود.
+Nothing in this notice claims ownership of third-party material or overrides a valid third-party licence. See the in-app **Copyrights** section for component-level licence and attribution information.
 
-کلیه حقوقی که صراحتاً و به‌صورت معتبر واگذار نشده‌اند، محفوظ باقی می‌مانند.
-
-**UNAUTHORIZED USE IS PROHIBITED.**
+**UNAUTHORIZED USE IS PROHIBITED.**  
 **ALL RIGHTS RESERVED.**
-
----
-
-این اعلامیه ناظر بر حقوق قابل حمایت متعلق به پدیدآورنده است و حقوق اشخاص ثالث، اجزای دارای مجوز مستقل، کتابخانه‌ها، قلم‌ها، نمادها و علائم تجاری را تغییر نمی‌دهد. برای جزئیات مجوزها و انتساب‌های اشخاص ثالث، بخش «کپی‌رایت‌ها» در برنامه را ببینید.

@@ -1,11 +1,13 @@
 # Multiple design systems: architecture report, plan and status
 
-Branch: `feature/design-systems` (baseline `a9d4fb3` on `main`).
-Full backup made before the work: `/home/user/backups/hammadreseh-before-design-systems.zip`.
+[English](#) · [فارسی: راهنمای مستندات](README.fa.md) · [Project documentation index](README.md)
+
+
+This document records the design-system refactor and its verification at the time it was performed. It is an engineering record, not a complete description of every later application change. The current repository also includes Supabase authentication, PostgreSQL-backed school records, Edge Functions, an Android project, and a separate native SwiftUI iOS app; those additions are documented in the root README.
 
 ## 1. Audit of the architecture as it was
 
-- **Stack:** Vite + React 18 + TypeScript (strict), `motion` (LazyMotion) and `lucide-react`. There is no backend. State lives in `lib/store.ts` (localStorage) and a small history router in `lib/router.tsx`.
+- **Original UI baseline:** Vite + React 18 + TypeScript (strict), `motion` (LazyMotion) and `lucide-react`. At the time of this initial design-system audit, the inspected UI state was primarily local (`lib/store.ts` / `localStorage`) with a history router in `lib/router.tsx`. The current product has since added Supabase-backed services; the original observation must not be read as a statement that the current application has no backend.
 - **Styles:** global CSS layered as `tokens.css → base.css → components.css → shell.css → screens.css`. Everything reads `--md-sys-*` colour tokens and `--shape-*` radii. Theme and accent are attributes on `<html>`, set before first paint by `index.html`.
 - **Shell:** `components/shell.tsx` held the Material TopAppBar, NavigationBar (<600px) and NavigationRail/Drawer (≥600 / ≥1200), chosen with media queries.
 - **Overlays:** `components/overlays.tsx` held BottomSheet (drag), Dialog, Menu and Snackbar, with M3 springs written directly in the file.

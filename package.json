@@ -33,5 +33,6 @@
     "typescript": "^5.9.3",
     "vite": "^5.4.21",
     "vitest": "^2.1.9"
-  }
+  },
+  "description": "Cross-platform school companion for web, Android, and native iOS — React, TypeScript, SwiftUI, and Supabase."
 }

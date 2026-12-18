@@ -1,75 +1,48 @@
-# تغییرات
+# Changelog
 
-> قاعدهٔ نسخه: بخش سوم نسخه (عدد آخر) از ۰ تا ۹ است. وقتی به ۱۰ برسد، صفر می‌شود و بخش دوم یکی زیاد می‌شود (مثلاً ۴.۷.۹ ← ۴.۸.۰).
+[English](CHANGELOG.md) · [فارسی](CHANGELOG.fa.md)
+
+This file records notable changes to HamMadreseh. It is not a guarantee that every listed feature is available on every platform.
 
 ## 4.8.0
 
-### فرم ثبت نمره
-- فلش فیلدهای «نوع نمره» و «درس» از لبهٔ کادر فاصله گرفت.
-- نمره و سقف نمره زیر دو فیلد بالایی هم‌تراز شدند و «از» دقیقاً وسط آن‌ها قرار دارد.
-- دکمه‌های «افزودن» و «ذخیره» مثل دکمه‌های اصلی برنامه (آبی، تمام‌عرض) شدند.
+### Grade entry and grade types
+- Improved alignment and spacing in the grade-entry form.
+- Standardized the Add and Save actions with the app's full-width primary button style.
+- Added grouped grade types for classroom work and exams, including class grades, activities, questions, exams, monthly tests, midterms, and term exams.
+- Grade types are displayed in grade lists and student academic details.
+- Added the database migration `supabase/grade-kind.sql`. Existing grades without a type remain unchanged until edited.
 
-### نوع نمره
-- انتخاب نوع نمره همان کنترل انتخاب درس است: لیست سیستمی دستگاه با دو گروه «کلاسی» و «امتحانی».
-- چیدمان فرم افزودن نمره: ردیف اول «نوع نمره» و «درس»، ردیف دوم نمره و سقف، ردیف سوم عنوان و تاریخ، و دکمهٔ «افزودن» در ردیف پایین و تمام‌عرض. فرم ویرایش هم همین ترتیب را دارد.
+### Student academic details
+- Each subject in the academic tab can expand to show its grade title, date, and score.
+- Separated Grades and Points into distinct home-screen cards.
+- Added a printable A4 student report with grade summaries, averages, points, lateness, and attendance details.
 
-### نوع نمره (الزامی)
-- هر نمره باید یک نوع داشته باشد: نمره کلاسی، فعالیت کلاسی، پرسش، امتحان، آزمون ماهانه، آزمون میان ترم، آزمون ترم اول و آزمون ترم دوم.
-- انتخاب نوع در فرم ثبت و ویرایش نمره به‌صورت گروه‌بندی‌شده انجام می‌شود: «کلاسی» و «امتحانی».
-- در فهرست نمره‌ها و در ریز نمره‌های وضعیت دانش‌آموز، نوع هر نمره نمایش داده می‌شود.
-- نمره‌های قدیمی بدون نوع باقی می‌مانند؛ با هر ویرایش باید نوع انتخاب شود.
-- نیازمند اجرای `supabase/grade-kind.sql` در پایگاه داده.
+### Deputy access and student profiles
+- Expanded the educational deputy's access to the student and class data needed for academic oversight, reports, announcements, attendance, exam schedules, and requests.
+- Account management for teachers and deputies remains an administrator-only action.
+- Added a full student profile for administrators and deputies, including student and guardian details, emergency contacts, and staff notes.
+- Restricted full profile details to authorized staff roles through database policies.
+- Added in-app student creation with a generated initial password and an optional first-login password-change prompt.
+- Profile change history records changed field names, not the previous or new field values.
 
-### وضعیت دانش‌آموز
-- در تب «تحصیلی»، هر درس یک فلش دارد. با زدن آن، همهٔ نمره‌های همان درس (عنوان، تاریخ و نمره) نمایش داده می‌شود.
-
-### معاون آموزشی: دسترسی کامل
-- معاون آموزشی همان دسترسی‌های مدیر را دارد: نمره و امتیاز همهٔ دانش‌آموزان، وضعیت دانش‌آموزان، گزارش کلاس، اطلاعیه‌ها، حضور و غیاب، برنامهٔ امتحانی و درخواست‌ها، و گزارش کامل چاپی دانش‌آموز.
-- مدیریت حساب‌ها (معلم و معاون) همچنان فقط با مدیر است.
-- تغییر در پایگاه داده: سیاست‌های دسترسی جدول‌های دانش‌آموز و کلاس، حضور و غیاب، نمره، امتیاز، پیام‌ها و اطلاعیه‌ها برای معاون آموزشی هم باز شدند (فایل `supabase/education-deputy-parity.sql`).
-
-### پروفایل کامل دانش‌آموز (مدیر و معاونان)
-- بخش «مشخصات کامل» در صفحهٔ دانش‌آموز: مشخصات دانش‌آموز، پدر، مادر، سرپرست و تماس اضطراری و یادداشت کارکنان.
-- مدیر و هر دو نوع معاون می‌توانند ببینند و ویرایش کنند. معلم و دانش‌آموز این اطلاعات را نمی‌بینند؛ محدودیت در پایگاه داده اعمال شده است.
-- افزودن دانش‌آموز از داخل برنامه، با طراحی مخصوص هر سیستم. نام کاربری = کد ملی و رمز اولیه به‌صورت خودکار ساخته و یک‌بار نمایش داده می‌شود.
-- پیشنهاد تغییر رمز پس از اولین ورود (اجباری نیست).
-- تغییرات پروفایل دانش‌آموز در تاریخچه ثبت می‌شود (نام و مقدارها ذخیره نمی‌شوند، فقط نام فیلدها).
-
-### نمره و امتیاز در کارت‌های جدا
-- در صفحهٔ اصلی، «نمره‌ها» و «امتیازها» کارت‌های جدا شدند. هر کارت صفحهٔ خودش را باز می‌کند.
-- کارت‌های صفحهٔ اصلی معاونان بر اساس نوع معاون (آموزشی یا پرورشی) چیده شده‌اند.
-
-### گزارش وضعیت دانش‌آموز
-- گزارش کامل چاپی: خلاصهٔ امتیاز و غیبت، معدل کل، معدل، بالاترین و پایین‌ترین نمره و رتبه در هر درس، ریز امتیازها و ریز تاخیر و غیبت، در یک برگ A4.
-
-### اصلاحات
-- رفع خطای تب پروفایل: صفحه‌هایی که از صفحهٔ اصلی باز می‌شوند، دیگر با زدن تب «پروفایل» دوباره باز نمی‌شوند.
+### Fixes
+- Fixed a profile-tab navigation issue that could reopen a screen already launched from the home page.
 
 ## 4.7.60
 
-### مشاور هم‌مدرسه (جدید)
-- صفحهٔ چت مشاور برای دانش‌آموزان اضافه شد. پیام‌ها فقط در همان صفحه هستند و ذخیره نمی‌شوند.
-- دکمهٔ مشاور در صفحه‌های «مطالعه»، «گزارش مطالعه»، «تکالیف» و «نمره‌ها» اضافه شد.
-- تنظیمات مشاور در نوار بالا قرار گرفت: اجازهٔ دسترسی به داده‌ها و پاک کردن گفتگو.
-- اجازهٔ دسترسی: در اولین ورود، دانش‌آموز تصمیم می‌گیرد. بدون اجازه، داده‌ای به مشاور فرستاده نمی‌شود.
-- طراحی برای هر سیستم:
-  - **اندروید:** چیدمان الهام‌گرفته از Gemini با رنگ‌های تم، کادر نوشتن کپسولی و فهرست قابلیت‌ها.
-  - **آیفون:** نوار بالا و کادر نوشتن شیشه‌ای، دکمهٔ ارسال آبی، فهرست قابلیت‌ها در گوشه.
-  - **ویندوز:** ظاهر ساده با گوشه‌های صاف.
-- لوگوها و نام تجاری شرکت‌های دیگر در صفحهٔ مشاور استفاده نشده‌اند.
+### AI study advisor
+- Added an optional student-facing advisor chat to the web application.
+- Added a consent step before sharing permitted context with the advisor, plus controls to review access and clear the conversation.
+- Added advisor entry points from Study, Study Reports, Homework, and Grades.
+- Added the Supabase `student-advisor` Edge Function, configured to call the selected OpenRouter model.
+- Added visible error reporting for advisor service failures.
 
-### سرویس هوش مصنوعی
-- تابع `student-advisor` در Supabase اضافه شد. درخواست‌ها را با OpenRouter (مدل `openai/gpt-4o-mini`) پردازش می‌کند.
-- پیش‌درخواست CORS پاسخ داده می‌شود.
-- اگر سرویس خطا بدهد، کد و متن خطا در صفحه نشان داده می‌شود.
-
-### تغییرات دیگر
-- بخش کپی‌رایت و توضیحات مالکیت فکری به‌روز شد (نسخهٔ صاحب مخزن).
-- برنامهٔ هفتگی کلاس‌ها: هر کلاس برنامهٔ جدا دارد.
-
-### تغییرات فنی
-- صفحه‌های مشاور از توکن‌های طراحی برنامه استفاده می‌کنند و در لایت و دارک مود کار می‌کنند.
-- دیپلوی آخر: کامیت `ed1ffb0` (برای رفع مسدود شدن دیپلوی به‌خاطر هویت کامیت).
+### Other changes
+- Added class-specific weekly timetables.
+- Updated the intellectual-property notice and in-app attribution section.
+- Aligned advisor screens with the shared design tokens and light/dark themes.
 
 ## 4.7.0
-- نسخهٔ قبلی.
+
+Previous baseline release.
