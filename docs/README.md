@@ -8,16 +8,16 @@ This directory contains architecture notes, platform audits, feature comparisons
 
 | Document | Purpose |
 |---|---|
-| [Design systems plan](design-systems-plan.md) | Shared architecture and current status of the four web design languages. |
-| [iPhone design system](iphone-design-system.md) | iPhone-inspired **web** theme, iOS HIG research, implementation decisions, and browser verification. It is not the native SwiftUI app. |
-| [iPhone icon audit](iphone-icon-audit.md) | Icon sourcing, licensing notes, and the iPhone theme's current icon presentation. |
-| [Windows 11 design architecture](windows-11-design-architecture.md) | Research and proposal for the Windows 11 web theme. The document labels proposals and unverified assumptions; it is not proof that every proposal shipped. |
+| [Design systems plan](design-systems-plan.md) · [فارسی](design-systems-plan.fa.md) | Shared architecture and current status of the four web design languages. |
+| [iPhone design system](iphone-design-system.md) · [فارسی](iphone-design-system.fa.md) | iPhone-inspired **web** theme, iOS HIG research, implementation decisions, and browser verification. It is not the native SwiftUI app. |
+| [iPhone icon audit](iphone-icon-audit.md) · [فارسی](iphone-icon-audit.fa.md) | Icon sourcing, licensing notes, and the iPhone theme's current icon presentation. |
+| [Windows 11 design architecture](windows-11-design-architecture.md) · [فارسی](windows-11-design-architecture.fa.md) | Research and proposal for the Windows 11 web theme. The document labels proposals and unverified assumptions; it is not proof that every proposal shipped. |
 | [QA scripts](qa-scripts/README.md) | How to run the retained Playwright checks and what each script covers. |
 | [Feature comparison](dayamooz-comparison.md) | A repository-based feature snapshot compared with Dayamooz. |
 
 ## Language editions
 
-The project overview, native iOS guide, changelog, copyright notice, and feature comparison provide English and Persian editions. Technical implementation records use English as the primary documentation language; Persian product labels shown in code or screenshots are retained as UI text, not translated identifiers.
+The project overview, native iOS guide, changelog, copyright notice, and feature comparison provide English and Persian editions. Long-form technical reports remain English-first. Persian companion summaries are provided for the main architecture and platform-audit documents; code identifiers and Persian UI labels are retained as written.
 
 ## Important distinctions
 
