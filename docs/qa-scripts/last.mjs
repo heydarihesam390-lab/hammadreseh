@@ -1,0 +1,15 @@
+import { chromium } from 'playwright';
+const b = await chromium.launch();
+const ctx = await b.newContext({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 1.5, colorScheme: 'light' });
+const p = await ctx.newPage();
+const errs = []; p.on('pageerror', e => errs.push(e.message));
+await p.goto('http://localhost:4173/profile', { waitUntil: 'networkidle' });
+await p.getByText('بازنشانی داده‌های نمایشی').click(); await p.waitForTimeout(600);
+await p.screenshot({ path: 'shots/z-dialog.png' });
+await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+console.log('dialog closed', await p.$('[role=dialog]') === null);
+await ctx.setOffline(true); await p.evaluate(() => window.dispatchEvent(new Event('offline'))); await p.waitForTimeout(500);
+await p.goto('http://localhost:4173/messages', { waitUntil: 'domcontentloaded' }).catch(()=>{}); await p.waitForTimeout(1000);
+await p.screenshot({ path: 'shots/z-offline.png' });
+console.log('ERR', errs.join('\n'));
+await b.close();

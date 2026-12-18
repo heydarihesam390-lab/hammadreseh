@@ -1,0 +1,30 @@
+import { chromium } from 'playwright';
+const base = 'http://localhost:4173';
+const b = await chromium.launch();
+const ctx = await b.newContext({ viewport: { width: 412, height: 915 }, colorScheme: 'dark', reducedMotion: 'reduce' });
+const p = await ctx.newPage();
+const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type()==='error') errs.push(m.text()); });
+await p.goto(base + '/schedule', { waitUntil: 'networkidle' });
+console.log(JSON.stringify(await p.$$eval('.btn-group > button', els => els.map(e => getComputedStyle(e).borderRadius))));
+const man = await p.evaluate(async () => { const l = document.querySelector('link[rel=manifest]'); const r = await fetch(l.href); return r.json(); });
+console.log('manifest', JSON.stringify(man).slice(0, 400));
+await p.waitForFunction(() => navigator.serviceWorker?.controller || navigator.serviceWorker.ready.then(() => true), null, { timeout: 10000 });
+await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(800);
+console.log('controlled', await p.evaluate(() => !!navigator.serviceWorker.controller));
+console.log('caches', JSON.stringify(await p.evaluate(async () => { const out = {}; for (const k of await caches.keys()) out[k] = (await (await caches.open(k)).keys()).length; return out; })));
+await ctx.setOffline(true);
+await p.goto(base + '/messages', { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(1200);
+console.log('offline /messages title:', await p.title(), '| h1:', await p.$eval('h1', e => e.textContent).catch(() => 'none'), '| offline pill:', await p.$('.offline-pill') !== null);
+await p.screenshot({ path: 'shots/offline-app.png' });
+// navigate to uncached detail chunk while offline
+await p.goto(base + '/grades', { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(1500);
+await p.screenshot({ path: 'shots/offline-grades.png' });
+console.log('grades h1:', await p.$eval('h1', e => e.textContent).catch(() => 'none'));
+// keyboard: tab focus visible
+await ctx.setOffline(false);
+await p.goto(base + '/', { waitUntil: 'networkidle' });
+for (let i = 0; i < 4; i++) await p.keyboard.press('Tab');
+console.log('focused:', await p.evaluate(() => document.activeElement?.outerHTML.slice(0, 120)));
+await p.screenshot({ path: 'shots/focus.png' });
+console.log('ERR', errs.join('\n'));
+await b.close();

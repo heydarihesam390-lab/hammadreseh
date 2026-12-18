@@ -1,0 +1,24 @@
+import { chromium } from 'playwright';
+const [,, ds, w, h, scheme='dark'] = process.argv;
+const mobile = +w < 600;
+const b = await chromium.launch();
+const ctx = await b.newContext({ viewport: { width: +w, height: +h }, colorScheme: scheme, hasTouch: mobile, isMobile: mobile, locale: 'fa-IR' });
+await ctx.addInitScript((d) => { if (!localStorage.getItem('hm:prefs')) localStorage.setItem('hm:prefs', JSON.stringify({ designSystem: d, deviceKind: d.startsWith('windows') ? 'desktop' : 'mobile', v: 2 })); }, ds);
+const p = await ctx.newPage();
+const errors = [];
+p.on('pageerror', e => errors.push('pageerror: ' + e.message));
+const shot = (n) => p.screenshot({ path: `shots/ov-${ds}-${w}-${n}.png` });
+await p.goto('http://localhost:4173/homework', { waitUntil: 'networkidle' });
+await p.waitForTimeout(700);
+await shot('homework');
+// sheet: FAB opens personal reminder sheet
+await p.click(ds === 'iphone' ? '.ios-glass-group button[aria-label="افزودن یادآور شخصی"]' : '.fab'); await p.waitForTimeout(700); await shot('sheet');
+await p.keyboard.press('Escape'); await p.waitForTimeout(500);
+await p.goto('http://localhost:4173/homework/hw-math-sets', { waitUntil: 'networkidle' }); await p.waitForTimeout(600);
+await p.click('[aria-label="گزینه‌های بیشتر"]'); await p.waitForTimeout(500); await shot('menu');
+await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+await p.goto('http://localhost:4173/profile', { waitUntil: 'networkidle' }); await p.waitForTimeout(600);
+await p.click('text=بازنشانی داده‌های نمایشی'); await p.waitForTimeout(600); await shot('dialog');
+await p.click('.dialog-actions .btn:last-child'); await p.waitForTimeout(700); await shot('snack');
+console.log(ds, errors.join('\n') || 'ok');
+await b.close();

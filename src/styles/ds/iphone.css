@@ -1,0 +1,1490 @@
+/* ==========================================================================
+   iPhone — a web interpretation of the iOS 26 HIG (Liquid Glass era)
+   Grouped backgrounds, system tint colours, large titles, inset grouped lists,
+   a floating glass tab bar (sidebar on wide screens), capsule controls.
+
+   This is CSS, not Apple's Liquid Glass. backdrop-filter gives blur + saturation;
+   it cannot refract, lens or adapt like the native material. The rules below
+   follow the HIG's intent instead (Materials, updated 2025-09-09):
+     • glass only on the functional layer — tab bar, sidebar, navigation-bar
+       controls, floating buttons, menus, alerts and toasts;
+     • content (grades, attendance, homework, reports, messages, forms…) stays on
+       opaque grouped surfaces;
+     • "regular" glass is the default; "clear" is reserved for controls over rich
+       media and always gets a dimming layer (none of our screens needs it today);
+     • Reduce Transparency and Increase Contrast swap glass for opaque fills.
+   Every selector is scoped to html[data-ds='iphone'] or to .ios-* classes that
+   only the iPhone shell renders, so nothing leaks into the other design languages.
+   ========================================================================== */
+
+/* Persian text keeps Vazirmatn (the project font). The face below is the very same
+   Arabic-script subset file fontsource already ships, registered under a second
+   name with an Arabic-only unicode-range. Persian glyphs therefore stay in
+   Vazirmatn while Latin text and digits fall through to the platform UI font
+   (San Francisco on Apple devices via -apple-system). No SF font file is bundled. */
+@font-face {
+  font-family: 'HM Persian';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('../../../node_modules/@fontsource-variable/vazirmatn/files/vazirmatn-arabic-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC;
+}
+
+html[data-ds='iphone'] {
+  --font-sans: 'HM Persian', -apple-system, BlinkMacSystemFont, 'Vazirmatn Variable', 'Vazirmatn', system-ui, sans-serif;
+  --ios-tab-h: 56px;
+  --ios-tab-inset: 14px;
+  --nav-bar-h: calc(var(--ios-tab-h) + var(--ios-tab-inset));
+  --app-bar-h: 52px;
+  --rail-w: calc(112px + 16px);
+  --rail-w-expanded: calc(260px + 16px);
+  --icon-stroke: 2;
+  --state-hover: 0.05;
+  --state-focus: 0;
+  --state-pressed: 0;
+  overscroll-behavior-y: auto;
+
+  --shape-xs: 6px;
+  --shape-sm: 10px;
+  --shape-md: 12px;
+  --shape-lg: 20px;
+  --shape-lg-inc: 22px;
+  --shape-xl: 26px;
+  --shape-xl-inc: 30px;
+  --shape-2xl: 34px;
+  /* Capsule: stays a capsule when Dynamic-Type-like text scaling makes a control taller. */
+  --ios-r-capsule: 999px;
+  /* Motion: one ease-out curve for spatial changes (our own approximation, not an Apple-published curve;
+     the same curve is used by the Motion profile in src/ds/motion.ts). */
+  --ios-ease: cubic-bezier(0.32, 0.72, 0, 1);
+  /* One motion scale for the dock and its parts (values, not per-component guesses). */
+  --ios-dur-fast: 160ms;   /* colour, opacity, press feedback */
+  --ios-dur-base: 320ms;   /* label collapse, small moves */
+  --ios-dur-dock: 280ms;   /* dock geometry: width, height, padding, radius, translate */
+
+  --type-display-l: 700 calc(2.5rem * var(--text-scale)) / 1.2 var(--font-sans);
+  --type-display-s: 700 calc(2.125rem * var(--text-scale)) / 1.25 var(--font-sans);
+  --type-headline-l: 700 calc(2.125rem * var(--text-scale)) / 1.25 var(--font-sans);
+  --type-headline-m: 700 calc(1.75rem * var(--text-scale)) / 1.3 var(--font-sans);
+  --type-headline-s: 700 calc(1.375rem * var(--text-scale)) / 1.35 var(--font-sans);
+  --type-title-l: 600 calc(1.25rem * var(--text-scale)) / 1.4 var(--font-sans);
+  --type-title-m: 600 calc(1.0625rem * var(--text-scale)) / 1.5 var(--font-sans);
+  --type-title-s: 600 calc(0.9375rem * var(--text-scale)) / 1.5 var(--font-sans);
+  --type-body-l: 400 calc(1.0625rem * var(--text-scale)) / 1.65 var(--font-sans);
+  --type-body-m: 400 calc(0.9375rem * var(--text-scale)) / 1.6 var(--font-sans);
+  --type-body-s: 400 calc(0.8125rem * var(--text-scale)) / 1.5 var(--font-sans);
+  --type-label-l: 500 calc(0.9375rem * var(--text-scale)) / 1.4 var(--font-sans);
+  --type-label-m: 500 calc(0.8125rem * var(--text-scale)) / 1.35 var(--font-sans);
+  --type-label-s: 500 calc(0.6875rem * var(--text-scale)) / 1.3 var(--font-sans);
+}
+
+/* ---------- Grouped system backgrounds ---------- */
+html[data-ds='iphone'][data-theme='dark'] {
+  --ios-background: #000000;
+  --ios-surface: #000000;
+  --ios-surface-dim: #000000;
+  --ios-surface-bright: #2c2c2e;
+  --ios-surface-container-lowest: #000000;
+  --ios-surface-container-low: #1c1c1e;
+  --ios-surface-container: #1c1c1e;
+  --ios-surface-container-high: #2c2c2e;
+  --ios-surface-container-highest: #3a3a3c;
+  --ios-on-surface: #ffffff;
+  --ios-on-surface-variant: #a1a1a8;
+  --ios-outline: #8e8e93;
+  --ios-outline-variant: #38383a;
+  --ios-secondary-container: #2c2c2e;
+  --ios-on-secondary-container: #ffffff;
+  --ios-error: #ff453a;
+  --ios-on-error: #ffffff;
+  --ios-inverse-surface: #2c2c2e;
+  --ios-inverse-on-surface: #ffffff;
+  --ios-fill: rgb(118 118 128 / 0.24);
+  --ios-fill-strong: rgb(118 118 128 / 0.36);
+  --ios-separator: rgb(84 84 88 / 0.65);
+  --ios-tertiary-label: rgb(235 235 245 / 0.3);
+  --ios-highlight: #3a3a3c;
+  --ios-green: #30d158;
+  --ios-thumb: #636366;
+  --glass-tint: 30 30 32;
+  --glass-alpha: calc(0.45 + var(--glass-amt, 0.5) * 0.47);
+  --glass-overlay-alpha: calc(0.74 + var(--glass-amt, 0.5) * 0.23);
+  --glass-clear-alpha: 0.18;
+  --glass-edge: rgb(255 255 255 / 0.14);
+  --glass-spec: rgb(255 255 255 / 0.12);
+  --glass-shadow: 0 10px 30px rgb(0 0 0 / 0.45);
+  --ios-sheet-bg: #1c1c1e;
+}
+html[data-ds='iphone'][data-theme='light'] {
+  --ios-background: #f2f2f7;
+  --ios-surface: #f2f2f7;
+  --ios-surface-dim: #e5e5ea;
+  --ios-surface-bright: #ffffff;
+  --ios-surface-container-lowest: #ffffff;
+  --ios-surface-container-low: #ffffff;
+  --ios-surface-container: #ffffff;
+  --ios-surface-container-high: #ffffff;
+  --ios-surface-container-highest: #e5e5ea;
+  --ios-on-surface: #000000;
+  --ios-on-surface-variant: #6c6c70;
+  --ios-outline: #8e8e93;
+  --ios-outline-variant: #d1d1d6;
+  --ios-secondary-container: #e9e9eb;
+  --ios-on-secondary-container: #000000;
+  --ios-error: #d70015;
+  --ios-on-error: #ffffff;
+  --ios-inverse-surface: #ffffff;
+  --ios-inverse-on-surface: #000000;
+  --ios-fill: rgb(120 120 128 / 0.12);
+  --ios-fill-strong: rgb(120 120 128 / 0.2);
+  --ios-separator: rgb(60 60 67 / 0.29);
+  --ios-tertiary-label: rgb(60 60 67 / 0.3);
+  --ios-highlight: #d1d1d6;
+  --ios-green: #34c759;
+  --ios-thumb: #ffffff;
+  --glass-tint: 250 250 252;
+  --glass-alpha: calc(0.5 + var(--glass-amt, 0.5) * 0.44);
+  --glass-overlay-alpha: calc(0.76 + var(--glass-amt, 0.5) * 0.21);
+  --glass-clear-alpha: 0.22;
+  --glass-edge: rgb(255 255 255 / 0.7);
+  --glass-spec: rgb(255 255 255 / 0.8);
+  --glass-shadow: 0 10px 30px rgb(0 0 0 / 0.12);
+  --ios-sheet-bg: #ffffff;
+}
+
+/* ---------- System tint colours (accent → closest iOS system colour) ----------
+   Light values use Apple's higher-contrast variants so tinted text stays legible. */
+/* Default accent is Apple system blue (#007AFF in light mode). */
+html[data-ds='iphone'][data-theme='dark'] { --ios-primary: #0a84ff; --ios-on-primary: #fff; }
+html[data-ds='iphone'][data-theme='light'] { --ios-primary: #007aff; --ios-on-primary: #fff; }
+html[data-ds='iphone'][data-theme='dark'][data-accent='blue'] { --ios-primary: #0a84ff; --ios-on-primary: #fff; }
+html[data-ds='iphone'][data-theme='light'][data-accent='blue'] { --ios-primary: #0066d6; }
+html[data-ds='iphone'][data-theme='dark'][data-accent='cyan'] { --ios-primary: #64d2ff; --ios-on-primary: #000; }
+html[data-ds='iphone'][data-theme='light'][data-accent='cyan'] { --ios-primary: #0071a4; }
+html[data-ds='iphone'][data-theme='dark'][data-accent='teal'] { --ios-primary: #40cbe0; --ios-on-primary: #000; }
+html[data-ds='iphone'][data-theme='light'][data-accent='teal'] { --ios-primary: #00788a; }
+html[data-ds='iphone'][data-theme='dark'][data-accent='green'] { --ios-primary: #30d158; --ios-on-primary: #000; }
+html[data-ds='iphone'][data-theme='light'][data-accent='green'] { --ios-primary: #248a3d; }
+html[data-ds='iphone'][data-theme='dark'][data-accent='lime'] { --ios-primary: #a6d94a; --ios-on-primary: #000; }
+html[data-ds='iphone'][data-theme='light'][data-accent='lime'] { --ios-primary: #4e7d11; }
+html[data-ds='iphone'][data-theme='dark'][data-accent='amber'] { --ios-primary: #ffd60a; --ios-on-primary: #000; }
+html[data-ds='iphone'][data-theme='light'][data-accent='amber'] { --ios-primary: #946200; }
+html[data-ds='iphone'][data-theme='dark'][data-accent='orange'] { --ios-primary: #ff9f0a; --ios-on-primary: #000; }
+html[data-ds='iphone'][data-theme='light'][data-accent='orange'] { --ios-primary: #c93400; }
+html[data-ds='iphone'][data-theme='dark'][data-accent='brown'] { --ios-primary: #ac8e68; --ios-on-primary: #000; }
+html[data-ds='iphone'][data-theme='light'][data-accent='brown'] { --ios-primary: #7f6545; }
+html[data-ds='iphone'][data-theme='dark'][data-accent='rose'] { --ios-primary: #ff375f; --ios-on-primary: #fff; }
+html[data-ds='iphone'][data-theme='light'][data-accent='rose'] { --ios-primary: #d30f45; }
+html[data-ds='iphone'][data-theme='dark'][data-accent='magenta'] { --ios-primary: #e45ce9; --ios-on-primary: #000; }
+html[data-ds='iphone'][data-theme='light'][data-accent='magenta'] { --ios-primary: #a12fa8; }
+html[data-ds='iphone'][data-theme='dark'][data-accent='violet'] { --ios-primary: #bf5af2; --ios-on-primary: #000; }
+html[data-ds='iphone'][data-theme='light'][data-accent='violet'] { --ios-primary: #8944ab; }
+html[data-ds='iphone'][data-theme='dark'][data-accent='slate'] { --ios-primary: #98989d; --ios-on-primary: #000; }
+html[data-ds='iphone'][data-theme='light'][data-accent='slate'] { --ios-primary: #6c6c70; }
+html[data-ds='iphone'] {
+  /* primary-container / on-primary-container are set in the "iOS idioms" block below. */
+  --ios-inverse-primary: var(--ios-primary);
+}
+
+[data-ds='iphone'] body { background: var(--ios-surface); -webkit-tap-highlight-color: transparent; }
+[data-ds='iphone'] .lucide { stroke-width: var(--icon-stroke); }
+[data-ds='iphone'] :focus-visible { outline: 3px solid color-mix(in srgb, var(--ios-primary) 70%, transparent); outline-offset: 2px; }
+[data-ds='iphone'] .ripple-wave { display: none; }
+[data-ds='iphone'] .ripple::before { display: none; }
+
+/* ---------- Material roles ----------
+   --mat-nav      regular glass: tab bar, sidebar, nav-bar buttons/groups, FAB
+   --mat-overlay  regular glass, denser: menus, alerts, toasts (text-heavy)
+   --mat-clear    clear glass + --mat-dim: only for controls over photos/video
+   --mat-content  opaque: every content surface (cards, lists, sheets, fields)  */
+html[data-ds='iphone'] {
+  --mat-blur: blur(18px) saturate(1.8);
+  --mat-nav: rgb(var(--glass-tint) / var(--glass-alpha));
+  --mat-overlay: rgb(var(--glass-tint) / var(--glass-overlay-alpha));
+  --mat-clear: rgb(var(--glass-tint) / var(--glass-clear-alpha));
+  --mat-dim: rgb(0 0 0 / 0.35);
+  --mat-content: var(--ios-surface-container);
+  --mat-edge: inset 0 0 0 0.5px var(--glass-edge), inset 0 1px 0 var(--glass-spec);
+}
+
+/* Regular glass (navigation layer & floating controls only). */
+html[data-ds='iphone'] .glass {
+  background: var(--mat-nav);
+  -webkit-backdrop-filter: var(--mat-blur);
+  backdrop-filter: var(--mat-blur);
+  box-shadow: var(--mat-edge), var(--glass-shadow);
+}
+/* Clear glass — HIG: only over media-rich content, with a dimming layer behind it. */
+html[data-ds='iphone'] .glass-clear {
+  background: linear-gradient(var(--mat-clear), var(--mat-clear)), var(--mat-dim);
+  -webkit-backdrop-filter: var(--mat-blur);
+  backdrop-filter: var(--mat-blur);
+  box-shadow: var(--mat-edge);
+  color: #fff;
+}
+/* Never stack glass on glass: controls inside a glass container are plain. */
+html[data-ds='iphone'] .glass .glass { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html[data-ds='iphone'] .glass { background: rgb(var(--glass-tint) / 0.96); }
+}
+
+/* ---------- Floating tab bar (dock) ----------
+   Each tab is its symbol with the Persian label below it (+ badge). One container, one item set,
+   two presentations:
+     expanded (top of the page)  — full-width capsule, 56px, symbol + label;
+     compact  (after scrolling)  — the same five symbols, labels collapsed, 48px tall (44px targets),
+                                   6/7 of the expanded width (same oval proportion), never wider than the bar.
+   Only presentation changes; no item is hidden, moved or made untappable, and --nav-bar-h stays
+   the same, so page content never shifts. */
+.ios-tabbar {
+  position: fixed;
+  z-index: var(--z-nav);
+  inset-inline: calc(var(--ios-tab-inset) + var(--safe-left)) calc(var(--ios-tab-inset) + var(--safe-right));
+  bottom: max(var(--safe-bottom), 10px);
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  transition: transform var(--ios-dur-dock) var(--ios-ease), opacity var(--ios-dur-base) linear;
+}
+.ios-tabbar[data-hidden='true'] { transform: translateY(calc(100% + 24px)); opacity: 0; }
+.ios-tabbar-glass {
+  --dock-pad: 4px;
+  --dock-tab-pad: 8px;
+  --dock-compact-pad: 2px;
+  --dock-compact-tab-pad: 6px;
+  pointer-events: auto;
+  display: flex;
+  width: 100%;
+  --dock-max: 460px;
+  max-width: var(--dock-max);
+  height: var(--ios-tab-h);
+  padding: var(--dock-pad);
+  border-radius: calc(var(--ios-tab-h) / 2);
+  overflow: hidden;
+  transition: width var(--ios-dur-dock) var(--ios-ease), height var(--ios-dur-dock) var(--ios-ease), padding var(--ios-dur-dock) var(--ios-ease), border-radius var(--ios-dur-dock) var(--ios-ease);
+}
+.ios-tab {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 44px; /* HIG minimum target; the compact measurement reserves the same floor */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: var(--dock-tab-pad);
+  border-radius: calc((var(--ios-tab-h) - 8px) / 2);
+  color: var(--ios-on-surface);
+  transition: transform var(--ios-dur-fast) ease-out, padding var(--ios-dur-dock) var(--ios-ease), border-radius var(--ios-dur-dock) var(--ios-ease);
+}
+.ios-tab:active { transform: scale(0.95); }
+.ios-tab-inner { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; white-space: nowrap; }
+/* Labels collapse (width + opacity) in the compact state; the icon never moves. */
+.ios-tab-label { font: 600 12px/1.2 var(--font-sans); white-space: nowrap; overflow: hidden; max-width: 96px; max-height: 15px; transition: max-width var(--ios-dur-base) var(--ios-ease), max-height var(--ios-dur-base) var(--ios-ease), opacity var(--ios-dur-fast) linear; }
+/* Compact: the label takes no width, height or gap, so the symbol is centred in its 44px target. */
+.ios-tabbar[data-compact='true'] .ios-tab-label { max-width: 0; max-height: 0; opacity: 0; }
+.ios-tabbar[data-compact='true'] .ios-tab-inner { gap: 0; }
+/* Selected: lens + heavier label (not colour alone). Monochrome bar, no accent colour. */
+.ios-tab[aria-current='page'] .ios-tab-label { font-weight: 800; }
+.ios-tab-lens { position: absolute; inset: 0; border-radius: inherit; background: var(--ios-fill-strong); z-index: -1; }
+/* Symbol + badge sit in a fixed-height well so the expanded and compact layouts share one icon position. */
+.ios-tab-icon { position: relative; display: grid; place-items: center; height: 26px; }
+.ios-tab-icon svg { width: 25px; height: 25px; }
+.ios-tab-icon .badge { position: absolute; top: -4px; inset-inline-end: -10px; }
+.ios-tab-icon .badge.dot { top: 1px; inset-inline-end: -3px; }
+/* Compact: 50px tall (expanded 56px), 3/4 of the expanded width, 24px symbols. Still a capsule
+   (radius = half the height). Each tab is 46px tall, so the 44px HIG touch target is kept with
+   the 2px pill padding plus the tab's own hit area (no invisible hit extension needed). */
+.ios-tabbar[data-compact='true'] .ios-tabbar-glass {
+  --dock-pad: var(--dock-compact-pad);
+  --dock-tab-pad: var(--dock-compact-tab-pad);
+  width: calc(min(100%, var(--dock-max)) * 3 / 4);
+  height: 50px;
+  border-radius: 25px;
+}
+.ios-tabbar[data-compact='true'] .ios-tab { min-width: 46px; border-radius: 23px; }
+.ios-tabbar[data-compact='true'] .ios-tab-icon { height: 24px; }
+.ios-tabbar[data-compact='true'] .ios-tab-icon svg { width: 24px; height: 24px; }
+
+/* Optional liquidGL refraction (src/ds/useLiquidGlass.ts). The lens target is this empty span;
+   liquidGL draws into a canvas it inserts behind the dock (pointer-events: none). Only after the
+   library reports init (data-lgl="on") does the CSS glass step aside — before that, on failure,
+   or with the setting off, the CSS glass above is the dock's material, unchanged. */
+.ios-tabbar-glass { position: relative; }
+.ios-dock-lens { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+.ios-tabbar > canvas { pointer-events: none !important; }
+/* The glass colour (var(--mat-nav): theme + slider) stays and composites over the lens canvas;
+   only the CSS blur is replaced by the lens's refraction + frost. */
+html[data-ds='iphone'] .ios-tabbar[data-lgl='on'] .ios-tabbar-glass {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  isolation: isolate;
+}
+@media (min-width: 600px) { .ios-tabbar { display: none; } }
+
+/* ---------- Sidebar (iPad-style, floating glass) ---------- */
+.ios-sidebar { display: none; }
+@media (min-width: 600px) {
+  html[data-ds='iphone'] { --nav-bar-h: 0px; }
+  .ios-sidebar {
+    position: fixed;
+    z-index: var(--z-nav);
+    top: calc(8px + var(--safe-top));
+    bottom: calc(8px + var(--safe-bottom));
+    inset-inline-start: calc(8px + var(--safe-right));
+    width: 112px;
+    padding: 12px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    border-radius: 26px;
+    overflow: hidden;
+  }
+}
+@media (min-width: 1200px) {
+  .ios-sidebar[data-expanded='true'] { width: 260px; padding: 14px 12px; }
+}
+.ios-sb-head { display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 10px; }
+.ios-sb-title { display: none; font: var(--type-title-l); font-weight: 700; color: var(--ios-on-surface); }
+.ios-sb-toggle { display: none; min-height: 36px; padding-inline: 10px; place-items: center; border-radius: 18px; color: var(--ios-primary); font: 600 15px/1 var(--font-sans); }
+.ios-sb-toggle:active { background: var(--ios-fill); }
+@media (min-width: 1200px) {
+  .ios-sb-toggle { display: grid; }
+  .ios-sidebar[data-expanded='true'] .ios-sb-head { flex-direction: row; justify-content: flex-start; padding-inline: 6px 0; }
+  .ios-sidebar[data-expanded='true'] .ios-sb-title { display: block; flex: 1; }
+}
+.ios-sb-items { display: flex; flex-direction: column; gap: 4px; }
+.ios-sb-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 48px;
+  padding-inline: 8px;
+  border-radius: 14px;
+  color: var(--ios-on-surface);
+  font: var(--type-body-l);
+}@media (hover: hover) and (pointer: fine) {
+.ios-sb-item:hover { background: var(--ios-fill); }
+}
+.ios-sb-item[aria-current='page'] { background: var(--ios-primary); color: var(--ios-on-primary); }
+.ios-sb-icon { position: relative; display: grid; place-items: center; }
+.ios-sb-icon svg { width: 22px; height: 22px; }
+.ios-sb-icon .badge { position: absolute; top: -6px; inset-inline-end: -10px; }
+.ios-sb-label { flex: 0 1 auto; min-width: 0; font: 600 13px/1.25 var(--font-sans); text-align: center; white-space: normal; overflow-wrap: anywhere; }
+.ios-sb-item .badge { position: static; flex: none; }
+@media (min-width: 1200px) {
+  .ios-sidebar[data-expanded='true'] .ios-sb-item { justify-content: space-between; min-height: 44px; }
+  .ios-sidebar[data-expanded='true'] .ios-sb-label { flex: 1; font: var(--type-body-l); text-align: start; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+
+/* ---------- Navigation bar ---------- */
+.ios-navbar {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-app-bar);
+  padding-top: var(--safe-top);
+  transition: background-color 200ms linear;
+}
+.ios-navbar.scrolled {
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--ios-surface) 88%, transparent) 55%, color-mix(in srgb, var(--ios-surface) 0%, transparent));
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent);
+  mask-image: linear-gradient(to bottom, #000 70%, transparent);
+}
+.ios-navbar-row {
+  display: grid;
+  grid-template-columns: minmax(44px, 1fr) auto minmax(44px, 1fr);
+  align-items: center;
+  gap: 8px;
+  min-height: var(--app-bar-h);
+  padding: 4px calc(12px + var(--safe-right)) 4px calc(12px + var(--safe-left));
+  max-width: var(--content-max);
+  margin-inline: auto;
+}
+.ios-nav-side { display: flex; align-items: center; justify-content: flex-start; min-width: 0; }
+.ios-nav-side.end { justify-content: flex-end; }
+.ios-nav-title { font: var(--type-title-m); color: var(--ios-on-surface); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; transform: translateY(4px); transition: opacity 180ms linear, transform 220ms ease-out; }
+.ios-nav-title[data-show='true'] { opacity: 1; transform: none; }
+.ios-large-title { padding: 2px var(--page-gutter) 8px; }
+.ios-large-title h1 { font: var(--type-headline-l); color: var(--ios-on-surface); }
+.ios-large-title p { font: var(--type-body-m); color: var(--ios-on-surface-variant); margin-top: 2px; }
+
+.ios-glass-btn { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--ios-on-surface); transition: transform 140ms ease-out; }
+.ios-glass-btn svg { width: 24px; height: 24px; }
+.ios-glass-btn:active { transform: scale(0.9); }
+.ios-glass-group { display: inline-flex; align-items: center; height: 44px; padding-inline: 2px; border-radius: var(--ios-r-capsule); }
+.ios-glass-group:empty { display: none; }
+.ios-glass-group .icon-btn { width: 40px; height: 40px; color: var(--ios-on-surface); }
+.ios-glass-group .icon-btn-wrap .badge { top: 2px; inset-inline-end: 2px; }
+
+/* Shared bars reused by custom headers (home, chat). */
+[data-ds='iphone'] .top-bar { background: transparent; }
+[data-ds='iphone'] .top-bar.scrolled {
+  background: color-mix(in srgb, var(--ios-surface) 86%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: none;
+}
+[data-ds='iphone'] .top-bar .top-bar-back {
+  background: rgb(var(--glass-tint) / var(--glass-alpha));
+  -webkit-backdrop-filter: blur(18px) saturate(1.8);
+  backdrop-filter: blur(18px) saturate(1.8);
+  box-shadow: inset 0 0 0 0.5px var(--glass-edge), inset 0 1px 0 var(--glass-spec), var(--glass-shadow);
+  width: 44px;
+  height: 44px;
+}
+[data-ds='iphone'] .top-bar-back svg { width: 24px; height: 24px; }
+[data-ds='iphone'] .large-title h1 { font: var(--type-headline-l); }
+
+/* ---------- Layout offsets ---------- */
+[data-ds='iphone'] .app-main { padding-bottom: calc(var(--nav-bar-h) + var(--safe-bottom) + 12px); }
+@media (min-width: 600px) {
+  [data-ds='iphone'] .app-main { padding-bottom: var(--safe-bottom); }
+}
+
+/* ---------- Controls ---------- */
+[data-ds='iphone'] .icon-btn { color: var(--ios-primary); background: transparent; transition: opacity 120ms linear; }
+[data-ds='iphone'] .icon-btn:active { opacity: 0.4; }
+[data-ds='iphone'] .icon-btn.filled { background: var(--ios-primary); color: var(--ios-on-primary); }
+[data-ds='iphone'] .icon-btn.tonal { background: var(--ios-fill); color: var(--ios-primary); }
+
+[data-ds='iphone'] .btn { min-height: 44px; border-radius: var(--ios-r-capsule); font: var(--type-title-m); transition: opacity 120ms linear, transform 140ms ease-out; padding-inline: 20px; }
+[data-ds='iphone'] .btn:active:not([disabled]) { opacity: 0.6; border-radius: var(--ios-r-capsule); }
+[data-ds='iphone'] .btn-filled { background: var(--ios-primary); color: var(--ios-on-primary); box-shadow: none; }
+/* Disabled: grey fill + tertiary label, so a Save that can't be used yet looks unavailable
+   (previously the filled style above out-ranked components.css's .btn[disabled]). */
+html[data-ds='iphone'] .btn[disabled] { background: var(--ios-fill); color: var(--ios-tertiary-label); box-shadow: none; cursor: default; }
+html[data-ds='iphone'] :is(.btn-text, .btn-outlined)[disabled] { background: transparent; }
+/* Secondary pill (Apple "Cancel" style): grey fill, label colour. */
+[data-ds='iphone'] .btn-tonal { background: var(--ios-fill); color: var(--ios-on-surface); }
+[data-ds='iphone'] .btn-outlined { background: var(--ios-fill); color: var(--ios-primary); box-shadow: none; border: 0; }
+[data-ds='iphone'] .btn-text { color: var(--ios-primary); padding-inline: 12px; font-weight: 400; }
+[data-ds='iphone'] .btn-sm { min-height: 44px; border-radius: var(--ios-r-capsule); font: var(--type-label-l); padding-inline: 14px; }
+[data-ds='iphone'] .btn-lg { min-height: 50px; border-radius: var(--ios-r-capsule); font: var(--type-title-m); }
+
+[data-ds='iphone'] .chip { min-height: 44px; border-radius: var(--ios-r-capsule); background: var(--ios-fill); box-shadow: none; color: var(--ios-on-surface); font: var(--type-label-l); }
+[data-ds='iphone'] .chip.selected { background: var(--ios-primary); color: var(--ios-on-primary); }
+[data-ds='iphone'] .chip.selected > svg:first-child { display: none; }
+[data-ds='iphone'] .chip-count { background: transparent; color: inherit; opacity: 0.75; }
+
+/* Segmented control for both ButtonGroup and Tabs. */
+[data-ds='iphone'] .btn-group,
+[data-ds='iphone'] .tabs { gap: 0; padding: 3px; border: 0; border-radius: var(--ios-r-capsule); background: var(--ios-fill); }
+[data-ds='iphone'] .btn-group > button,
+[data-ds='iphone'] .btn-group > button:first-child,
+[data-ds='iphone'] .btn-group > button:last-child,
+[data-ds='iphone'] .tab {
+  min-height: 44px;
+  height: auto;
+  border-radius: var(--ios-r-capsule);
+  background: transparent;
+  color: var(--ios-on-surface);
+  font: var(--type-label-l);
+  font-weight: 600;
+  box-shadow: none;
+  transition: background-color 200ms ease-out;
+}
+[data-ds='iphone'] .btn-group > button svg { width: 16px; height: 16px; }
+[data-ds='iphone'] .btn-group > button[aria-checked='true'],
+[data-ds='iphone'] .btn-group > button[aria-selected='true'],
+[data-ds='iphone'] .tab[aria-selected='true'] { background: var(--ios-thumb); color: var(--ios-on-surface); box-shadow: 0 3px 8px rgb(0 0 0 / 0.12), 0 0 0 0.5px rgb(0 0 0 / 0.04); border-radius: var(--ios-r-capsule); }
+[data-ds='iphone'] .tab-indicator { display: none; }
+[data-ds='iphone'] .tabs { margin-inline: var(--page-gutter); }
+
+/* Switch — iOS 26 proportions: 64×28 capsule track, 38×24 white capsule thumb
+   inset 2px; grey when off, system green when on, no glyph (state = thumb side
+   + colour). While pressed the thumb grows (~1.35×) beyond the track and turns
+   glass-like (HIG Materials: toggles adopt Liquid Glass during interaction). */
+[data-ds='iphone'] .switch { width: 64px; height: 28px; border-radius: 14px; background: var(--ios-fill-strong); box-shadow: none; overflow: visible; transition: background-color 220ms ease-out; }
+[data-ds='iphone'] .switch-handle,
+[data-ds='iphone'] .switch:active .switch-handle,
+[data-ds='iphone'] .switch[aria-checked='true'] .switch-handle {
+  width: 38px;
+  height: 24px;
+  border-radius: 12px;
+  inset-inline-start: 2px;
+  background: #fff;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.16), 0 0.5px 1px rgb(0 0 0 / 0.08);
+  transform: translateY(-50%);
+  transition: transform 300ms var(--ios-ease), background-color 160ms linear, box-shadow 160ms linear;
+}
+[data-ds='iphone'] .switch-handle svg { display: none; }
+[data-ds='iphone'] .switch[aria-checked='true'] { background: var(--ios-green); }
+[data-ds='iphone'] .switch[aria-checked='true'] .switch-handle { transform: translateY(-50%) translateX(calc(var(--sw-dir) * 22px)); }
+
+/* Inset grouped lists with hairline separators. */
+[data-ds='iphone'] .list-group { gap: 0; border-radius: var(--shape-xl); overflow: hidden; background: var(--ios-surface-container); }
+[data-ds='iphone'] .list-item,
+[data-ds='iphone'] .list-group > .list-item:first-child,
+[data-ds='iphone'] .list-group > .list-item:last-child { border-radius: 0; background: var(--ios-surface-container); min-height: 52px; padding-block: 10px; position: relative; }
+[data-ds='iphone'] .list-group > .list-item + .list-item::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  inset-inline: 0;
+  height: 0.5px;
+  background: var(--ios-separator);
+}
+/* Only rows with a leading icon start their separator after the icon. */
+[data-ds='iphone'] .list-group > .list-item + .list-item:has(> .li-leading:first-child)::after { inset-inline: 56px 0; }
+[data-ds='iphone'] .list-item:is(button, a):active { background: var(--ios-highlight); }
+[data-ds='iphone'] .li-headline { font: var(--type-body-l); font-weight: 400; }
+[data-ds='iphone'] .li-supporting { font: var(--type-body-s); color: var(--ios-on-surface-variant); }
+[data-ds='iphone'] .li-trailing > svg { width: 18px; height: 18px; color: var(--ios-tertiary-label); stroke-width: 2.5; }
+/* Settings-style icon tiles: small filled squircle with a white glyph. */
+[data-ds='iphone'] .li-icon-tile { width: 30px; height: 30px; border-radius: 8px; background: var(--ios-primary); color: var(--ios-on-primary); }
+[data-ds='iphone'] .li-icon-tile svg { width: 18px; height: 18px; }
+[data-ds='iphone'] .settings-title { font: var(--type-body-s); color: var(--ios-on-surface-variant); margin: var(--space-6) 16px var(--space-2); }
+
+[data-ds='iphone'] .card { border-radius: var(--shape-xl); box-shadow: none; }
+[data-ds='iphone'] .card-outlined { background: var(--ios-surface-container); box-shadow: none; border: 0; }
+[data-ds='iphone'] .divider { background: var(--ios-separator); height: 0.5px; }
+
+[data-ds='iphone'] .field { border-radius: 12px; background: var(--ios-surface-container); box-shadow: none; }
+[data-ds='iphone'] .field:focus-within { box-shadow: 0 0 0 2px color-mix(in srgb, var(--ios-primary) 55%, transparent); }
+[data-ds='iphone'] .field label { color: var(--ios-on-surface-variant); }
+/* Inside sheets the field surface equalled the sheet surface (#fff / #1c1c1e), so fields had no
+   visible boundary until focused. Use the system fill there, like an iOS text field in a sheet. */
+html[data-ds='iphone'] .sheet .field { background: var(--ios-fill); }
+
+[data-ds='iphone'] .check-ring { border-width: 1.5px; }
+[data-ds='iphone'] .lin-progress { height: 4px; border-radius: 2px; background: var(--ios-fill); }
+
+/* FAB → one round glass button above the trailing end of the tab bar. It never
+   expands into a labelled pill: a wide floating capsule would cover list text and
+   compete with the tab bar. The visible label moves to aria-label/title. */
+[data-ds='iphone'] .fab,
+[data-ds='iphone'] .fab.collapsed {
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  gap: 0;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--mat-nav);
+  -webkit-backdrop-filter: var(--mat-blur);
+  backdrop-filter: var(--mat-blur);
+  box-shadow: var(--mat-edge), var(--glass-shadow);
+  color: var(--ios-primary);
+  bottom: calc(var(--nav-bar-h) + var(--safe-bottom) + 14px);
+}
+[data-ds='iphone'] .fab svg { width: 26px; height: 26px; }
+[data-ds='iphone'] .fab .fab-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+[data-ds='iphone'] .fab:active { transform: scale(0.92); border-radius: 50%; }
+
+/* ---------- Overlays ---------- */
+[data-ds='iphone'] .scrim { background: #000; }
+
+/* Sheet: floating inset card with concentric corners and a grabber. */
+[data-ds='iphone'] .sheet {
+  /* start = right in RTL; width:auto so the 8px insets are honoured (was 100% → overflowed) */
+  inset-inline: max(8px, var(--safe-right)) max(8px, var(--safe-left));
+  width: auto;
+  bottom: calc(8px + var(--safe-bottom));
+  max-width: 640px;
+  margin-inline: auto;
+  border-radius: 34px;
+  background: var(--ios-sheet-bg);
+  box-shadow: 0 -2px 30px rgb(0 0 0 / 0.25);
+  padding-bottom: 8px;
+  max-height: calc(100dvh - 48px - var(--safe-top));
+}
+[data-ds='iphone'] .sheet-grab span { width: 36px; height: 5px; border-radius: 3px; background: var(--ios-fill-strong); opacity: 1; }
+[data-ds='iphone'] .sheet-head { align-items: center; gap: 8px; padding-inline: 16px; }
+[data-ds='iphone'] .sheet-head h2 { flex: 1; text-align: center; font: var(--type-title-m); }
+[data-ds='iphone'] .sheet-close { order: -1; width: 36px; height: 36px; margin: 0; border-radius: 50%; background: var(--ios-fill); color: var(--ios-on-surface-variant); }
+[data-ds='iphone'] .sheet-close svg { width: 16px; height: 16px; stroke-width: 2.6; }
+/* Keep the title optically centred when there is no trailing action. */
+[data-ds='iphone'] .sheet-head:has(> h2 + .sheet-close)::after { content: ''; width: 36px; flex: none; }
+
+/* Alert. */
+[data-ds='iphone'] .dialog {
+  width: min(320px, calc(100vw - 48px));
+  padding: 22px 18px 18px;
+  border-radius: 34px;
+  background: rgb(var(--glass-tint) / max(0.9, var(--glass-overlay-alpha)));
+  -webkit-backdrop-filter: blur(24px) saturate(1.8);
+  backdrop-filter: blur(24px) saturate(1.8);
+  box-shadow: inset 0 0 0 0.5px var(--glass-edge), 0 20px 50px rgb(0 0 0 / 0.35);
+  text-align: center;
+}
+[data-ds='iphone'] .dialog-icon { display: none; }
+[data-ds='iphone'] .dialog h2 { font: var(--type-title-m); text-align: center; margin-bottom: 6px; }
+[data-ds='iphone'] .dialog p { font: var(--type-body-s); color: var(--ios-on-surface); text-align: center; }
+[data-ds='iphone'] .dialog-actions { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; margin-top: 18px; }
+[data-ds='iphone'] .dialog-actions:has(> :nth-child(3)) { grid-auto-flow: row; }
+[data-ds='iphone'] .dialog-actions .btn { min-height: 46px; border-radius: var(--ios-r-capsule); background: var(--ios-fill-strong); color: var(--ios-on-surface); font-weight: 500; padding-inline: 10px; }
+/* Primary dialog action (Apple "Plant Seed" style): blue pill. Every other action stays grey. */
+[data-ds='iphone'] .dialog-actions .btn.btn-filled { background: var(--ios-primary); color: var(--ios-on-primary); font-weight: 600; }
+[data-ds='iphone'] .dialog-actions .btn-text-danger:last-child,
+[data-ds='iphone'] .dialog-actions .btn-danger:last-child { background: var(--ios-error); color: #fff; }
+
+/* Context menu: glass, roomy rows, icons trailing. */
+[data-ds='iphone'] .menu {
+  min-width: 240px;
+  padding: 6px;
+  border-radius: 24px;
+  background: var(--mat-overlay);
+  -webkit-backdrop-filter: blur(24px) saturate(1.8);
+  backdrop-filter: blur(24px) saturate(1.8);
+  box-shadow: inset 0 0 0 0.5px var(--glass-edge), 0 18px 50px rgb(0 0 0 / 0.3);
+}
+[data-ds='iphone'] .menu-item { min-height: 46px; padding-inline: 14px; border-radius: 16px; font: var(--type-body-l); justify-content: space-between; gap: 16px; }
+[data-ds='iphone'] .menu-item svg { order: 2; width: 20px; height: 20px; color: var(--ios-on-surface); }
+[data-ds='iphone'] .menu-item .menu-label { order: 1; }@media (hover: hover) and (pointer: fine) {
+[data-ds='iphone'] .menu-item:active, [data-ds='iphone'] .menu-item:hover { background: var(--ios-fill); }
+}
+
+/* Snackbar: glass capsule floating above the tab bar. */
+[data-ds='iphone'] .snackbar {
+  border-radius: 26px;
+  min-height: 52px;
+  padding-inline: 18px 8px;
+  background: var(--mat-overlay);
+  -webkit-backdrop-filter: blur(20px) saturate(1.8);
+  backdrop-filter: blur(20px) saturate(1.8);
+  color: var(--ios-on-surface);
+  box-shadow: inset 0 0 0 0.5px var(--glass-edge), var(--glass-shadow);
+}
+[data-ds='iphone'] .snackbar .btn-text { color: var(--ios-primary); font-weight: 600; }
+[data-ds='iphone'] .snackbar .icon-btn { color: var(--ios-on-surface-variant); }
+[data-ds='iphone'] .offline-pill { border-radius: 20px; background: var(--mat-overlay); color: var(--ios-on-surface); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ios-tabbar, .ios-tabbar-glass, .ios-tab, .ios-tab-label, .ios-nav-title { transition: none !important; }
+}
+[data-motion='reduced'] :is(.ios-tabbar, .ios-tabbar-glass, .ios-tab, .ios-tab-label, .ios-nav-title) { transition: none !important; }
+/* ==========================================================================
+   Follow-up 7 refinements (iPhone only)
+   ========================================================================== */
+
+/* Navigation-bar controls are monochrome (HIG Toolbars: reduce tinted controls).
+   Higher specificity than the generic tinted .icon-btn rule above. */
+html[data-ds='iphone'] .ios-glass-group .icon-btn,
+html[data-ds='iphone'] .top-bar .top-bar-actions .icon-btn { color: var(--ios-on-surface); }
+html[data-ds='iphone'] .ios-glass-group .icon-btn[disabled] { color: var(--ios-tertiary-label); opacity: 1; }
+
+/* Custom headers (Home, chat thread) get the same glass button group as IosNavBar. */
+html[data-ds='iphone'] .top-bar .top-bar-actions {
+  height: 44px;
+  padding-inline: 2px;
+  gap: 0;
+  border-radius: 22px;
+  background: var(--mat-nav);
+  -webkit-backdrop-filter: var(--mat-blur);
+  backdrop-filter: var(--mat-blur);
+  box-shadow: var(--mat-edge), var(--glass-shadow);
+}
+html[data-ds='iphone'] .top-bar .top-bar-actions .icon-btn { width: 40px; height: 40px; }
+html[data-ds='iphone'] .top-bar .top-bar-actions .icon-btn-wrap .badge { top: 2px; inset-inline-end: 2px; }
+
+/* Home: the app name is not a screen title (HIG Toolbars), so the brand row is
+   hidden; the greeting below acts as the large title. Bell + account sit in one
+   glass group at the trailing edge. */
+html[data-ds='iphone'] .home-brand { display: none; }
+html[data-ds='iphone'] .home-bar .top-bar-row { justify-content: flex-end; padding-inline: 12px; }
+html[data-ds='iphone'] .home-bar .home-avatar { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; }
+html[data-ds='iphone'] .home-bar .home-avatar .avatar { width: 30px; height: 30px; font-size: 0.75rem; }
+html[data-ds='iphone'] .home-bar .top-bar-actions { gap: 4px; } /* f9: keeps both 44pt hit regions distinct */
+
+/* Scroll-edge effect for custom headers: a soft fade instead of a hard bar. */
+html[data-ds='iphone'] .top-bar.scrolled,
+html[data-ds='iphone'] .thread-screen .top-bar {
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--ios-surface) 92%, transparent) 60%, color-mix(in srgb, var(--ios-surface) 0%, transparent));
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent);
+  mask-image: linear-gradient(to bottom, #000 72%, transparent);
+  box-shadow: none;
+}
+html[data-ds='iphone'] .thread-screen .top-bar { padding-bottom: 14px; }
+html[data-ds='iphone'] .top-bar .top-bar-back { color: var(--ios-on-surface); }
+html[data-ds='iphone'] .thread-head { border-radius: 22px; padding-inline: 6px 10px; }
+
+/* Chat composer: pill field + round send button, on a bottom scroll-edge fade.
+   The tab bar is hidden on this one screen (documented deviation): the composer
+   needs the bottom edge and the keyboard. */
+html[data-ds='iphone'] .composer-wrap {
+  background: linear-gradient(to top, var(--ios-surface) 70%, color-mix(in srgb, var(--ios-surface) 0%, transparent));
+  padding-top: var(--space-4);
+}
+html[data-ds='iphone'] .composer { align-items: flex-end; gap: 8px; }
+html[data-ds='iphone'] .composer textarea { min-height: 44px; padding: 9px 16px; border-radius: 22px; background: var(--ios-surface-container-high); font: var(--type-body-l); box-shadow: inset 0 0 0 0.5px var(--ios-separator); }
+html[data-ds='iphone'] .composer textarea:focus { box-shadow: inset 0 0 0 1.5px var(--ios-primary); }
+html[data-ds='iphone'] .send-btn { width: 44px; height: 44px; padding: 6px; border-radius: 50%; color: var(--ios-tertiary-label); }
+html[data-ds='iphone'] .send-btn.icon-btn-filled { background: var(--ios-primary); color: var(--ios-on-primary); }
+html[data-ds='iphone'] .send-btn svg { width: 22px; height: 22px; stroke-width: 2.6; }
+html[data-ds='iphone'] .send-btn[disabled] { opacity: 1; }
+
+/* Homework detail action bar: with the tab bar now visible on pushed screens it
+   rests just above the tab bar, on a scroll-edge fade rather than a slab. */
+html[data-ds='iphone'] .hwd-bar {
+  bottom: calc(var(--nav-bar-h) + var(--safe-bottom) + 4px);
+  padding: var(--space-4) 0 var(--space-2);
+  border-radius: 0;
+  background: linear-gradient(to top, var(--ios-surface) 72%, color-mix(in srgb, var(--ios-surface) 0%, transparent));
+}
+html[data-ds='iphone'] .hwd-bar .t-body-s,
+html[data-ds='iphone'] .hwd-todo p { margin-top: 6px; }
+@media (min-width: 600px) {
+  html[data-ds='iphone'] .hwd-bar { bottom: var(--safe-bottom); }
+}
+
+/* Segmented controls: one line, 13 pt-like semibold text, counts as plain text
+   (no red badges inside segments — the HIG asks for text OR images, not both). */
+html[data-ds='iphone'] :is(.btn-group > button, .tab) { font-size: calc(0.8125rem * var(--text-scale)); white-space: nowrap; padding-inline: 6px; gap: 4px; min-width: 0; }
+html[data-ds='iphone'] .tab .badge { min-width: 0; height: auto; padding: 0; background: none; color: var(--ios-on-surface-variant); font: inherit; font-weight: 500; }
+html[data-ds='iphone'] .tab[aria-selected='true'] .badge { color: var(--ios-on-surface); }
+html[data-ds='iphone'] .tab .tab-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Switch / slider thumb while pressed: grows and turns to glass (see Controls). */
+html[data-ds='iphone'] .switch[aria-checked='true']:active .switch-handle { transform: translateY(-50%) translateX(calc(var(--sw-dir) * 22px)) scale(1.35); }
+html[data-ds='iphone'] .switch:active .switch-handle {
+  transform: translateY(-50%) scale(1.35);
+  background: rgb(255 255 255 / 0.42);
+  -webkit-backdrop-filter: blur(4px) saturate(1.8);
+  backdrop-filter: blur(4px) saturate(1.8);
+  box-shadow: inset 0 0 0 0.75px rgb(255 255 255 / 0.95), inset 0 1px 2px rgb(255 255 255 / 0.8), inset 0 -1px 3px rgb(0 0 0 / 0.08), 0 4px 14px rgb(0 0 0 / 0.18);
+}
+
+/* Attendance calendar: status is shape + colour, never colour alone.
+   present = dot · late = ring · excused = square · absent = bar. Legend matches. */
+html[data-ds='iphone'] :is(.s-late .cal-mark, .cal-legend .s-late span) { background: transparent !important; box-shadow: inset 0 0 0 1.5px var(--ios-warning); }
+html[data-ds='iphone'] .cal-day.sel.s-late .cal-mark { box-shadow: inset 0 0 0 1.5px var(--ios-on-primary); }
+html[data-ds='iphone'] :is(.s-excused .cal-mark, .cal-legend .s-excused span) { border-radius: 1.5px; }
+html[data-ds='iphone'] .s-absent .cal-mark { width: 9px; height: 3px; border-radius: 1.5px; bottom: 6px; }
+html[data-ds='iphone'] .cal-legend .s-absent span { width: 10px; height: 3px; border-radius: 1.5px; }
+html[data-ds='iphone'] .cal-legend .s-late span { width: 8px; height: 8px; }
+
+/* RTL: "undo" (arrow.uturn.backward) points toward the reading start, i.e. right. */
+html[data-ds='iphone'][dir='rtl'] .lucide-undo-2,
+html[data-ds='iphone'] [dir='rtl'] .lucide-undo-2 { transform: scaleX(-1); }
+
+/* ==========================================================================
+   Follow-up 8 — iOS idioms instead of Material DNA (iPhone only)
+   ========================================================================== */
+
+/* System colours — follow-up 9: fills/graphics (--ios-c-*) use the iOS 26 values from the
+   HIG "Color › Specifications › System colors" table (read 2026-10). Light-mode *text*
+   tints (--ios-t-*) deliberately stay on darker accessible values (pre-iOS 26 accessible
+   palette) because they measure ≥4.5:1 on white AND on our 18% tinted containers, which the
+   current Increased-contrast light values (~4.55:1 on white only) do not. Dark-mode text
+   tints use the iOS 26 dark values (≥4.7:1 on #1c1c1e). */
+html[data-ds='iphone'][data-theme='light'] {
+  --ios-c-blue: #0088ff; --ios-c-green: #34c759; --ios-c-indigo: #6155f5; --ios-c-orange: #ff8d28; --ios-c-red: #ff383c; --ios-c-teal: #00c3d0;
+  --ios-c-pink: #ff2d55; --ios-c-yellow: #ffcc00; --ios-c-purple: #cb30e0; --ios-c-brown: #ac7f5e; --ios-c-cyan: #00c0e8; --ios-c-gray: #8e8e93;
+  --ios-t-blue: #0040dd; --ios-t-green: #248a3d; --ios-t-indigo: #3634a3; --ios-t-orange: #c93400; --ios-t-red: #d70015; --ios-t-teal: #008299;
+  --ios-t-pink: #d30f45; --ios-t-yellow: #a05a00; --ios-t-purple: #8944ab; --ios-t-brown: #7f6545; --ios-t-cyan: #0071a4; --ios-t-gray: #6c6c70;
+}
+html[data-ds='iphone'][data-theme='dark'] {
+  --ios-c-blue: #0091ff; --ios-c-green: #30d158; --ios-c-indigo: #6d7cff; --ios-c-orange: #ff9230; --ios-c-red: #ff4245; --ios-c-teal: #00d2e0;
+  --ios-c-pink: #ff375f; --ios-c-yellow: #ffd600; --ios-c-purple: #db34f2; --ios-c-brown: #b78a66; --ios-c-cyan: #3cd3fe; --ios-c-gray: #8e8e93;
+  --ios-t-blue: #0091ff; --ios-t-green: #30d158; --ios-t-indigo: #7d7aff; --ios-t-orange: #ff9230; --ios-t-red: #ff4245; --ios-t-teal: #00d2e0;
+  --ios-t-pink: #ff375f; --ios-t-yellow: #ffd600; --ios-t-purple: #db34f2; --ios-t-brown: #b78a66; --ios-t-cyan: #3cd3fe; --ios-t-gray: #98989d;
+}
+/* Subjects: solid system colour (tiles, glyph white) + accessible tint for text. */
+html[data-ds='iphone'] {
+  --subj-blue: var(--ios-c-blue);     --on-subj-blue: #fff;   --subj-blue-accent: var(--ios-t-blue);
+  --subj-violet: var(--ios-c-indigo); --on-subj-violet: #fff; --subj-violet-accent: var(--ios-t-indigo);
+  --subj-teal: var(--ios-c-teal);     --on-subj-teal: #fff;   --subj-teal-accent: var(--ios-t-teal);
+  --subj-green: var(--ios-c-green);   --on-subj-green: #fff;  --subj-green-accent: var(--ios-t-green);
+  --subj-rose: var(--ios-c-pink);     --on-subj-rose: #fff;   --subj-rose-accent: var(--ios-t-pink);
+  --subj-amber: var(--ios-c-yellow);  --on-subj-amber: #000;  --subj-amber-accent: var(--ios-t-yellow);
+  --subj-orange: var(--ios-c-orange); --on-subj-orange: #fff; --subj-orange-accent: var(--ios-t-orange);
+  --subj-sand: var(--ios-c-brown);    --on-subj-sand: #fff;   --subj-sand-accent: var(--ios-t-brown);
+  --subj-cyan: var(--ios-c-cyan);     --on-subj-cyan: #fff;   --subj-cyan-accent: var(--ios-t-cyan);
+  --subj-slate: var(--ios-c-gray);    --on-subj-slate: #fff;  --subj-slate-accent: var(--ios-t-gray);
+
+  /* No pastel tonal containers: content cards are neutral grouped surfaces;
+     status containers become light system-colour tints with tinted text. */
+  --ios-primary-container: var(--ios-surface-container);
+  --ios-on-primary-container: var(--ios-on-surface);
+  --ios-tertiary-container: var(--ios-surface-container);
+  --ios-on-tertiary-container: var(--ios-on-surface);
+  --ios-tertiary: var(--ios-t-green);
+  --ios-warning: var(--ios-c-orange);
+  --ios-warning-container: color-mix(in srgb, var(--ios-c-orange) 16%, transparent);
+  --ios-on-warning-container: var(--ios-t-orange);
+  --ios-error-container: color-mix(in srgb, var(--ios-c-red) 15%, transparent);
+  --ios-on-error-container: var(--ios-t-red);
+}
+/* Text-bearing subject containers: tinted (Calendar-style), never white-on-yellow. */
+html[data-ds='iphone'] :is(.tl-lesson.live .tl-card, .lesson-note, .live-status.subj, .ds-item.current button) {
+  background: color-mix(in srgb, var(--subj) 18%, var(--ios-surface-container));
+  color: var(--ios-on-surface);
+}
+html[data-ds='iphone'] .tl-lesson.live .subj-tile,
+html[data-ds='iphone'] .live-status.subj .ls-icon { background: var(--subj); color: var(--on-subj); }
+html[data-ds='iphone'] .tl-lesson.live .tl-time { color: var(--subj-accent); }
+html[data-ds='iphone'] .tl-now { background: var(--subj); color: var(--on-subj); }
+html[data-ds='iphone'] .lesson-note > svg { color: var(--subj-accent) !important; }
+html[data-ds='iphone'] .wg-cell { background: color-mix(in srgb, var(--subj) 20%, var(--ios-surface-container)); color: var(--ios-on-surface); box-shadow: inset 3px 0 0 var(--subj); }
+html[data-ds='iphone'][dir='rtl'] .wg-cell { box-shadow: inset -3px 0 0 var(--subj); }
+html[data-ds='iphone'] .tag-subj { background: color-mix(in srgb, var(--subj) 16%, transparent); color: var(--subj-accent); }
+html[data-ds='iphone'] .attach-thumb.image { background: var(--subj); color: var(--on-subj); }
+
+/* Day strip: separate rounded cells (no connected M3 button-group radii morph). */
+html[data-ds='iphone'] .day-strip { gap: 6px; }
+html[data-ds='iphone'] .ds-item button,
+html[data-ds='iphone'] .ds-item:first-child button,
+html[data-ds='iphone'] .ds-item:last-child button,
+html[data-ds='iphone'] .ds-item.current button { border-radius: 14px; transition: background-color 200ms linear; }
+html[data-ds='iphone'] .ds-item.current .ds-time { color: var(--subj-accent); opacity: 1; font-weight: 600; }
+html[data-ds='iphone'] .ds-check { color: var(--ios-t-green); }
+
+/* Now card: a neutral grouped card with a solid subject tile (white glyph). */
+html[data-ds='iphone'] .now-card {
+  --now-shape: var(--subj);
+  --now-shape-icon: var(--on-subj);
+  --now-accent: var(--subj);
+  --now-track: var(--ios-fill-strong);
+  background: var(--ios-surface-container);
+  color: var(--ios-on-surface);
+  border-radius: var(--shape-xl);
+}
+html[data-ds='iphone'] .now-shape { position: absolute !important; inset-inline-end: 18px; top: 18px; width: 52px !important; height: 52px !important; z-index: 0; }
+html[data-ds='iphone'] .now-shape svg { width: 100% !important; height: 100% !important; }
+html[data-ds='iphone'] .now-shape .lucide { width: 28px; height: 28px; }
+html[data-ds='iphone'] .now-over { background: none; padding: 0; margin-bottom: var(--space-2); color: var(--subj-accent); font-weight: 600; max-width: calc(100% - 72px); }
+html[data-ds='iphone'] .now-title { font: var(--type-headline-m); font-weight: 700; letter-spacing: 0; }
+html[data-ds='iphone'] .now-topic { color: var(--ios-on-surface-variant); opacity: 1; }
+html[data-ds='iphone'] .now-meta { color: var(--ios-on-surface-variant); opacity: 1; }
+html[data-ds='iphone'] .now-times.solo { background: var(--ios-fill); }
+html[data-ds='iphone'] .now-next,
+html[data-ds='iphone'][data-theme='light'] .now-next { width: 100%; margin: 0; border-radius: 0; background: transparent; box-shadow: inset 0 0.5px 0 var(--ios-separator); padding: 12px 16px; }
+html[data-ds='iphone'] .now-next-label { background: var(--ios-fill); }
+html[data-ds='iphone'] .now-next .subj-tile[style] { background: var(--subj); box-shadow: none; }
+html[data-ds='iphone'] .now-next > .lucide { color: var(--ios-tertiary-label); }
+
+/* Quick actions: solid system-colour squircles with white symbols; press = dim. */
+html[data-ds='iphone'] .qa-primary { --qa-bg: var(--ios-c-blue); --qa-fg: #fff; }
+html[data-ds='iphone'] .qa-tertiary { --qa-bg: var(--ios-c-green); --qa-fg: #fff; }
+html[data-ds='iphone'] .qa-secondary { --qa-bg: var(--ios-c-indigo); --qa-fg: #fff; }
+html[data-ds='iphone'] .qa-warning { --qa-bg: var(--ios-c-orange); --qa-fg: #fff; }
+html[data-ds='iphone'] .qa-shape { transition: opacity 120ms linear; }
+html[data-ds='iphone'] .qa:active .qa-shape { transform: none; opacity: 0.55; }@media (hover: hover) and (pointer: fine) {
+html[data-ds='iphone'] .qa:hover .qa-shape { transform: none; }
+}
+html[data-ds='iphone'] .qa .t-label-m { color: var(--ios-on-surface); }
+
+/* Small status tiles drawn with <Shape iosTile> get system colours. */
+html[data-ds='iphone'] .grade-shape rect { fill: var(--ios-c-blue); }
+html[data-ds='iphone'] .grade-shape .grade-num { color: #fff; }
+html[data-ds='iphone'] .all-done rect { fill: var(--ios-c-green); }
+html[data-ds='iphone'] .all-done .lucide { color: #fff !important; }
+
+/* Profile: contact-style avatar — grey gradient circle, white initials. */
+html[data-ds='iphone'] .profile-avatar { background: linear-gradient(#a5a5aa, #85858b); border-radius: 50%; }
+html[data-ds='iphone'] .profile-avatar svg { opacity: 0; }
+html[data-ds='iphone'] .profile-initials { color: #fff; font-weight: 600; }
+html[data-ds='iphone'] .profile-chips .tag-primary { background: var(--ios-fill); color: var(--ios-on-surface); }
+
+/* Chat: my bubbles are solid tint with white text (Messages idiom). */
+html[data-ds='iphone'] .me .bubble { background: var(--ios-primary); color: var(--ios-on-primary); }
+
+/* Tags: tinted capsules (system colour text on a light tint). */
+html[data-ds='iphone'] .tag { border-radius: var(--ios-r-capsule); background: var(--ios-fill); color: var(--ios-on-surface-variant); }
+html[data-ds='iphone'] .tag-primary { background: color-mix(in srgb, var(--ios-primary) 15%, transparent); color: var(--ios-primary); }
+html[data-ds='iphone'] .tag-error { background: var(--ios-error-container); color: var(--ios-on-error-container); }
+html[data-ds='iphone'] .tag-warning { background: var(--ios-warning-container); color: var(--ios-on-warning-container); }
+html[data-ds='iphone'] .tag-tertiary { background: color-mix(in srgb, var(--ios-c-green) 15%, transparent); color: var(--ios-t-green); }
+
+/* Settings-style leading symbols: 30 px grey rounded tile, white glyph. */
+html[data-ds='iphone'] .list-group .li-leading:has(> svg.lucide:only-child),
+html[data-ds='iphone'] .li-icon-tile {
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  background: var(--ios-c-gray);
+  color: #fff;
+}
+html[data-ds='iphone'] .list-group .li-leading:has(> svg.lucide:only-child) > svg,
+html[data-ds='iphone'] .li-icon-tile > svg { width: 19px; height: 19px; }
+
+/* Empty states: ContentUnavailableView idiom — big secondary symbol, no container. */
+html[data-ds='iphone'] .ios-unavailable { padding-block: var(--space-10) var(--space-8); }
+html[data-ds='iphone'] .ios-unavailable-icon { width: 48px; height: 48px; color: var(--ios-on-surface-variant); }
+html[data-ds='iphone'] .ios-unavailable h3 { font: var(--type-title-l); font-weight: 700; margin-top: var(--space-3); }
+
+/* Floating action button: not an iOS control. Screens put "+" in the navigation
+   bar on iPhone; this is a safety net in case any FAB is still rendered. */
+html[data-ds='iphone'] .fab { display: none; }
+
+/* Announcement cards: neutral card, orange-tinted date tile. */
+html[data-ds='iphone'] .ann-card .tag { background: var(--ios-fill); color: var(--ios-on-surface-variant); }
+html[data-ds='iphone'] .ann-date { background: color-mix(in srgb, var(--ios-c-red) 14%, transparent); color: var(--ios-t-red); }
+
+/* Announcement hero + "done" badge: solid system-colour tiles, white symbols. */
+html[data-ds='iphone'] .ad-hero rect { fill: var(--ios-c-orange); }
+html[data-ds='iphone'] .ad-hero.tone-primary rect { fill: var(--ios-c-blue); }
+html[data-ds='iphone'] .ad-hero.tone-tertiary rect { fill: var(--ios-c-green); }
+html[data-ds='iphone'] .ad-hero.tone-error rect { fill: var(--ios-c-red); }
+html[data-ds='iphone'] .ad-hero.tone-secondary rect { fill: var(--ios-c-gray); }
+html[data-ds='iphone'] :is(.ad-hero, .hwd-done-badge) svg.lucide { color: #fff !important; }
+html[data-ds='iphone'] .hwd-done-badge rect { fill: var(--ios-c-green); }
+
+/* ---------- Liquid Glass amount slider (Profile, iPhone only) ----------
+   Native range input: system-blue fill, white capsule thumb, three tick dots
+   (0 · ½ · 1). The thumb grows and turns glass-like while dragged. RTL: the
+   input follows the document direction, so "clear" sits at the right (start). */
+html[data-ds='iphone'] { --ios-blue: #007aff; }
+html[data-ds='iphone'][data-theme='dark'] { --ios-blue: #0a84ff; }
+html[data-ds='iphone'] .ios-glass-amount { gap: 12px; min-height: 64px; padding-inline: 16px; }
+html[data-ds='iphone'] .ios-glass-amount .ios-sym { flex: none; inline-size: 24px; block-size: 24px; color: var(--ios-on-surface-variant); }
+.ios-range-wrap { --thumb-w: 38px; position: relative; flex: 1; min-width: 0; display: flex; align-items: center; min-height: 44px; padding-block: 10px 12px; }
+html[data-ds='iphone'] .slider { --thumb-w: 38px; accent-color: auto; }
+.ios-range, html[data-ds='iphone'] .slider {
+  height: 44px;
+  --fill: calc(var(--thumb-w) / 2 + var(--v) * (100% - var(--thumb-w)));
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.ios-range::-webkit-slider-runnable-track, html[data-ds='iphone'] .slider::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(to left, var(--ios-blue) var(--fill), var(--ios-fill-strong) var(--fill));
+}
+.ios-range::-moz-range-track, html[data-ds='iphone'] .slider::-moz-range-track { height: 6px; border-radius: 3px; background: var(--ios-fill-strong); }
+.ios-range::-moz-range-progress, html[data-ds='iphone'] .slider::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--ios-blue); }
+[dir='ltr'] .ios-range::-webkit-slider-runnable-track, html[data-ds='iphone'][dir='ltr'] .slider::-webkit-slider-runnable-track { background: linear-gradient(to right, var(--ios-blue) var(--fill), var(--ios-fill-strong) var(--fill)); }
+.ios-range::-webkit-slider-thumb, html[data-ds='iphone'] .slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: var(--thumb-w);
+  height: 24px;
+  margin-top: -9px;
+  border-radius: 12px;
+  background: #fff;
+  border: 0;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.18), 0 0.5px 1px rgb(0 0 0 / 0.1);
+  transition: transform 220ms var(--ios-ease), background-color 160ms linear;
+}
+.ios-range::-moz-range-thumb, html[data-ds='iphone'] .slider::-moz-range-thumb {
+  width: var(--thumb-w);
+  height: 24px;
+  border-radius: 12px;
+  background: #fff;
+  border: 0;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.18), 0 0.5px 1px rgb(0 0 0 / 0.1);
+  transition: transform 220ms var(--ios-ease), background-color 160ms linear;
+}
+.ios-range:active::-webkit-slider-thumb, html[data-ds='iphone'] .slider:active::-webkit-slider-thumb {
+  transform: scale(1.35);
+  background: rgb(255 255 255 / 0.45);
+  box-shadow: inset 0 0 0 0.75px rgb(255 255 255 / 0.95), inset 0 1px 2px rgb(255 255 255 / 0.8), inset 0 -1px 3px rgb(0 0 0 / 0.08), 0 4px 14px rgb(0 0 0 / 0.18);
+}
+.ios-range:active::-moz-range-thumb, html[data-ds='iphone'] .slider:active::-moz-range-thumb {
+  transform: scale(1.35);
+  background: rgb(255 255 255 / 0.45);
+  box-shadow: inset 0 0 0 0.75px rgb(255 255 255 / 0.95), 0 4px 14px rgb(0 0 0 / 0.18);
+}
+.ios-range:focus-visible, html[data-ds='iphone'] .slider:focus-visible { outline: none; }
+.ios-range:focus-visible::-webkit-slider-thumb, html[data-ds='iphone'] .slider:focus-visible::-webkit-slider-thumb { outline: 3px solid color-mix(in srgb, var(--ios-blue) 70%, transparent); outline-offset: 2px; }
+.ios-range:focus-visible::-moz-range-thumb, html[data-ds='iphone'] .slider:focus-visible::-moz-range-thumb { outline: 3px solid color-mix(in srgb, var(--ios-blue) 70%, transparent); outline-offset: 2px; }
+.ios-range-ticks { position: absolute; inset-inline: 0; bottom: 4px; height: 4px; pointer-events: none; }
+.ios-range-ticks i { position: absolute; inset-inline-start: calc(var(--thumb-w) / 2 + var(--t) * (100% - var(--thumb-w)) - 2px); width: 4px; height: 4px; border-radius: 50%; background: var(--ios-tertiary-label); }
+@media (prefers-reduced-motion: reduce) { .ios-range::-webkit-slider-thumb { transition: none; } }
+[data-motion='reduced'] .ios-range::-webkit-slider-thumb { transition: none; }
+
+/* ==========================================================================
+   Follow-up 9 — HIG / "Adopting Liquid Glass" corrections (iPhone only)
+   ========================================================================== */
+
+/* Toolbar grouping ("Adopting Liquid Glass › Toolbars"): the primary action sits in its
+   own glass control, separated from the secondary group. */
+html[data-ds='iphone'] .ios-nav-side.end { gap: 8px; }
+
+/* HIG Color: "avoid using the same color to mean different things". The tint marks what
+   is tappable, so non-interactive text must not wear it: list section headers use the
+   secondary label colour (iOS grouped-list header style); thread timestamps and sender
+   prefixes are plain labels — unread state is already carried by bold text + the badge. */
+html[data-ds='iphone'] .hw-group-title { color: var(--ios-on-surface-variant); }
+html[data-ds='iphone'] .thread.unread .thread-time { color: var(--ios-on-surface-variant); font-weight: 600; }
+html[data-ds='iphone'] .thread.unread .thread-sender { color: var(--ios-on-surface); }
+
+/* Compact height = iPhone in landscape (≈ 390–430 px tall). iOS keeps the tab bar there; the
+   iPad-style sidebar is only for regular width AND height. Tabs lay out symbol-beside-label
+   in a shorter bar, as UIKit does in compact height. */
+@media (min-width: 600px) and (max-height: 500px) {
+  html[data-ds='iphone'] { --ios-tab-h: 52px; --ios-tab-inset: 8px; --nav-bar-h: calc(var(--ios-tab-h) + var(--ios-tab-inset)); --rail-w: 0px; }
+  html[data-ds='iphone'] .ios-sidebar { display: none; }
+  html[data-ds='iphone'] .ios-tabbar { display: flex; }
+  html[data-ds='iphone'] .ios-tabbar-glass { --dock-max: 620px; }
+  html[data-ds='iphone'] .app-main { padding-inline-start: 0; padding-bottom: calc(var(--nav-bar-h) + var(--safe-bottom) + 12px); }
+  html[data-ds='iphone'] .hwd-bar { bottom: calc(var(--nav-bar-h) + var(--safe-bottom) + 4px); }
+  html[data-ds='iphone'] .home-brand { visibility: hidden; }
+}
+
+/* Software keyboard (web approximation — see useKeyboardInset in shells/apple.tsx).
+   iOS Safari overlays the keyboard instead of resizing the layout, so bottom-anchored
+   layers are lifted by --ios-kb; the keyboard covers the home indicator, so the
+   bottom safe-area is dropped while it is open. */
+html[data-ds='iphone'][data-kb='open'] .sheet {
+  bottom: calc(8px + var(--ios-kb, 0px));
+  max-height: calc(100dvh - 24px - var(--safe-top) - var(--ios-kb, 0px));
+}
+html[data-ds='iphone'][data-kb='open'] .composer-wrap {
+  bottom: var(--ios-kb, 0px);
+  padding-bottom: var(--space-2);
+}
+html[data-ds='iphone'][data-kb='open'] :is(.ios-tabbar, .hwd-bar) { visibility: hidden; }
+
+/* Narrow phones: segments share space by content width (like UISegmentedControl's
+   apportionsSegmentWidthsByContent) so «کانال‌های درسی» is not cut off at 320–375 px. */
+@media (max-width: 400px) {
+  html[data-ds='iphone'] :is(.tabs > .tab, .btn-group > button) { flex: 1 1 auto; }
+}
+
+/* Discard-changes question for sheets with unsaved input (HIG Sheets). Rendered inside
+   the sheet like an action sheet anchored to it: dims the sheet, asks, two choices.
+   Overlay material (glass) because it is a transient control layer, not content. */
+html[data-ds='iphone'] .sheet-confirm {
+  position: absolute; inset: 0; z-index: 3; display: flex; align-items: flex-end;
+  padding: 10px 10px calc(10px + var(--safe-bottom, 0px));
+  background: var(--mat-dim); border-radius: inherit;
+}
+html[data-ds='iphone'] .sheet-confirm-panel {
+  width: 100%; display: flex; flex-direction: column; overflow: hidden;
+  border-radius: 22px; background: var(--mat-overlay);
+  -webkit-backdrop-filter: var(--mat-blur); backdrop-filter: var(--mat-blur);
+  box-shadow: var(--mat-edge), var(--glass-shadow);
+}
+html[data-ds='iphone'] .sheet-confirm-title {
+  margin: 0; padding: 14px 16px 12px; text-align: center;
+  font: var(--type-body-s); color: var(--ios-on-surface-variant);
+}
+html[data-ds='iphone'] .sheet-confirm-btn {
+  min-height: 52px; border: 0; border-block-start: 0.5px solid var(--ios-separator);
+  background: transparent; color: var(--ios-primary); font: var(--type-title-m); cursor: pointer;
+}
+html[data-ds='iphone'] .sheet-confirm-btn.destructive { color: var(--ios-error); }
+html[data-ds='iphone'] .sheet-confirm-btn:active { background: var(--ios-fill); }
+html[data-ds='iphone'] .sheet-confirm-btn:focus-visible { outline-offset: -4px; border-radius: 16px; }
+
+/* 44 × 44 pt minimum hit regions (HIG Accessibility › Buttons and controls) without
+   changing visual sizes: an invisible ::after "hit slop" around compact controls.
+   Ripples are disabled on iPhone, so these controls no longer need overflow clipping. */
+html[data-ds='iphone'] :is(.sheet-close, .icon-btn, .home-bar .home-avatar, .chip, .btn-group > button, .tab, .btn, .switch, .inline-link) { position: relative; overflow: visible; }
+html[data-ds='iphone'] .sheet-close::after { content: ''; position: absolute; inset: -4px; }
+html[data-ds='iphone'] :is(.icon-btn, .home-bar .home-avatar)::after { content: ''; position: absolute; inset: -2px; border-radius: 50%; }
+html[data-ds='iphone'] :is(.chip, .btn-group > button, .tab, .btn)::after { content: ''; position: absolute; inset-block: -5px; inset-inline: 0; }
+html[data-ds='iphone'] :is(.switch, .inline-link)::after { content: ''; position: absolute; inset-block: -8px; inset-inline: -2px; }
+/* Room for the slop inside clipping containers: chip rows scroll horizontally (which clips
+   vertically too) and segmented controls draw their own track. */
+html[data-ds='iphone'] .chip-row:not(.wrap) { padding-block: 5px; }
+html[data-ds='iphone'] :is(.btn-group, .tabs) { padding-block: 5px; }
+
+/* ---------- Icon presentation (iPhone) ----------
+   Symbols are masks from public/ios-symbols/sprite.png (Icons8 "Apple SF Symbols" family, free PNG
+   tier, link attribution in Profile › درباره) applied to the existing Lucide <svg> elements; see
+   styles/ds/iphone-symbols.css and src/ds/ios-symbol-map.ts. */
+/* Text bar buttons (iOS bar-button idiom): tint-coloured label, 44pt tall, capsule hit area. */
+html[data-ds='iphone'] .icon-btn.icon-btn-text {
+  width: auto;
+  min-width: 44px;
+  height: 44px;
+  padding-inline: 12px;
+  border-radius: var(--ios-r-capsule);
+  color: var(--ios-primary);
+  font: 500 16px/1 var(--font-sans);
+  white-space: nowrap;
+}
+html[data-ds='iphone'] .ios-glass-group .icon-btn.icon-btn-text { width: auto; height: 40px; padding-inline: 12px; color: var(--ios-on-surface); }
+html[data-ds='iphone'] .ios-glass-group .icon-btn.icon-btn-text[disabled] { color: var(--ios-tertiary-label); }
+html[data-ds='iphone'] .ios-glass-primary .icon-btn.icon-btn-text { color: var(--ios-primary); font-weight: 700; }
+/* Bar-button contexts size their glyph buttons as 40px circles — text buttons size to their label. */
+html[data-ds='iphone'] :is(.top-bar .top-bar-actions, .ios-glass-group, .accent-scroller, .snackbar) .icon-btn.icon-btn-text { width: auto; padding-inline: 12px; }
+html[data-ds='iphone'] .icon-btn.icon-btn-text::after { border-radius: var(--ios-r-capsule); }
+html[data-ds='iphone'] .top-bar .top-bar-back.icon-btn-text { width: auto; padding-inline: 14px; border-radius: 22px; color: var(--ios-on-surface); }
+html[data-ds='iphone'] .top-bar .top-bar-actions .icon-btn-wrap:has(> .icon-btn-text) .badge { top: -6px; inset-inline-end: -6px; }
+html[data-ds='iphone'] .thread-screen .top-bar-row { padding-inline: 12px; }
+/* Home quick actions lose their glyph tiles: each becomes a plain grouped-surface button (44pt). */
+html[data-ds='iphone'] .quick-actions { gap: 8px; }
+html[data-ds='iphone'] .quick-actions .qa { justify-content: center; min-height: 44px; padding: 10px 4px; border-radius: 14px; background: var(--ios-surface-container); }
+html[data-ds='iphone'] .quick-actions .qa .t-label-m { color: var(--ios-primary); font-weight: 600; }
+html[data-ds='iphone'] .quick-actions .qa:active { opacity: 0.55; }
+html[data-ds='iphone'] .icon-btn-wrap:has(> .icon-btn-text) .badge { top: 2px; inset-inline-end: 0; }
+html[data-ds='iphone'] .ios-glass-btn.ios-text-btn { width: auto; padding-inline: 14px; border-radius: var(--ios-r-capsule); font: 500 16px/1 var(--font-sans); white-space: nowrap; }
+html[data-ds='iphone'] .sheet-close.ios-text-btn { width: auto; min-width: 44px; height: 36px; padding-inline: 12px; border-radius: 18px; background: var(--ios-fill); color: var(--ios-on-surface); font: 600 15px/1 var(--font-sans); white-space: nowrap; }
+html[data-ds='iphone'] .sheet-head:has(> h2 + .sheet-close.ios-text-btn)::after { width: 0; }
+html[data-ds='iphone'] .send-btn.icon-btn-text { min-width: 0; padding-inline: 14px; }
+html[data-ds='iphone'] .send-btn.icon-btn-text.icon-btn-filled { background: var(--ios-primary); color: var(--ios-on-primary); }
+/* Design-language chooser while the iPhone theme is active: its glyph buttons show their title. */
+html[data-ds='iphone'] .chooser-icon-btn { width: auto; min-width: 44px; padding-inline: 10px; border-radius: 22px; font: 500 15px/1 var(--font-sans); color: var(--ios-primary); }
+html[data-ds='iphone'] .chooser-icon-btn::after { content: attr(title); }
+/* Glass slider ends: words instead of square / square.fill symbols. */
+html[data-ds='iphone'] .ios-range-end { flex: none; font: 500 13px/1 var(--font-sans); color: var(--ios-on-surface-variant); }
+
+/* ---------- Home icons: no backing (iPhone only) ----------
+   On Home every icon is a bare glyph. The shape / tile behind it is hidden, and the glyph takes
+   its own system colour (the same hue the tile used to be). Layout keeps the same box, so
+   nothing shifts. Cards, the bento numbers and rings are not icons and are left alone. */
+html[data-ds='iphone'] .screen.home .qa-shape > svg,
+html[data-ds='iphone'] .screen.home .now-shape > svg,
+html[data-ds='iphone'] .screen.home .all-done > div:first-child > svg { display: none; }
+/* Shortcuts use the accent blue (#007AFF by default), like the "Plant Seed" button. */
+html[data-ds='iphone'] .screen.home .qa-primary { --qa-fg: var(--ios-c-blue); }
+html[data-ds='iphone'] .screen.home .qa-tertiary { --qa-fg: var(--ios-c-green); }
+html[data-ds='iphone'] .screen.home .qa-secondary { --qa-fg: var(--ios-c-indigo); }
+html[data-ds='iphone'] .screen.home .qa-warning { --qa-fg: var(--ios-c-orange); }
+html[data-ds='iphone'] .screen.home .now-card { --now-shape-icon: var(--subj-accent, var(--subj)); }
+html[data-ds='iphone'] .screen.home .subj-tile,
+html[data-ds='iphone'] .screen.home .subj-tile[style] { background: transparent; box-shadow: none; color: var(--subj-accent, var(--subj)); }
+html[data-ds='iphone'] .screen.home .all-done .lucide { color: var(--ios-c-green) !important; }
+
+/* ---------- Message bubble colours (iPhone only) ----------
+   Incoming bubbles use the iMessage grey in both themes. Named accents and subject colours are kept. */
+html[data-ds='iphone'][data-theme='light'] { --ios-bubble-in: #e9e9eb; }
+html[data-ds='iphone'][data-theme='dark'] { --ios-bubble-in: #262628; }
+
+/* Home: the grade figure sits on the card with no blue block; the attendance ring is ink, not green. */
+html[data-ds='iphone'] .screen.home .grade-shape rect { fill: transparent; }
+html[data-ds='iphone'] .screen.home .grade-shape .grade-num { color: var(--ios-on-surface); }
+html[data-ds='iphone'] .screen.home .tile-att svg.ring circle:last-child { stroke: var(--ios-on-surface); }
+
+
+/* Conversation header: back on the start edge, contact centred, actions on the end edge. */
+html[data-ds='iphone'] .thread-screen .top-bar-row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding-top: 14px; min-height: 64px; }
+html[data-ds='iphone'] .thread-screen .top-bar-row > .top-bar-back { justify-self: start; }
+html[data-ds='iphone'] .thread-screen .top-bar-actions { justify-self: end; }
+html[data-ds='iphone'] .thread-screen .chat-head,
+html[data-ds='iphone'] .thread-screen .thread-head {
+  grid-column: 2; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  min-width: 0; background: none; border: 0; padding: 0; border-radius: 0; box-shadow: none;
+}
+html[data-ds='iphone'] .thread-screen .thread-head .subj-tile,
+html[data-ds='iphone'] .thread-screen .chat-head .avatar { width: 34px; height: 34px; border-radius: 50%; font-size: 0.8rem; }
+html[data-ds='iphone'] .thread-screen .thread-head-text { display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; max-width: 100%; }
+html[data-ds='iphone'] .thread-screen .thread-head-text h1 { font: var(--type-label-l); font-weight: 600; color: var(--ios-on-surface); max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html[data-ds='iphone'] .thread-screen .thread-head-text p,
+html[data-ds='iphone'] .thread-screen .thread-head-text .t-body-s { font: var(--type-label-s); color: var(--ios-on-surface-variant); }
+
+/* Time stamps between groups. */
+html[data-ds='iphone'] .chat-time { display: block; text-align: center; font: var(--type-label-s); color: var(--ios-on-surface-variant); margin: 14px 0 4px; }
+html[data-ds='iphone'] .chat-day span { background: none; color: var(--ios-on-surface-variant); font-weight: 600; }
+
+/* Bubbles. Incoming is grey, outgoing system blue. Groups join; the last bubble of a group has a tail
+html[data-ds='iphone'] .chat { padding-inline: 12px; overflow-x: clip; }
+html[data-ds='iphone'] .bubble-row { margin-top: 8px; }
+html[data-ds='iphone'] .bubble-row.grouped { margin-top: 2px; }
+html[data-ds='iphone'] .bubble {
+  --bubble-bg: var(--ios-bubble-in);
+  position: relative; max-width: 76%; padding: 8px 14px; border-radius: 20px; background: var(--bubble-bg); color: var(--ios-on-surface);
+}
+html[data-ds='iphone'] .bubble .t-body-l { font: var(--type-body-l); }
+html[data-ds='iphone'] .me .bubble { --bubble-bg: var(--ios-c-blue); background: var(--ios-c-blue); color: #ffffff; }
+html[data-ds='iphone'] .bubble-meta { display: none; }
+html[data-ds='iphone'] .bubble-sender { display: block; font: var(--type-label-m); font-weight: 600; margin-bottom: 2px; color: var(--ios-on-surface-variant) !important; }
+html[data-ds='iphone'] .bubble-role { margin-inline-start: 6px; background: var(--ios-fill); color: var(--ios-on-surface-variant); }
+html[data-ds='iphone'] .bubble::after { content: none; }
+/* Tail: a coloured corner (::before) that pokes out of the bubble, with a page-coloured mask (::after)
+html[data-ds='iphone'] .bubble-row:not(:has(+ .bubble-row.grouped)).them .bubble::before,
+html[data-ds='iphone'] .bubble-row:not(:has(+ .bubble-row.grouped)).me .bubble::before {
+  content: ''; position: absolute; bottom: 0; width: 20px; height: 20px; background: var(--bubble-bg); z-index: 0;
+}
+html[data-ds='iphone'] .bubble-row:not(:has(+ .bubble-row.grouped)).them .bubble::after,
+html[data-ds='iphone'] .bubble-row:not(:has(+ .bubble-row.grouped)).me .bubble::after {
+  content: ''; position: absolute; bottom: 0; width: 26px; height: 20px; background: var(--ios-background); z-index: 0;
+}
+html[data-ds='iphone'] .bubble-row:not(:has(+ .bubble-row.grouped)).them .bubble::before { right: -7px; border-bottom-left-radius: 16px 14px; }
+html[data-ds='iphone'] .bubble-row:not(:has(+ .bubble-row.grouped)).them .bubble::after { right: -26px; border-bottom-left-radius: 10px; }
+html[data-ds='iphone'] .bubble-row:not(:has(+ .bubble-row.grouped)).me .bubble::before { left: -7px; border-bottom-right-radius: 16px 14px; }
+html[data-ds='iphone'] .bubble-row:not(:has(+ .bubble-row.grouped)).me .bubble::after { left: -26px; border-bottom-right-radius: 10px; }
+html[data-ds='iphone'] .bubble > * { position: relative; z-index: 1; }
+
+/* Composer: a fully rounded field with Liquid Glass, and a round send button. No note line. */
+html[data-ds='iphone'] .composer-wrap { background: var(--ios-surface); border: 0; }
+html[data-ds='iphone'] .composer { align-items: flex-end; gap: 8px; padding: 6px 0 6px; }
+html[data-ds='iphone'] .composer textarea {
+  flex: 1; min-height: 40px; max-height: 120px; border-radius: 20px; padding: 10px 16px; border: 0;
+  background: rgb(var(--glass-tint) / var(--glass-overlay-alpha));
+  -webkit-backdrop-filter: var(--mat-blur); backdrop-filter: var(--mat-blur);
+  box-shadow: var(--mat-edge);
+  font: var(--type-body-l); color: var(--ios-on-surface);
+}
+html[data-ds='iphone'] .composer textarea:focus, html[data-ds='iphone'] .composer textarea:focus-visible { box-shadow: var(--mat-edge); outline: none; border: 0; }
+html[data-ds='iphone'] .composer .send-btn { width: 34px; height: 34px; border-radius: 50%; flex: none; background: var(--ios-fill); color: var(--ios-tertiary-label); }
+html[data-ds='iphone'] .composer .send-btn.icon-btn-filled { background: var(--ios-c-blue); color: #ffffff; }
+html[data-ds='iphone'] .composer .send-btn:disabled { opacity: 1; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html[data-ds='iphone'] .composer textarea { background: rgb(var(--glass-tint) / 0.96); }
+}
+
+/* ---------- Liquid Glass surfaces: home cards and sheets (iPhone only) ----------
+   Glass is a material for floating or summarising surfaces, not for every row. Home's summary cards
+   and every sheet take the same navigation-glass recipe (tint + theme alpha + edge highlight), at
+   the denser overlay alpha so their text stays legible. Blur is capped at 12px on cards (there are
+   several per screen) and at the shared 18px on sheets. Lists, grades, homework and tables remain
+   opaque content surfaces. */
+html[data-ds='iphone'] :is(.screen.home .now-card, .screen.home .bento-tile, .screen.home .ann-card, .screen.home .points-card, .screen.home .install-card, .screen.home .card) {
+  background: rgb(var(--glass-tint) / var(--glass-overlay-alpha));
+  -webkit-backdrop-filter: blur(12px) saturate(1.5);
+  backdrop-filter: blur(12px) saturate(1.5);
+  box-shadow: var(--mat-edge);
+}
+html[data-ds='iphone'] .sheet {
+  background: rgb(var(--glass-tint) / var(--glass-overlay-alpha));
+  -webkit-backdrop-filter: var(--mat-blur);
+  backdrop-filter: var(--mat-blur);
+  box-shadow: var(--mat-edge), 0 -2px 30px rgb(0 0 0 / 0.25);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html[data-ds='iphone'] :is(.sheet, .screen.home .now-card, .screen.home .bento-tile, .screen.home .ann-card, .screen.home .points-card, .screen.home .install-card, .screen.home .card) { background: rgb(var(--glass-tint) / 0.96); }
+}
+
+/* ---------- Accessibility fallbacks (kept last so they win the cascade) ---------- */
+/* Reduce Transparency (OS setting where the browser exposes it): every glass
+   surface becomes an opaque fill with a visible edge. */
+@media (prefers-reduced-transparency: reduce) {
+  html[data-ds='iphone'] :is(.glass, .glass-clear, .menu, .dialog, .snackbar, .fab, .offline-pill, .ios-navbar.scrolled, .top-bar.scrolled, .top-bar .top-bar-back, .top-bar .top-bar-actions, .ios-glass-btn, .hwd-bar, .composer-wrap, .sheet-confirm-panel) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--ios-sheet-bg);
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  html[data-ds='iphone'] .glass .glass { background: transparent; }
+  html[data-ds='iphone'] :is(.sheet, .screen.home .now-card, .screen.home .bento-tile, .screen.home .ann-card, .screen.home .points-card, .screen.home .install-card, .screen.home .card) { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--ios-sheet-bg); }
+  /* If the OS setting flips while liquidGL is running: hide its canvas, opaque dock. */
+  html[data-ds='iphone'] .ios-tabbar > canvas { display: none; }
+  html[data-ds='iphone'] .ios-tabbar[data-lgl='on'] .ios-tabbar-glass { background: var(--ios-sheet-bg); }
+}
+/* Increase Contrast: stronger separators, solid edges on floating controls,
+   secondary text pushed toward the primary label colour, and no translucency. */
+@media (prefers-contrast: more) {
+  html[data-ds='iphone'][data-theme='dark'] { --ios-on-surface-variant: #d1d1d6; --ios-separator: rgb(255 255 255 / 0.45); --glass-edge: rgb(255 255 255 / 0.55); --glass-alpha: 0.94; --ios-fill: rgb(118 118 128 / 0.42); }
+  html[data-ds='iphone'][data-theme='light'] { --ios-on-surface-variant: #3a3a3c; --ios-separator: rgb(0 0 0 / 0.45); --glass-edge: rgb(0 0 0 / 0.45); --glass-alpha: 0.95; --ios-fill: rgb(120 120 128 / 0.26); }
+  html[data-ds='iphone'] .glass { box-shadow: inset 0 0 0 1px var(--glass-edge), var(--glass-shadow); }
+  html[data-ds='iphone'] .ios-tabbar > canvas { display: none; }
+  html[data-ds='iphone'] .ios-tabbar[data-lgl='on'] .ios-tabbar-glass { background: var(--mat-nav); -webkit-backdrop-filter: var(--mat-blur); backdrop-filter: var(--mat-blur); }
+  html[data-ds='iphone'] .ios-tab[aria-current='page'] .ios-tab-label { text-decoration: underline; text-underline-offset: 3px; }
+  /* Increased-contrast system colours (HIG Color table, "Increased contrast" columns). */
+  html[data-ds='iphone'][data-theme='light'] {
+    --ios-c-blue: #1e6ef4; --ios-c-green: #008932; --ios-c-indigo: #564ade; --ios-c-orange: #c55300; --ios-c-red: #e9152d; --ios-c-teal: #008198;
+    --ios-c-pink: #e7124d; --ios-c-yellow: #a16a00; --ios-c-purple: #b02fc2; --ios-c-brown: #956d51; --ios-c-cyan: #007eae; --ios-c-gray: #6c6c70;
+    --ios-green: #008932;
+  }
+  html[data-ds='iphone'][data-theme='dark'] {
+    --ios-c-blue: #5cb8ff; --ios-c-green: #4ad968; --ios-c-indigo: #a7aaff; --ios-c-orange: #ffa056; --ios-c-red: #ff6165; --ios-c-teal: #3bddec;
+    --ios-c-pink: #ff8ac4; --ios-c-yellow: #fedf43; --ios-c-purple: #ea8dff; --ios-c-brown: #dba679; --ios-c-cyan: #6dd9ff; --ios-c-gray: #aeaeb2;
+    --ios-t-blue: #5cb8ff; --ios-t-green: #4ad968; --ios-t-indigo: #a7aaff; --ios-t-orange: #ffa056; --ios-t-red: #ff6165; --ios-t-teal: #3bddec;
+    --ios-t-pink: #ff8ac4; --ios-t-yellow: #fedf43; --ios-t-purple: #ea8dff; --ios-t-brown: #dba679; --ios-t-cyan: #6dd9ff; --ios-t-gray: #aeaeb2;
+    --ios-green: #4ad968;
+  }
+}
+
+/* Alias bridge. iPhone rules use neutral --ios-* token names. The --md-sys-* names are kept only
+   for shared components (screens.css, components.css, ui.tsx) and resolve to the same iPhone values.
+   This rule is in this file so it wins over the default theme selectors in tokens.css. */
+html[data-ds='iphone'] {
+  --md-sys-background: var(--ios-background);
+  --md-sys-error: var(--ios-error);
+  --md-sys-error-container: var(--ios-error-container);
+  --md-sys-inverse-on-surface: var(--ios-inverse-on-surface);
+  --md-sys-inverse-primary: var(--ios-inverse-primary);
+  --md-sys-inverse-surface: var(--ios-inverse-surface);
+  --md-sys-on-error: var(--ios-on-error);
+  --md-sys-on-error-container: var(--ios-on-error-container);
+  --md-sys-on-primary: var(--ios-on-primary);
+  --md-sys-on-primary-container: var(--ios-on-primary-container);
+  --md-sys-on-secondary-container: var(--ios-on-secondary-container);
+  --md-sys-on-surface: var(--ios-on-surface);
+  --md-sys-on-surface-variant: var(--ios-on-surface-variant);
+  --md-sys-on-tertiary-container: var(--ios-on-tertiary-container);
+  --md-sys-on-warning-container: var(--ios-on-warning-container);
+  --md-sys-outline: var(--ios-outline);
+  --md-sys-outline-variant: var(--ios-outline-variant);
+  --md-sys-primary: var(--ios-primary);
+  --md-sys-primary-container: var(--ios-primary-container);
+  --md-sys-secondary-container: var(--ios-secondary-container);
+  --md-sys-surface: var(--ios-surface);
+  --md-sys-surface-bright: var(--ios-surface-bright);
+  --md-sys-surface-container: var(--ios-surface-container);
+  --md-sys-surface-container-high: var(--ios-surface-container-high);
+  --md-sys-surface-container-highest: var(--ios-surface-container-highest);
+  --md-sys-surface-container-low: var(--ios-surface-container-low);
+  --md-sys-surface-container-lowest: var(--ios-surface-container-lowest);
+  --md-sys-surface-dim: var(--ios-surface-dim);
+  --md-sys-tertiary: var(--ios-tertiary);
+  --md-sys-tertiary-container: var(--ios-tertiary-container);
+  --md-sys-warning: var(--ios-warning);
+  --md-sys-warning-container: var(--ios-warning-container);
+}
+
+/* Device-picker reopen button: neutral Apple-style fill, not the accent tint. iPhone only. */
+[data-ds='iphone'] .ds-picker-reopen { background: var(--ios-fill); color: var(--md-sys-on-surface); box-shadow: none; }
+
+
+/* ---- Selected pill glass (theme and text size only: ButtonGroup with glass) ---------------------
+   The glass is a pseudo-element behind the label. It appears on data-glass="on" (press, hold, click)
+   and fades out slowly after release, like the ToggleSwitch glass. */
+[data-ds='iphone'] .btn-group[role='radiogroup'] > button { position: relative; isolation: isolate; }
+[data-ds='iphone'] .btn-group[role='radiogroup'] > button[aria-checked='true']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: rgb(255 255 255 / 0.5);
+  backdrop-filter: blur(8px) saturate(180%);
+  -webkit-backdrop-filter: blur(8px) saturate(180%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 -1px 0 rgb(0 0 0 / 0.06), 0 2px 8px rgb(0 0 0 / 0.16);
+  opacity: 0;
+  transform: scale(0.96);
+  pointer-events: none;
+  transition: opacity 520ms ease-out, transform 520ms ease-out;
+}
+[data-ds='iphone'] .btn-group[role='radiogroup'] > button[aria-checked='true'][data-glass='on']::before {
+  opacity: 1;
+  transform: scale(1);
+  transition: opacity 70ms ease-out, transform 110ms ease-out;
+}
+/* Dark theme: the selected pill was white with white text (label invisible). Use a lifted grey pill. */
+[data-theme='dark'][data-ds='iphone'] .btn-group[role='radiogroup'] > button[aria-checked='true'] {
+  background: #636366;
+  color: #ffffff;
+}
+[data-theme='dark'][data-ds='iphone'] .btn-group[role='radiogroup'] > button[aria-checked='true']::before {
+  background: rgb(255 255 255 / 0.22);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 2px 8px rgb(0 0 0 / 0.45);
+}
+
+/* ---- Device-selection re-show button: normal (neutral) style, not accent-coloured ---------------- */
+[data-ds='iphone'] .ds-picker-reopen { background: var(--ios-fill); color: var(--ios-on-surface); box-shadow: none; }
+
+/* Dock tab: compress while pressed (Apple tab-bar press feedback). */
+html[data-ds='iphone'] .ios-tab .ios-tab-inner { transition: transform 260ms var(--ios-ease, ease-out); }
+html[data-ds='iphone'] .ios-tab:active .ios-tab-inner { transform: scale(0.86); transition-duration: 90ms; }
+
+/* Library glass layer for the selected pill (iosPillGlass.ts). Fades in on press, out after release. */
+[data-ds='iphone'] .btn-group[role='radiogroup'] > button > .ios-pill-lg {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 520ms ease-out;
+}
+[data-ds='iphone'] .btn-group[role='radiogroup'] > button[data-glass='on'] > .ios-pill-lg {
+  opacity: 1;
+  transition: opacity 70ms ease-out;
+}
+/* The library refracts the overlay's own content (a fill), as the switch does with its track fill. */
+[data-ds='iphone'] .btn-group[role='radiogroup'] > button > .ios-pill-lg { background: #ffffff; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 2px 8px rgb(0 0 0 / 0.16); }
+[data-theme='dark'][data-ds='iphone'] .btn-group[role='radiogroup'] > button > .ios-pill-lg { background: #6e6e73; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 2px 8px rgb(0 0 0 / 0.45); }
+
+/* Dock selected tab: flat (no raised bump). The lens glides between tabs (layoutId) and is the
+   plain iOS fill. The selected icon and label use the iPhone default accent (blue). */
+[data-ds='iphone'] .ios-tab-lens { background: var(--ios-fill-strong); box-shadow: none; backdrop-filter: none; }
+[data-ds='iphone'] .ios-tab[aria-current='page'] { color: var(--ios-blue); }
+
+/* iPhone default accent is system blue (the accent picker is hidden on this design). */
+:root[data-ds='iphone'][data-accent] { --md-sys-primary: #007aff; --md-sys-on-primary: #ffffff; }
+:root[data-ds='iphone'][data-accent][data-theme='dark'] { --md-sys-primary: #0a84ff; --md-sys-on-primary: #000000; }
+
+/* Menus on iPhone: translucent material; the library's backdrop refraction is applied in JS. */
+[data-ds='iphone'] .menu {
+  background: rgb(255 255 255 / 0.62);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7), 0 10px 30px rgb(0 0 0 / 0.18);
+}
+[data-theme='dark'][data-ds='iphone'] .menu {
+  background: rgb(44 44 46 / 0.6);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 10px 30px rgb(0 0 0 / 0.5);
+}
+
+/* Blue glass pill (reference "Plant Seed"). The real refraction comes from LiquidPillTarget (liquidGL);
+   this CSS is the tint and the rim, and the fallback when liquidGL cannot run. */
+html[data-ds='iphone'] .ds-glass-pill {
+  position: relative;
+  color: #fff;
+  border: 0;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0) 60%), rgb(20 128 240);
+  box-shadow: inset 0 0 0 0.75px rgb(255 255 255 / 0.45), inset 0 1.5px 0 rgb(255 255 255 / 0.45), 0 6px 16px rgb(10 110 230 / 0.25);
+}
+html[data-ds='iphone'] .ds-glass-pill .lg-pill-target { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+html[data-ds='iphone'] .ds-glass-pill:active { filter: brightness(0.92); }
+
+
+/* HIG: 44pt minimum tap area for the iPhone Liquid Glass switch (the visual switch is unchanged). */
+/* Only the transparent input grows: the visible 64x28 switch is unchanged, the tap area is 44pt tall. */
+[data-ds='iphone'] .ios-lg-switch .lg-switch__input { inset: -8px 0; height: auto; }
+
+/* ---------- iPhone text inputs: liquid glass capsules ---------- */
+[data-ds='iphone'] .lg-input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 12px 16px;
+  font: inherit;
+  color: inherit;
+  border: none;
+  border-radius: 999px;
+  padding: 13px 22px;
+  outline: none;
+  background: rgba(255, 255, 255, 0.34);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.15),
+    0 8px 22px rgba(0, 0, 0, 0.08);
+  transition: box-shadow 0.2s ease, background 0.2s ease;
+}
+[data-ds='iphone'] .lg-input::placeholder { color: color-mix(in srgb, currentColor 55%, transparent); }
+[data-ds='iphone'] .lg-input:focus-visible {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 0 0 3px color-mix(in srgb, var(--md-sys-color-primary, #0a84ff) 45%, transparent),
+    0 8px 22px rgba(0, 0, 0, 0.1);
+}
+@media (prefers-color-scheme: dark) {
+  [data-ds='iphone'] .lg-input {
+    background: rgba(255, 255, 255, 0.1);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.18),
+      0 8px 22px rgba(0, 0, 0, 0.3);
+  }
+}
+
+/* Alert and login dialog: fully rounded corners as on iOS (a 999px radius would turn a tall dialog into a circle). */
+[data-ds='iphone'] .dialog { border-radius: 44px; }
+
+/* Installed iPhone web app (black-translucent status bar). Some iOS builds report no top safe-area
+   inset here, which put the screen title and the first tools under the clock. In standalone mode the
+   page starts at least 47px down, and the real inset wins when it is larger. */
+@media (display-mode: standalone) {
+  html[data-ds='iphone'] { --safe-top: max(env(safe-area-inset-top, 0px), 47px); }
+}
+
+/* ---------- Staff dock (admin and deputies) ----------
+   Two destinations (home, profile) in a compact pill on the leading edge, like the iOS 27 Photos
+   bar: labels stay visible, no search control. The pill keeps its content width. */
+.ios-tabbar[data-staff='true'] {
+  justify-content: flex-start;
+  /* RTL app: inline-end is the physical left edge. The pill hugs its content on the left. */
+  inset-inline: auto calc(var(--ios-tab-inset) + var(--safe-left));
+}
+.ios-tabbar[data-staff='true'] .ios-tabbar-glass {
+  width: auto;
+  max-width: none;
+  --dock-max: none;
+}
+.ios-tabbar[data-staff='true'] .ios-tab {
+  flex: 0 0 auto;
+  width: 84px;
+  min-width: 0;
+}
+.ios-tabbar[data-staff='true'][data-compact='true'] .ios-tabbar-glass { width: auto; }

@@ -1,0 +1,30 @@
+import { chromium } from 'playwright';
+const base = 'http://localhost:4173';
+const b = await chromium.launch();
+const errors = [];
+for (const [scheme, w, h] of [['dark', 412, 915], ['light', 360, 740]]) {
+  const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1.5, colorScheme: scheme, hasTouch: true, isMobile: true });
+  const p = await ctx.newPage();
+  p.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+  p.on('pageerror', e => errors.push('pageerror: ' + e.message));
+  const shot = async (n, full) => { await p.waitForTimeout(650); await p.screenshot({ path: `shots/m-${scheme}-${n}.png`, fullPage: !!full }); };
+  await p.goto(base + '/reports', { waitUntil: 'networkidle' });
+  await shot('study');
+  await p.click('.fab'); await p.waitForTimeout(400);
+  await p.selectOption('#plan-hour', '18'); await p.selectOption('#plan-min', '15');
+  await shot('sheet');
+  await p.click('.sheet-footer .btn-filled'); await p.waitForTimeout(600);
+  await p.click('.plan-row .check'); await p.waitForTimeout(300);
+  await shot('plan');
+  await p.click('.plan-open'); await shot('edit');
+  await p.keyboard.press('Escape');
+  await p.goto(base + '/schedule', { waitUntil: 'networkidle' });
+  await p.click('.btn-group button >> nth=1'); await shot('week');
+  await p.goto(base + '/messages/ch-english', { waitUntil: 'networkidle' }); await shot('eng');
+  await p.goto(base + '/', { waitUntil: 'networkidle' }); await shot('home');
+  const ov = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  console.log(scheme, 'overflow', ov);
+  await ctx.close();
+}
+console.log('ERR', errors.join('\n'));
+await b.close();

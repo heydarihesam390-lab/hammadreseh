@@ -1,0 +1,58 @@
+name: iOS build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show the toolchain
+        run: |
+          set +e
+          ls /Applications | grep '^Xcode' || true
+          xcodebuild -version
+          xcrun --sdk iphonesimulator --show-sdk-version
+          xcodebuild -showsdks
+
+      - name: Select the newest Xcode
+        run: |
+          set -euo pipefail
+          latest=$(ls -d /Applications/Xcode*.app 2>/dev/null | sort -V | tail -1)
+          if [ -n "$latest" ]; then
+            sudo xcode-select --switch "$latest"
+            echo "Using $latest"
+          fi
+          xcodebuild -version
+
+      - name: List the project's schemes
+        run: xcodebuild -project ios/HammadresehIOS.xcodeproj -list
+
+      - name: Build for the simulator
+        run: |
+          set -o pipefail
+          build() {
+            xcodebuild -project ios/HammadresehIOS.xcodeproj \
+              "$@" \
+              -configuration Debug \
+              CODE_SIGNING_ALLOWED=NO \
+              build 2>&1 | tee -a build.log
+          }
+          if ! build -scheme HammadresehIOS -destination 'generic/platform=iOS Simulator'; then
+            echo "The scheme build failed; building the target instead to confirm the error." | tee -a build.log
+            build -target "Hammadreseh iOS" -sdk iphonesimulator
+          fi
+
+      - name: Errors and warnings
+        if: always()
+        run: |
+          echo "### Compiler diagnostics" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          grep -nE "(error|warning):" build.log | sort -u | head -60 >> "$GITHUB_STEP_SUMMARY" || echo "none" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          grep -nE "error:" build.log | sort -u | head -60 || true

@@ -1,0 +1,579 @@
+/* ==========================================================================
+   Windows 11 — Fluent 2 components (step 4 of the Windows 11 rebuild).
+   Loaded last. Buttons, cards and list rows follow the Fluent 2 specs:
+   - Button (medium): 32px high, 4px radius, 1px stroke, semibold 14/20.
+   - Primary (brand fill), secondary (neutral fill), subtle (text only).
+   - Card: 8px radius, 1px neutral stroke, no shadow at rest.
+   - List row: 44px, subtle hover fill, 1px separators.
+   Hover styles are inside @media (hover: hover) and (pointer: fine).
+   Transitions are 100ms (Fluent "faster"), under the 300ms rule.
+   ========================================================================== */
+
+/* ---------- Buttons ---------- */
+html[data-ds='windows-11'] .btn {
+  min-height: 32px;
+  padding: 5px 12px;
+  border-radius: var(--win-radius-control, 4px);
+  border: 1px solid var(--win-control-stroke, #d1d1d1);
+  background: var(--win-control, #ffffff);
+  color: var(--md-sys-on-surface, #242424);
+  font: var(--type-label-l);
+  box-shadow: none;
+  transition: background-color 100ms cubic-bezier(0.1, 0.9, 0.2, 1), border-color 100ms cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+html[data-ds='windows-11'] .btn:active:not([disabled]) {
+  background: var(--win-control-pressed, #f0f0f0);
+  color: var(--md-sys-on-surface-variant, #616161);
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-ds='windows-11'] .btn:hover:not([disabled]) {
+    background: var(--win-control-hover, #f5f5f5);
+    border-color: var(--win-control-stroke-hover, #c7c7c7);
+  }
+}
+html[data-ds='windows-11'] .btn[disabled] {
+  background: var(--win-control-disabled, #f5f5f5);
+  border-color: transparent;
+  color: #bdbdbd;
+  opacity: 1;
+}
+html[data-ds='windows-11'] .btn-filled {
+  background: var(--md-sys-primary, #0f6cbd);
+  border-color: transparent;
+  color: var(--md-sys-on-primary, #ffffff);
+}
+html[data-ds='windows-11'] .btn-filled:active:not([disabled]) {
+  background: #0c3b5e;
+  color: #ffffff;
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-ds='windows-11'] .btn-filled:hover:not([disabled]) {
+    background: #115ea3;
+    border-color: transparent;
+    color: #ffffff;
+  }
+}
+html[data-ds='windows-11'] .btn-text,
+html[data-ds='windows-11'] .btn-text-danger {
+  background: transparent;
+  border-color: transparent;
+  color: var(--md-sys-primary, #0f6cbd);
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-ds='windows-11'] .btn-text:hover:not([disabled]),
+  html[data-ds='windows-11'] .btn-text-danger:hover:not([disabled]) {
+    background: var(--win-subtle-hover, rgb(0 0 0 / 0.04));
+    border-color: transparent;
+  }
+}
+html[data-ds='windows-11'] .btn-text-danger { color: #b10e1c; }
+html[data-ds='windows-11'] .btn-danger {
+  background: #c42b1c;
+  border-color: transparent;
+  color: #ffffff;
+}
+html[data-ds='windows-11'] .btn-lg { min-height: 40px; padding: 8px 16px; font: var(--type-title-m); }
+html[data-ds='windows-11'] .btn-sm { min-height: 24px; padding: 2px 8px; font: var(--type-body-s); }
+
+/* ---------- Cards ---------- */
+html[data-ds='windows-11'] .card {
+  border-radius: var(--win-radius-card, 8px);
+  border: 1px solid var(--win-card-stroke, #e0e0e0);
+  background: var(--win-card, #ffffff);
+  box-shadow: none;
+}
+
+/* ---------- List rows ---------- */
+html[data-ds='windows-11'] .list-item,
+html[data-ds='windows-11'] .admin-list-item {
+  min-height: var(--win-list-item-h, 44px);
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-ds='windows-11'] .list-item.ripple:hover,
+  html[data-ds='windows-11'] .admin-list-item.ripple:hover {
+    background: var(--win-list-hover, #f5f5f5);
+  }
+}
+
+/* ---------- List separators: one outer ring per group, 1px divider between rows ---------- */
+html[data-ds='windows-11'] .list-group > .list-item,
+html[data-ds='windows-11'] .list-group > .admin-row {
+  box-shadow: none;
+  border-radius: 0;
+}
+html[data-ds='windows-11'] .list-group > .list-item + .list-item,
+html[data-ds='windows-11'] .list-group > .admin-row + .admin-row {
+  border-top: 1px solid var(--win-card-stroke, #e0e0e0);
+}
+
+/* ---------- Navigation: Fluent NavItem (icon 20px, selected = semibold + subtle fill) ---------- */
+html[data-ds='windows-11'] .win-nav-icon svg {
+  width: 20px;
+  height: 20px;
+}
+html[data-ds='windows-11'] .win-nav-item {
+  font: var(--type-body-m);
+  color: var(--md-sys-on-surface, #242424);
+  border-radius: var(--win-radius-control, 4px);
+}
+html[data-ds='windows-11'] .win-nav-item[aria-current='page'] {
+  font-weight: 600;
+  background: var(--win-nav-selected-bg, rgb(0 0 0 / 0.06));
+}
+
+/* Floating search bar must not sit under the Windows 11 navigation pane or rail. */
+@media (min-width: 1008px) {
+  html[data-ds='windows-11'] .float-search { left: calc(var(--win-pane-w, 288px) + 16px); right: 16px; inset-inline: auto; }
+}
+@media (min-width: 641px) and (max-width: 1007px) {
+  html[data-ds='windows-11'] .float-search { left: calc(var(--rail-w, 56px) + 16px); right: 16px; inset-inline: auto; }
+}
+
+/* Home quick actions on Windows 11: flat Fluent tiles instead of the Android-style shapes. */
+html[data-ds='windows-11'] .quick-actions .qa { gap: 8px; }
+html[data-ds='windows-11'] .qa-win-icon {
+  display: grid; place-items: center; width: 48px; height: 48px; border-radius: 8px;
+  background: var(--md-sys-surface-container-high, #f3f3f3);
+  color: var(--md-sys-primary, #0f6cbd);
+  border: 1px solid var(--md-sys-outline-variant, #e0e0e0);
+}
+
+/* Navigation pane width (Windows 11, persistent bands ≥641px).
+   The Fluent NavDrawer keeps its own width, so the pane follows the open state here:
+   closed = 48px icon rail (labels hidden), open = 288px pane that pushes the page (see windows-11.css app-main padding). */
+@media (min-width: 641px) {
+  html[data-ds='windows-11'] .win-nav.fui-NavDrawer {
+    width: var(--rail-w);
+    overflow: hidden;
+    transition: width var(--win-pane-dur) var(--win-pane-ease);
+  }
+  html[data-ds='windows-11'] .win-nav.fui-NavDrawer[data-open='true'] { width: var(--win-pane-w); }
+  html[data-ds='windows-11'] .win-nav.fui-NavDrawer[data-open='false'] .win-nav-label { opacity: 0; visibility: hidden; }
+  html[data-ds='windows-11'] .win-nav.fui-NavDrawer .win-nav-label { transition: opacity var(--win-pane-dur) linear; }
+}
+
+/* Home cards on Windows 11: no Material expressive shapes and no mint or tertiary tints.
+   Shapes are hidden and each card gets a flat Fluent surface (8px radius, 1px stroke). */
+html[data-ds='windows-11'] .now-shape,
+html[data-ds='windows-11'] .grade-shape svg,
+html[data-ds='windows-11'] .qa-shape svg { display: none; }
+html[data-ds='windows-11'] .grade-shape {
+  display: grid; place-items: center; width: 48px; height: 48px; border-radius: 8px;
+  background: var(--win-accent-tint, #e8f1fb); color: var(--md-sys-primary, #0f6cbd);
+}
+html[data-ds='windows-11'] .app,
+html[data-ds='windows-11'] .home-hero,
+html[data-ds='windows-11'] .bento-tile,
+html[data-ds='windows-11'] .pc-head,
+html[data-ds='windows-11'] .pc-top {
+  --md-sys-tertiary-container: var(--md-sys-surface-container-high, #f3f3f3);
+  --md-sys-on-tertiary-container: var(--md-sys-on-surface, #1b1b1b);
+}
+html[data-ds='windows-11'] .home-hero { box-shadow: none; }
+html[data-ds='windows-11'] .grade-shape, html[data-ds='windows-11'] .grade-shape * { color: var(--md-sys-on-surface, #1b1b1b) !important; }
+html[data-ds='windows-11'] .pc-total.pos { background: var(--md-sys-surface-container-high, #f3f3f3); color: var(--md-sys-on-surface, #1b1b1b); }
+
+/* Home header on Windows 11: neutral avatar (no mint tint). */
+html[data-ds='windows-11'] .home-avatar .avatar {
+  background: var(--win-accent-tint, #e8f1fb);
+  color: var(--md-sys-primary, #0f6cbd);
+  border: 1px solid var(--md-sys-outline-variant, #e0e0e0);
+}
+
+/* Grades hero on Windows 11: a flat 8px tile instead of the Material cookie shape. Subject tiles keep their colours, with a Fluent radius and stroke. */
+html[data-ds='windows-11'] .grade-hero svg { display: none; }
+html[data-ds='windows-11'] .grade-hero .gh-num {
+  display: grid; place-items: center; width: 120px; height: 120px; border-radius: 8px;
+  background: var(--md-sys-primary); color: var(--md-sys-on-primary);
+}
+html[data-ds='windows-11'] .subj-tile { border-radius: 6px; border: 1px solid var(--md-sys-outline-variant, #e0e0e0); }
+
+/* Today's class card on Windows 11: a neutral Fluent card (8px, 1px stroke, no tinted fill, no cookie shape). */
+html[data-ds='windows-11'] .now-card {
+  background: var(--md-sys-surface, #fff); color: var(--md-sys-on-surface, #1b1b1b);
+  border: 1px solid var(--md-sys-outline-variant, #e0e0e0); border-radius: 8px; box-shadow: none;
+}
+html[data-ds='windows-11'] .now-card .now-over { color: var(--md-sys-primary, #0f6cbd); }
+html[data-ds='windows-11'] .now-card .now-meta,
+html[data-ds='windows-11'] .now-card .now-topic { color: var(--md-sys-on-surface-variant, #616161); }
+html[data-ds='windows-11'] .now-card .now-main .now-shape { display: none; }
+
+/* Subject tiles on Windows 11: keep the subject colour as a soft 12% tint on a neutral surface, with the accent as the icon colour. */
+html[data-ds='windows-11'] .subj-tile {
+  background: color-mix(in srgb, var(--subj, #888) 12%, var(--md-sys-surface, #fff));
+  color: var(--subj-accent, var(--md-sys-primary, #0f6cbd));
+  border: 1px solid color-mix(in srgb, var(--subj, #888) 30%, transparent);
+}
+
+/* Medium band overlay (WinUI LeftCompact): the open pane floats above the content with an elevation shadow. */
+@media (min-width: 641px) and (max-width: 1007.98px) {
+  html[data-ds='windows-11'] .win-nav.fui-NavDrawer[data-open='true'] {
+    z-index: 30;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.14), 0 0 0 1px var(--md-sys-outline-variant, rgb(0 0 0 / 0.08));
+  }
+}
+
+/* Navigation selection indicator (Windows 11, WinUI NavigationView style).
+   One accent bar slides between items (motion from windows.tsx). Fluent's per-item bar is hidden so only the sliding one shows. */
+html[data-ds='windows-11'] .win-nav .fui-NavItem[aria-current='page']::before,
+html[data-ds='windows-11'] .win-nav .fui-NavItem[aria-current='page']::after { content: none !important; display: none !important; }
+html[data-ds='windows-11'] .win-nav-indicator {
+  position: absolute; left: 4px; width: 3px; border-radius: 2px;
+  background: var(--win-accent-fill, var(--md-sys-primary, #0f6cbd));
+  pointer-events: none; z-index: 1;
+}
+
+/* ==========================================================================
+   Navigation pane and rail: surfaces, icon sizing, focus, collapsed layout (Windows 11 only).
+   ========================================================================== */
+
+/* Mica-like pane surface. Light: #f3f3f3, dark: #202020 (never pure black). A faint lift keeps the pane readable over the page. */
+html[data-ds='windows-11'] .win-nav.fui-NavDrawer {
+  background: #f3f3f3;
+  border-inline-end: 1px solid var(--win-card-stroke, rgb(0 0 0 / 0.06));
+}
+html[data-ds='windows-11'][data-theme='dark'] .win-nav.fui-NavDrawer { background: #202020; border-inline-end-color: rgb(255 255 255 / 0.06); }
+html[data-ds='windows-11'] .win-nav.fui-NavDrawer[data-overlay='true'] { background: #f3f3f3; }
+html[data-ds='windows-11'][data-theme='dark'] .win-nav.fui-NavDrawer[data-overlay='true'] { background: #2b2b2b; }
+
+/* Icons: 20px glyphs inside a 40px item, so the focus ring is larger than the icon. */
+html[data-ds='windows-11'] .win-nav .fui-NavItem__icon svg,
+html[data-ds='windows-11'] .win-nav .fui-NavItem svg { width: 20px; height: 20px; }
+html[data-ds='windows-11'] .win-nav .fui-NavItem { min-height: 40px; }
+html[data-ds='windows-11'] .win-nav .fui-NavItem:focus-visible {
+  outline: 2px solid var(--win-focus-ring, #0f6cbd);
+  outline-offset: -2px;
+  border-radius: 4px;
+}
+
+/* Collapsed rail (48px): icons centred, labels removed from layout. The pane itself is 48px wide here. */
+html[data-ds='windows-11'] .win-nav.fui-NavDrawer[data-open='false'] .fui-NavItem {
+  justify-content: center; padding-inline: 0; font-size: 0; gap: 0;
+}
+html[data-ds='windows-11'] .win-nav.fui-NavDrawer[data-open='false'] .fui-NavItem__icon { margin: 0 auto; }
+html[data-ds='windows-11'] .win-nav.fui-NavDrawer[data-open='false'] .win-nav-footer,
+html[data-ds='windows-11'] .win-nav.fui-NavDrawer[data-open='false'] .win-nav-items { overflow: hidden; }
+
+/* Dashboard tiles and avatar: neutral surfaces in both themes (the light accent tint was too bright in dark mode). */
+html[data-ds='windows-11'] .grade-hero .gh-num,
+html[data-ds='windows-11'] .grade-shape {
+  background: var(--md-sys-surface-container-high, #f3f3f3); color: var(--md-sys-on-surface, #1b1b1b);
+}
+html[data-ds='windows-11'] .home-avatar .avatar {
+  background: var(--md-sys-surface-container-high, #f3f3f3);
+  color: var(--md-sys-on-surface, #1b1b1b);
+}
+
+/* Navigation items: transparent at rest (no boxed rows), subtle hover (fine pointers only), subtle selected fill. */
+html[data-ds='windows-11'] .win-nav .fui-NavItem {
+  background: transparent; border: 0; box-shadow: none; margin-inline: 4px;
+}
+/* Width follows the drawer minus the 4px side margins, so the items never stick out of the sidebar. */
+html[data-ds='windows-11'] .win-nav .fui-NavItem { width: auto; box-sizing: border-box; }
+@media (hover: hover) and (pointer: fine) {
+  html[data-ds='windows-11'] .win-nav .fui-NavItem:hover { background: var(--win-subtle-hover); }
+}
+html[data-ds='windows-11'] .win-nav .fui-NavItem:active { background: var(--win-subtle-pressed); }
+html[data-ds='windows-11'] .win-nav .fui-NavItem[aria-current='page'] { background: var(--win-nav-selected-bg); }
+
+/* Grades tile: the count is larger so it reads as a number, not a speck. */
+html[data-ds='windows-11'] .grade-hero .gh-num { font: var(--type-display-s, 600 40px/52px "Segoe UI Variable", sans-serif); }
+
+/* Header avatar and bell on Windows 11: fixed 32px circle with a readable initial, aligned with the bell button. */
+html[data-ds='windows-11'] .home-avatar .avatar { width: 32px; height: 32px; min-width: 32px; font: 600 14px/1 var(--font-body, sans-serif); display: grid; place-items: center; }
+/* Collapsed rail: keep the unread badge inside the 48px rail. */
+html[data-ds='windows-11'] .win-nav.fui-NavDrawer[data-open='false'] .badge { inset-inline-end: 6px; }
+
+/* ---- Round 9 fixes (Windows 11 only) ---- */
+
+/* Display-only rows (school, principal, deputy) are not buttons: no hover fill, default cursor. */
+html[data-ds='windows-11'] div.list-item { cursor: default; }
+@media (hover: hover) and (pointer: fine) {
+  html[data-ds='windows-11'] div.list-item:hover { background: transparent; }
+}
+
+/* Default accent follows the system blue in each theme (light #0067c0, dark #4cc2ff). A user-chosen accent keeps its own colours. */
+html[data-ds='windows-11'][data-accent-source='default'] {
+  --md-sys-primary: #0067c0; --md-sys-on-primary: #ffffff;
+  --md-sys-primary-container: #d1e4fb; --md-sys-on-primary-container: #001d36;
+  --win-accent-fill: #0067c0;
+}
+html[data-ds='windows-11'][data-accent-source='default'][data-theme='dark'] {
+  --md-sys-primary: #4cc2ff; --md-sys-on-primary: #003355;
+  --md-sys-primary-container: #004a77; --md-sys-on-primary-container: #cfe6ff;
+  --win-accent-fill: #4cc2ff;
+}
+
+/* Device-chooser reopen button: hover uses the theme's own accent hover (not the light-mode tint). */
+html[data-ds='windows-11'] .ds-picker-reopen { background: var(--md-sys-primary); color: var(--md-sys-on-primary); }
+@media (hover: hover) and (pointer: fine) {
+  html[data-ds='windows-11'] .ds-picker-reopen:hover { background: color-mix(in srgb, var(--md-sys-primary) 88%, #000); }
+}
+html[data-ds='windows-11'][data-theme='dark'] .ds-picker-reopen:hover { background: color-mix(in srgb, var(--md-sys-primary) 88%, #fff); }
+
+/* Collapsed rail: every item is a 40px box centred in the 48px rail, so the selected and hover boxes stay inside it. */
+html[data-ds='windows-11'] .win-nav.fui-NavDrawer[data-open='false'] .fui-NavItem {
+  width: 40px; min-width: 40px; box-sizing: border-box; margin-inline: 4px; padding-inline: 0;
+}
+html[data-ds='windows-11'] .win-nav.fui-NavDrawer[data-open='false'] { overflow: hidden; }
+
+/* ---- Round 10 fixes (Windows 11 only) ---- */
+
+/* Reopen button: text stays readable on hover in both themes. */
+html[data-ds='windows-11'] .ds-picker-reopen:hover,
+html[data-ds='windows-11'] .ds-picker-reopen:focus-visible { color: var(--md-sys-on-primary); }
+html[data-ds='windows-11'][data-theme='dark'] .ds-picker-reopen:hover { background: #7fd6ff; color: #003355; }
+
+/* Fluent brand tokens follow Windows blue (light #0f6cbd, dark #4cc2ff) instead of the provider's default indigo-leaning brand. */
+html[data-ds='windows-11'] .fui-FluentProvider {
+  --colorCompoundBrandBackground: #0f6cbd;
+  --colorCompoundBrandBackgroundHover: #115ea3;
+  --colorCompoundBrandBackgroundPressed: #0c3b5e;
+  --colorCompoundBrandStroke: #0f6cbd;
+  --colorCompoundBrandStrokeHover: #115ea3;
+  --colorCompoundBrandStrokePressed: #0c3b5e;
+  --colorBrandBackground: #0f6cbd;
+  --colorBrandStroke1: #0f6cbd;
+}
+html[data-ds='windows-11'][data-theme='dark'] .fui-FluentProvider {
+  --colorCompoundBrandBackground: #4cc2ff;
+  --colorCompoundBrandBackgroundHover: #6ccfff;
+  --colorCompoundBrandBackgroundPressed: #2aa8e8;
+  --colorCompoundBrandStroke: #4cc2ff;
+  --colorCompoundBrandStrokeHover: #6ccfff;
+  --colorCompoundBrandStrokePressed: #2aa8e8;
+  --colorBrandBackground: #4cc2ff;
+  --colorBrandStroke1: #4cc2ff;
+}
+
+/* Settings rows that contain a switch are display-only containers: no hover fill. */
+html[data-ds='windows-11'] .list-item:has(.fui-Switch) { cursor: default; }
+@media (hover: hover) and (pointer: fine) {
+  html[data-ds='windows-11'] .list-item:has(.fui-Switch):hover { background: transparent; }
+}
+
+/* ---- Round 11: closed rail (Windows 11 only) ----
+   Titles ON (default): store-style rail, 72px wide, icon above a small title, 64x60 boxes.
+   Titles OFF (.rail-no-labels): the previous 48px icon rail with 40px boxes and icons only.
+   Selected item (both modes): title hidden, icon centred and filled in the accent colour. */
+@media (min-width: 641px) {
+  html[data-ds='windows-11']:has(.win-nav.fui-NavDrawer:not(.rail-no-labels)) { --rail-w: 72px; }
+  html[data-ds='windows-11'] .win-nav.fui-NavDrawer:not(.rail-no-labels)[data-open='false'] .fui-NavItem {
+    width: 64px; min-width: 64px; height: 60px; min-height: 60px;
+    flex-direction: column; justify-content: center; align-items: center;
+    gap: 4px; padding: 8px 2px; margin-inline: 4px; box-sizing: border-box;
+    font-size: 11px; line-height: 14px; text-align: center; border-radius: 4px;
+    white-space: nowrap; overflow: hidden;
+  }
+  html[data-ds='windows-11'] .win-nav.fui-NavDrawer:not(.rail-no-labels)[data-open='false'] .fui-NavItem__icon { margin: 0; }
+  html[data-ds='windows-11'] .win-nav.fui-NavDrawer:not(.rail-no-labels)[data-open='false'] .badge { inset-inline-end: 4px; top: 4px; }
+  html[data-ds='windows-11'] .win-nav.fui-NavDrawer[data-open='false'] .fui-NavItem[aria-current='page'],
+  html[data-ds='windows-11'] .win-nav.fui-NavDrawer.rail-no-labels[data-open='false'] .fui-NavItem {
+    font-size: 0; gap: 0; line-height: 0; justify-content: center;
+  }
+  html[data-ds='windows-11'] .win-nav.fui-NavDrawer[data-open='false'] .fui-NavItem[aria-current='page'] { color: var(--md-sys-primary); }
+  html[data-ds='windows-11'] .win-nav.fui-NavDrawer[data-open='false'] .fui-NavItem[aria-current='page'] svg,
+  html[data-ds='windows-11'] .win-nav.fui-NavDrawer[data-open='false'] .fui-NavItem[aria-current='page'] svg * { fill: currentColor !important; }
+}
+
+/* Round 12: navigation reordering (Windows 11 only). Drop target shows a Fluent focus-style outline. */
+html[data-ds='windows-11'] .win-nav .fui-NavItem[data-drop-target] { outline: 2px dashed var(--win-focus-ring, #0f6cbd); outline-offset: -2px; }
+
+/* Round 12b: multi-selection (Windows 11 only). Selected rows keep their own hover but show a selected fill and a Fluent accent edge. */
+html[data-ds='windows-11'] .hw-item.is-selected,
+html[data-ds='windows-11'] .att-row.is-selected { background: var(--win-nav-selected-bg); box-shadow: inset 3px 0 0 var(--win-focus-ring, #0f6cbd); }
+html[data-ds='windows-11'] .selection-bar {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 12px;
+  padding: 8px 12px; border-radius: 8px; background: var(--md-sys-surface-container-high, #f3f3f3);
+  border: 1px solid var(--win-card-stroke, rgb(0 0 0 / 0.06));
+}
+html[data-ds='windows-11'] .selection-bar .selection-count { margin-inline-end: auto; }
+
+/* Round 13: keyboard hint shown in the search box (Windows 11 only). */
+html[data-ds='windows-11'] .float-search .kbd-hint {
+  font: 500 11px/16px "Segoe UI Variable", sans-serif; color: var(--md-sys-on-surface-variant, #5f5f5f);
+  border: 1px solid var(--win-card-stroke, rgb(0 0 0 / 0.12)); border-radius: 4px; padding: 0 5px; margin-inline-start: 6px;
+}
+
+/* Round 14: context menus use the Windows 11 flyout surface (rounded, translucent, blurred). */
+html[data-ds='windows-11'] .win-ctx-popover {
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--md-sys-surface-container-high, #fff) 88%, transparent);
+  -webkit-backdrop-filter: blur(30px) saturate(125%);
+  backdrop-filter: blur(30px) saturate(125%);
+}
+
+/* ---------- Content area follows the navigation pane (closed by default) ----------
+   The shared shell and the data-rail rules reserved space on the inline-start side (the right in RTL),
+   and the expanded data-rail rule reserved 288px even when the pane was closed. Windows 11 now sets both sides
+   explicitly, using the pane's own open state: closed = the rail (--rail-w); open at >=1008px = the pane (--win-pane-w).
+   The content column (.content) is centred in the space that is left. The selector includes [data-rail] so it
+   outranks the data-rail rules above. */
+html[data-ds='windows-11'] .app[data-rail] .app-main { padding-inline: 0 !important; }
+@media (min-width: 641px) {
+  html[data-ds='windows-11'] .app[data-rail] .app-main { padding-left: var(--rail-w, 48px) !important; }
+}
+@media (min-width: 1008px) {
+  html[data-ds='windows-11']:has(.win-nav[data-open='true']) .app[data-rail] .app-main { padding-left: var(--win-pane-w, 288px) !important; }
+}
+
+/* ---------- Closed pane: the content column is centred in the space beside the rail ----------
+   With the pane open, the content keeps its start alignment (windows.css: margin-inline 0 auto). */
+html[data-ds='windows-11']:has(.win-nav[data-open='false']) .content { margin-inline: auto; }
+
+/* ==========================================================================
+   Detail pass (Windows 11 only): title bar, back button, tooltip, nav toggle, search box,
+   selection bar and calendar cells. Values measured from the reference screenshots.
+   ========================================================================== */
+
+/* Title bar: one flat colour (the pane colour), no gradient or accent tint */
+
+/* Back button: arrow points back (the chrome is left-to-right), dimmed when there is nothing to go back to */
+html[data-ds='windows-11'] .win-back-flip { display: inline-grid; place-items: center; }
+html[data-ds='windows-11'] .win-back-flip svg { transform: scaleX(-1); }
+html[data-ds='windows-11'] .win-tb-btn:disabled { color: rgb(255 255 255 / 0.36); background: transparent; cursor: default; }
+html[data-ds='windows-11'][data-theme='light'] .win-tb-btn:disabled { color: rgb(0 0 0 / 0.36); }
+
+/* Tooltip: no arrow, flat fill, thin dark border */
+html[data-ds='windows-11'] [role='tooltip'] {
+  background: hsl(0 0% 17%);
+  color: #ffffff;
+  border: 1px solid #000000;
+  border-radius: 4px;
+  box-shadow: none;
+  padding: 4px 8px;
+  font: 400 12px/1.4 var(--font-sans);
+}
+html[data-ds='windows-11'][data-theme='light'] [role='tooltip'] {
+  background: #ffffff;
+  color: #1a1a1a;
+  border-color: rgb(0 0 0 / 0.85);
+}
+
+/* Hamburger in the pane: a square that hugs the icon, not the full pane width */
+html[data-ds='windows-11'] .win-nav-toggle {
+  width: 40px;
+  min-width: 40px;
+  height: 40px;
+  min-height: 40px;
+  margin-inline: 4px;
+  margin-bottom: 0;
+  padding: 0;
+  flex: none;
+  align-self: flex-start;
+  border-radius: 4px;
+}
+html[data-ds='windows-11'] .win-nav-toggle .win-nav-icon { width: 40px; height: 40px; }
+html[data-ds='windows-11'] .win-nav-toggle:hover { background: rgb(255 255 255 / 0.0605); }
+html[data-ds='windows-11'][data-theme='light'] .win-nav-toggle:hover { background: rgb(0 0 0 / 0.0373); }
+
+/* Search box in the open pane, under the hamburger (hidden in the closed rail) */
+html[data-ds='windows-11'] .win-nav-search { position: relative; margin: 8px 12px 8px; }
+html[data-ds='windows-11'] .win-nav[data-open='false'] .win-nav-search { display: none; }
+html[data-ds='windows-11'] .win-nav-search input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 32px;
+  padding: 0 32px 0 10px;
+  border: none;
+  border-bottom: 1px solid rgb(255 255 255 / 0.54);
+  border-radius: 4px;
+  background: rgb(255 255 255 / 0.0605);
+  color: var(--md-sys-on-surface);
+  font: 400 14px/20px var(--font-sans);
+  outline: none;
+}
+html[data-ds='windows-11'][data-theme='light'] .win-nav-search input { background: rgb(0 0 0 / 0.0373); border-bottom-color: rgb(0 0 0 / 0.54); }
+html[data-ds='windows-11'] .win-nav-search input::placeholder { color: var(--md-sys-on-surface-variant); }
+html[data-ds='windows-11'] .win-nav-search input::-webkit-search-cancel-button { display: none; }
+html[data-ds='windows-11'] .win-nav-search input:focus-visible { border-bottom: 2px solid var(--win-accent-fill, #4cc2ff); padding-bottom: 0; }
+html[data-ds='windows-11'] .win-nav-search-icon {
+  position: absolute;
+  inset-inline-end: 10px;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin-top: -7px;
+  color: var(--md-sys-on-surface-variant);
+  pointer-events: none;
+}
+
+/* Selection bar: 4px wide, 16px tall, centred on the selected item */
+html[data-ds='windows-11'] .win-nav-indicator { width: 4px; }
+
+/* Calendar: square-ish day cells, round selection (no stretched ellipse) */
+html[data-ds='windows-11'] .cal-days { row-gap: 8px; }
+html[data-ds='windows-11'] .cal-day {
+  aspect-ratio: auto;
+  width: 40px;
+  height: 40px;
+  max-height: none;
+}
+html[data-ds='windows-11'] .cal-sel {
+  inset: auto;
+  top: 50%;
+  left: 50%;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+}
+
+/* ---- Detail pass 2 (Windows 11 only) ---- */
+
+
+/* Closed rail: search icon button (same column as the icons); hidden while the pane is open */
+html[data-ds='windows-11'] .win-nav-search-btn { width: 40px; min-width: 40px; height: 40px; min-height: 40px; margin: 4px; padding: 0; flex: none; align-self: flex-start; border-radius: 4px; }
+html[data-ds='windows-11'] .win-nav-search-btn .win-nav-icon { width: 40px; height: 40px; }
+html[data-ds='windows-11'] .win-nav-search-btn svg { width: 16px; height: 16px; }
+html[data-ds='windows-11'] .win-nav[data-open='true'] .win-nav-search-btn { display: none; }
+html[data-ds='windows-11'] .win-nav-search-btn:hover { background: rgb(255 255 255 / 0.0605); }
+html[data-ds='windows-11'][data-theme='light'] .win-nav-search-btn:hover { background: rgb(0 0 0 / 0.0373); }
+
+/* Settings rows (Screenbox settings, measured from the reference screenshot):
+   rows are separate cards: 70px outer height (68px body + 1px border on each side), 4px gap, 4px corners (all rows, including the first and last),
+   1px border. Colours stay this app's own. */
+html[data-ds='windows-11'] .list-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  /* the group's own 8px clip rounded the first and last rows; each row now draws its own 4px corners */
+  border-radius: 0 !important;
+  overflow: visible !important;
+}
+html[data-ds='windows-11'] .list-group > .list-item {
+  box-sizing: border-box;
+  background: var(--win-row-bg, rgb(255 255 255 / 0.061)) !important;
+  border: 1px solid var(--win-row-stroke, rgb(0 0 0 / 0.25)) !important;
+  border-radius: 4px !important;
+  border-start-start-radius: 4px !important;
+  border-start-end-radius: 4px !important;
+  border-end-start-radius: 4px !important;
+  border-end-end-radius: 4px !important;
+  box-shadow: none !important;
+  min-height: 70px !important;
+  padding-inline: 16px;
+}
+html[data-ds='windows-11'][data-theme='light'] .list-group > .list-item {
+  background: var(--win-row-bg, #ffffff) !important;
+  border-color: var(--win-row-stroke, rgb(0 0 0 / 0.12)) !important;
+}
+html[data-ds='windows-11'] .list-group > .list-item:hover { background: var(--win-row-hover, rgb(255 255 255 / 0.084)) !important; }
+html[data-ds='windows-11'][data-theme='light'] .list-group > .list-item:hover { background: #f5f5f5 !important; }
+
+/* Group titles: space above and below as in the reference (title to the next card: about 8px) */
+html[data-ds='windows-11'] .settings-title { margin: 28px 2px 8px; }
+
+/* ---- Attendance ring (Windows 11): accent ring, white percentage in Medium weight (no Bold in components).
+   Used on Home (84px) and on the Attendance page (104px). ---- */
+html[data-ds='windows-11'] .att-num,
+html[data-ds='windows-11'] .att-big {
+  font-weight: 500;
+  color: var(--md-sys-on-surface);
+}
+html[data-ds='windows-11'] .tile-att .att-num { font-size: 17px; line-height: 1; }
+html[data-ds='windows-11'] .att-summary .att-big { font-size: 21px; line-height: 1; }
+html[data-ds='windows-11'] .att-num small,
+html[data-ds='windows-11'] .att-big small { font-size: inherit; margin-inline-start: 0; }

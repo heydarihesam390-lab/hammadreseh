@@ -1,0 +1,495 @@
+/* «مشاور هم‌مدرسه»: chat layout. Colours come from the app's tokens only (with neutral fallbacks). */
+
+.advisor-chat {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - 140px);
+  max-width: 720px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.advisor-log {
+  flex: 1;
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 12px 12px 8px;
+  overflow-y: auto;
+}
+
+.advisor-row { display: flex; }
+.advisor-row.bot { justify-content: flex-start; }
+.advisor-row.me { justify-content: flex-end; }
+
+.advisor-bubble {
+  max-width: 82%;
+  padding: 10px 14px;
+  border-radius: 16px;
+  line-height: 1.8;
+  background: var(--md-sys-surface-container-high, #2b2b2b);
+  color: var(--md-sys-on-surface, #e6e6e6);
+}
+.advisor-row.me .advisor-bubble {
+  background: var(--md-sys-primary-container, #3a3a5a);
+  color: var(--md-sys-on-primary-container, #ffffff);
+}
+.advisor-bubble.error {
+  background: var(--md-sys-error-container, #5a1f1f);
+  color: var(--md-sys-on-error-container, #ffdad6);
+}
+
+.advisor-typing {
+  letter-spacing: 2px;
+  opacity: 0.7;
+}
+
+.advisor-dock {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  gap: 8px;
+  padding: 8px 12px 12px;
+  background: var(--md-sys-surface, transparent);
+}
+
+.advisor-caps { display: grid; gap: 6px; }
+.advisor-caps-title {
+  font-size: 0.85em;
+  color: var(--md-sys-on-surface-variant, #9a9a9a);
+}
+.advisor-caps-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.advisor-cap {
+  border: 1px solid var(--md-sys-outline-variant, #444);
+  background: transparent;
+  color: var(--md-sys-on-surface, inherit);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font: inherit;
+  cursor: pointer;
+}
+.advisor-cap:disabled { opacity: 0.5; cursor: default; }
+
+.advisor-composer { display: flex; gap: 8px; align-items: center; }
+.advisor-input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--md-sys-outline-variant, #444);
+  background: var(--md-sys-surface-container, transparent);
+  color: var(--md-sys-on-surface, inherit);
+  font: inherit;
+}
+.advisor-input:disabled { opacity: 0.6; }
+
+.advisor-manage { align-self: center; }
+
+/* ---- Design languages: the chat follows each design's own shapes ---- */
+
+/* iPhone: rounded message bubbles with a soft tail-free shape, pill composer. */
+html[data-ds='iphone'] .advisor-bubble { border-radius: 20px; }
+html[data-ds='iphone'] .advisor-row.me .advisor-bubble { border-end-end-radius: 6px; }
+html[data-ds='iphone'] .advisor-row.bot .advisor-bubble { border-end-start-radius: 6px; }
+html[data-ds='iphone'] .advisor-input { border-radius: 999px; }
+html[data-ds='iphone'] .advisor-cap { border-radius: 999px; }
+
+/* Android and Samsung: Material shapes (large corners, filled tonal bubbles). */
+html[data-ds='android'] .advisor-bubble,
+html[data-ds='samsung'] .advisor-bubble { border-radius: 24px; }
+html[data-ds='android'] .advisor-row.me .advisor-bubble,
+html[data-ds='samsung'] .advisor-row.me .advisor-bubble { border-end-end-radius: 8px; }
+html[data-ds='android'] .advisor-row.bot .advisor-bubble,
+html[data-ds='samsung'] .advisor-row.bot .advisor-bubble { border-end-start-radius: 8px; }
+html[data-ds='android'] .advisor-input,
+html[data-ds='samsung'] .advisor-input { border-radius: 28px; }
+
+/* Windows 11 and 10: square-cornered cards, Fluent accent for the user's messages. */
+html[data-ds^='windows'] .advisor-bubble {
+  border-radius: 4px;
+  background: var(--md-sys-surface-container-high, #2b2b2b);
+}
+html[data-ds^='windows'] .advisor-row.me .advisor-bubble {
+  background: var(--md-sys-primary, #0067c0);
+  color: var(--md-sys-on-primary, #ffffff);
+}
+html[data-ds^='windows'] .advisor-input { border-radius: 4px; }
+html[data-ds^='windows'] .advisor-cap { border-radius: 4px; }
+
+/* ---- Android (Material 3), Gemini-style layout. Only rendered on the android design system. ---- */
+
+.advisor-hero {
+  padding: var(--space-6) var(--page-gutter) var(--space-4);
+  display: grid;
+  gap: var(--space-2);
+}
+.advisor-hero-title {
+  margin: 0;
+  font: var(--type-display-s);
+  background: linear-gradient(90deg, var(--md-sys-primary), var(--md-sys-tertiary));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.advisor-hero-sub {
+  margin: 0;
+  font: var(--type-body-l);
+  color: var(--md-sys-on-surface-variant);
+}
+
+/* Assistant replies: plain text on the page, no bubble. */
+.advisor-plain {
+  max-width: 100%;
+  padding: var(--space-2) var(--space-1);
+  font: var(--type-body-l);
+  line-height: 1.7;
+  color: var(--md-sys-on-surface);
+}
+.advisor-plain.error {
+  color: var(--md-sys-error);
+}
+
+.advisor-dock.is-android {
+  background: var(--md-sys-surface);
+  border-top: 0;
+  padding: var(--space-2) var(--page-gutter) calc(var(--space-3) + var(--safe-bottom, 0px));
+}
+.advisor-chips { padding-inline: 0; margin-inline: 0; }
+
+.advisor-capsule {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 56px;
+  padding: 6px 6px 6px var(--space-4);
+  border-radius: var(--shape-xl-inc);
+  background: var(--md-sys-surface-container-high);
+}
+.advisor-capsule-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--md-sys-on-surface);
+  font: var(--type-body-l);
+}
+.advisor-capsule-input::placeholder { color: var(--md-sys-on-surface-variant); }
+.advisor-capsule-input:disabled { opacity: 0.6; }
+
+.advisor-send {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--shape-full);
+  background: var(--md-sys-primary);
+  color: var(--md-sys-on-primary);
+  cursor: pointer;
+}
+.advisor-send svg { width: 20px; height: 20px; }
+.advisor-send:disabled {
+  background: var(--md-sys-surface-container-highest);
+  color: var(--md-sys-on-surface-variant);
+  cursor: default;
+}
+
+/* Android: suggestion chips wrap onto new lines instead of scrolling sideways, so none is cut off. */
+.advisor-chips { flex-wrap: wrap; overflow: visible; }
+
+/* Chat screen fills the viewport: messages scroll in the middle, the input stays at the bottom edge. */
+.screen.advisor-screen {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 0;
+}
+.advisor-screen .advisor-chat {
+  flex: 1;
+  min-height: 0;
+  max-width: 760px;
+  margin: 0;
+}
+.advisor-screen .advisor-log { flex: 1; }
+
+
+/* ---- Android: layout and colours follow the reference screenshot (dark, bottom glow, round input, list of suggestions).
+   Logo, model selector and temporary-chat button are intentionally not reproduced. ---- */
+
+.screen.advisor-screen:is(.is-android, .is-ios) {
+  min-height: 100dvh;
+  background:
+    radial-gradient(120% 45% at 50% 100%, color-mix(in srgb, var(--md-sys-primary) 55%, transparent), transparent 72%),
+    var(--md-sys-surface);
+  color: var(--md-sys-on-surface);
+}
+
+:is(.is-android, .is-ios) .gm-header {
+  display: grid;
+  grid-template-columns: 48px 1fr 48px;
+  align-items: center;
+  min-height: 64px;
+  padding: 8px 12px;
+}
+:is(.is-android, .is-ios) .gm-title {
+  text-align: center;
+  font-size: 18px;
+  color: var(--md-sys-on-surface);
+}
+:is(.is-android, .is-ios) .gm-icon-btn {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--md-sys-on-surface);
+  cursor: pointer;
+}
+:is(.is-android, .is-ios) .gm-icon-btn svg { width: 24px; height: 24px; }
+
+:is(.is-android, .is-ios) .advisor-chat {
+  flex: 1;
+  min-height: 0;
+  max-width: 760px;
+  margin: 0 auto;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+:is(.is-android, .is-ios) .advisor-log {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0 20px;
+}
+
+:is(.is-android, .is-ios) .gm-hero {
+  margin: auto 0;
+  padding-block: 96px 48px;
+  text-align: center;
+}
+:is(.is-android, .is-ios) .gm-greeting {
+  margin: 0;
+  font-size: 36px;
+  font-weight: 400;
+  line-height: 1.25;
+  color: var(--md-sys-on-surface-variant);
+}
+
+/* Replies: plain text. Student messages: soft rounded bubble on the start side. */
+:is(.is-android, .is-ios) .advisor-plain {
+  padding: 8px 4px;
+  font-size: 16px;
+  line-height: 1.75;
+  color: var(--md-sys-on-surface);
+}
+:is(.is-android, .is-ios) .advisor-plain.error { color: var(--md-sys-error); }
+:is(.is-android, .is-ios) .advisor-row.me .advisor-bubble {
+  border-radius: 24px;
+  background: var(--md-sys-surface-container-high);
+  color: var(--md-sys-on-surface);
+  font-size: 16px;
+}
+
+:is(.is-android, .is-ios) .advisor-dock {
+  background: transparent;
+  padding: 8px 16px calc(12px + var(--safe-bottom, 0px));
+}
+
+/* Suggestions: vertical list with an icon in front of each line. */
+:is(.is-android, .is-ios) .gm-caps {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+:is(.is-android, .is-ios) .gm-cap {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 24px;
+  background: transparent;
+  color: var(--md-sys-on-surface);
+  font-size: 16px;
+  text-align: start;
+  cursor: pointer;
+}
+:is(.is-android, .is-ios) .gm-cap:disabled { opacity: 0.5; cursor: default; }
+:is(.is-android, .is-ios) .gm-cap svg { width: 22px; height: 22px; flex: none; color: var(--md-sys-on-surface-variant); }
+
+/* Input capsule. */
+:is(.is-android, .is-ios) .advisor-capsule {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 60px;
+  padding: 6px 6px 6px 8px;
+  border-radius: 30px;
+  background: var(--md-sys-surface-container-lowest);
+  box-shadow: var(--elev-2), 0 0 0 1px var(--md-sys-outline-variant);
+}
+:is(.is-android, .is-ios) .gm-plus,
+:is(.is-android, .is-ios) .gm-mic {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--md-sys-on-surface-variant);
+}
+:is(.is-android, .is-ios) .gm-plus:disabled,
+:is(.is-android, .is-ios) .gm-mic:disabled { opacity: 0.85; cursor: default; }
+:is(.is-android, .is-ios) .gm-plus svg,
+:is(.is-android, .is-ios) .gm-mic svg { width: 24px; height: 24px; }
+:is(.is-android, .is-ios) .advisor-capsule-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--md-sys-on-surface);
+  font-size: 16px;
+  padding-inline: 4px;
+}
+:is(.is-android, .is-ios) .advisor-capsule-input::placeholder { color: var(--md-sys-on-surface-variant); }
+:is(.is-android, .is-ios) .advisor-send {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--md-sys-surface-container-highest);
+  color: var(--md-sys-on-surface-variant);
+  cursor: pointer;
+}
+:is(.is-android, .is-ios) .advisor-send:not(:disabled) {
+  background: var(--md-sys-on-surface);
+  color: var(--md-sys-surface);
+}
+:is(.is-android, .is-ios) .advisor-send svg { width: 22px; height: 22px; }
+:is(.is-android, .is-ios) .advisor-send:disabled { cursor: default; }
+
+/* Android layout fixes: the glow fills the whole screen, and the input and suggestions stay inside the same gutters as the header. */
+.screen.advisor-screen:is(.is-android, .is-ios) {
+  position: relative;
+  overflow-x: hidden;
+  background: var(--md-sys-surface);
+  isolation: isolate;
+}
+.screen.advisor-screen:is(.is-android, .is-ios)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(130% 50% at 50% 100%, color-mix(in srgb, var(--md-sys-primary) 55%, transparent), transparent 72%);
+}
+:is(.is-android, .is-ios) .gm-header,
+:is(.is-android, .is-ios) .advisor-chat,
+:is(.is-android, .is-ios) .advisor-dock,
+:is(.is-android, .is-ios) .gm-caps,
+:is(.is-android, .is-ios) .advisor-capsule {
+  box-sizing: border-box;
+  max-width: 100%;
+}
+:is(.is-android, .is-ios) .advisor-chat { overflow: hidden; }
+:is(.is-android, .is-ios) .advisor-dock { padding-inline: 12px; }
+:is(.is-android, .is-ios) .advisor-capsule { width: 100%; }
+:is(.is-android, .is-ios) .advisor-log { padding-inline: 12px; }
+:is(.is-android, .is-ios) .gm-caps { padding-inline: 0; }
+
+/* Input capsule fix: the dock is a flex column, and the text field starts at zero width so its browser default width cannot push the capsule past the screen edges. */
+:is(.is-android, .is-ios) .advisor-dock {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+:is(.is-android, .is-ios) .advisor-dock > * { width: 100%; }
+:is(.is-android, .is-ios) .advisor-capsule { flex: none; }
+:is(.is-android, .is-ios) .advisor-capsule-input { width: 0; }
+
+/* ---- iPhone: same structure as the reference, with the app's Liquid Glass (.glass, .ios-glass-btn, .ds-glass-pill). ---- */
+html[data-ds='iphone'] .screen.advisor-screen.is-ios { background: var(--md-sys-surface); }
+html[data-ds='iphone'] .screen.advisor-screen.is-ios::before { display: none; }
+
+html[data-ds='iphone'] .is-ios .gm-header { grid-template-columns: 44px 1fr 44px; gap: 8px; padding: 8px 16px; }
+html[data-ds='iphone'] .is-ios .ios-glass-btn { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--md-sys-on-surface); }
+html[data-ds='iphone'] .is-ios .ios-glass-btn svg { width: 22px; height: 22px; }
+html[data-ds='iphone'] .is-ios .ai-title-pill {
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  padding-inline: 20px;
+  border-radius: var(--shape-full);
+  color: var(--md-sys-primary);
+  font-size: 17px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+html[data-ds='iphone'] .is-ios .gm-greeting { font-size: 30px; font-weight: 500; color: var(--md-sys-on-surface-variant); }
+
+/* Suggestions hug the corner (start edge): a compact column, not a full-width list. */
+html[data-ds='iphone'] .is-ios .gm-caps { width: fit-content; align-self: flex-start; gap: 2px; margin: 0 0 12px; }
+html[data-ds='iphone'] .is-ios .gm-cap { width: auto; min-height: 44px; padding: 8px 4px; font-size: 17px; color: var(--md-sys-on-surface-variant); gap: 14px; }
+html[data-ds='iphone'] .is-ios .gm-cap svg { color: var(--md-sys-on-surface-variant); }
+
+/* Composer: Liquid Glass capsule. */
+html[data-ds='iphone'] .is-ios .advisor-capsule {
+  min-height: 60px;
+  padding: 6px 6px 6px 10px;
+  border-radius: var(--shape-full);
+  background: var(--mat-nav);
+  -webkit-backdrop-filter: var(--mat-blur);
+  backdrop-filter: var(--mat-blur);
+  box-shadow: var(--mat-edge), var(--glass-shadow);
+}
+html[data-ds='iphone'] .is-ios .advisor-capsule-input { font-size: 17px; }
+
+/* Send: the app's blue Liquid Glass pill (ds-glass-pill). */
+html[data-ds='iphone'] .is-ios .advisor-send.ds-glass-pill {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0) 60%), rgb(20 128 240);
+  color: #fff;
+  box-shadow: inset 0 0 0 0.75px rgb(255 255 255 / 0.45), inset 0 1.5px 0 rgb(255 255 255 / 0.45), 0 6px 16px rgb(10 110 230 / 0.25);
+}
+html[data-ds='iphone'] .is-ios .advisor-send.ds-glass-pill:disabled {
+  background: var(--md-sys-surface-container-highest);
+  color: var(--md-sys-on-surface-variant);
+  box-shadow: none;
+}
+html[data-ds='iphone'] .is-ios .advisor-send.ds-glass-pill .lg-pill-target { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+
+/* iPhone: smaller suggestion text and a shorter composer. */
+html[data-ds='iphone'] .is-ios .gm-cap { font-size: 15px; min-height: 36px; padding: 6px 4px; gap: 10px; }
+html[data-ds='iphone'] .is-ios .gm-cap svg { width: 18px; height: 18px; }
+html[data-ds='iphone'] .is-ios .advisor-capsule { min-height: 48px; padding: 4px 4px 4px 8px; }
+html[data-ds='iphone'] .is-ios .advisor-capsule-input { font-size: 15px; }
+html[data-ds='iphone'] .is-ios .gm-plus,
+html[data-ds='iphone'] .is-ios .gm-mic { width: 36px; height: 36px; }
+html[data-ds='iphone'] .is-ios .gm-plus svg,
+html[data-ds='iphone'] .is-ios .gm-mic svg { width: 20px; height: 20px; }
+html[data-ds='iphone'] .is-ios .advisor-send.ds-glass-pill { width: 36px; height: 36px; }
+html[data-ds='iphone'] .is-ios .advisor-send svg { width: 18px; height: 18px; }
+
+/* Android: suggestions are centred in their rows. */
+.is-android .gm-cap { justify-content: center; text-align: center; }

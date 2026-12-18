@@ -1,0 +1,10 @@
+import { chromium } from 'playwright';
+const b = await chromium.launch();
+const ctx = await b.newContext({ viewport: { width: 393, height: 852 }, deviceScaleFactor: 4, colorScheme: 'dark' });
+await ctx.addInitScript(() => { localStorage.setItem('hm:prefs', JSON.stringify({ designSystem: 'iphone', deviceKind: 'mobile', v: 2 })); });
+const p = await ctx.newPage();
+await p.goto('http://localhost:4173/messages', { waitUntil: 'networkidle' });
+const el = p.locator('text=۳۶ عضو').first();
+console.log(await el.evaluate(e => { const s = getComputedStyle(e); return [e.outerHTML.slice(0,200), s.direction, s.unicodeBidi, s.fontFamily]; }));
+await el.screenshot({ path: 'shots/crop2.png' });
+await b.close();

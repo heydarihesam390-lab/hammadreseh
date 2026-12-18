@@ -1,0 +1,13 @@
+import fs from 'fs';
+const terms = {
+ArrowDownUp:'sort',ArrowRight:'right arrow',ArrowUp:'up arrow',Bell:'bell',BellRing:'ringing bell',BookHeart:'book heart',BookMarked:'bookmark',BookOpen:'open book',BookOpenCheck:'reading',CalendarCheck:'calendar check',CalendarClock:'calendar clock',CalendarDays:'calendar',CalendarOff:'calendar minus',CalendarPlus:'calendar plus',CalendarRange:'calendar range',Check:'checkmark',CheckCheck:'double tick',ChevronDown:'chevron down',ChevronLeft:'chevron left',ChevronRight:'chevron right',CircleCheck:'checked circle',CircleCheckBig:'ok',CircleUserRound:'user circle',CircleX:'cancel circle',ClipboardList:'clipboard list',Clock:'clock',Clock3:'time',Clock4:'alarm clock',Coffee:'coffee',Crown:'crown',Download:'download',Dumbbell:'dumbbell',Ellipsis:'more',EllipsisVertical:'more vertical',Eye:'eye',Feather:'feather',FileCheck2:'document check',FileClock:'document clock',FileText:'document',Flag:'flag',Flame:'fire',FlaskConical:'flask',Globe:'globe',GraduationCap:'graduation cap',HeartHandshake:'handshake',House:'home',ImageIcon:'image',Inbox:'inbox',Info:'info',Landmark:'bank building',Languages:'translate',Laptop:'laptop',LayoutGrid:'grid',ListChecks:'checklist',LocateFixed:'location',MailOpen:'open envelope',MailWarning:'envelope badge',MapPin:'map pin',Medal:'medal',Megaphone:'megaphone',Menu:'menu',MessageCircle:'speech bubble',Moon:'moon',MoonStar:'moon stars',Notebook:'notebook',NotebookPen:'notebook pencil',Palette:'palette',Palmtree:'palm tree',PanelRight:'sidebar',PanelRightClose:'sidebar right',Paperclip:'paperclip',PenLine:'pencil',Pin:'pin',Plus:'plus',Repeat:'repeat',RotateCcw:'reset',Rows3:'list',School:'school',SearchX:'search',Send:'send',Shield:'shield',ShieldCheck:'shield check',Sigma:'sigma',Smartphone:'iphone',Sparkles:'sparkles',Sun:'sun',SunMoon:'dark mode',Sunrise:'sunrise',Target:'target',Timer:'timer',Trash2:'trash',TrendingDown:'chart down',TrendingUp:'chart up',Trophy:'trophy',Type:'text size',Undo2:'undo',UserRound:'user',Users:'people',Vibrate:'vibration',WifiOff:'no wifi',Wrench:'wrench',X:'close',
+};
+const out = {};
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+for (const [k, t] of Object.entries(terms)) {
+  const r = await fetch(`https://search.icons8.com/api/iconsets/v5/search?term=${encodeURIComponent(t)}&amount=6&platform=sf-regular`).then(r => r.json()).catch(() => null);
+  out[k] = (r?.icons || []).map(i => ({ id: i.id, name: i.name, cn: i.commonName }));
+  await sleep(120);
+}
+fs.writeFileSync('/home/user/qa/i8/search.json', JSON.stringify(out, null, 1));
+console.log(Object.entries(out).filter(([, v]) => !v.length).map(([k]) => k).join(' ') || 'all found');

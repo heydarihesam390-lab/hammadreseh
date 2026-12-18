@@ -1,0 +1,10 @@
+import { chromium } from 'playwright';
+const b = await chromium.launch();
+const ctx = await b.newContext({ viewport: { width: 393, height: 852 }, colorScheme: 'dark' });
+await ctx.addInitScript(() => { localStorage.setItem('hm:prefs', JSON.stringify({ designSystem: 'iphone', deviceKind: 'mobile', v: 2 })); });
+const p = await ctx.newPage();
+const cdp = await ctx.newCDPSession(p);
+await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-transparency', value: 'reduce' }] });
+await p.goto('http://localhost:4173/', { waitUntil: 'networkidle' });
+console.log(await p.evaluate(() => [...document.querySelectorAll('body *')].filter((e) => getComputedStyle(e).backdropFilter !== 'none' && e.getClientRects().length).map(e => e.className + ' ' + getComputedStyle(e).backdropFilter)));
+await b.close();

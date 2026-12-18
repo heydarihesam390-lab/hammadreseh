@@ -1,0 +1,104 @@
+// «مشاور هم‌مدرسه» — Edge Function.
+// - کلید OpenRouter فقط از Secret با نام OPENROUTER_API_KEY خوانده می‌شود و هرگز به مرورگر نمی‌رسد.
+// - فقط کاربر واردشده (JWT معتبر) و فقط با اجازهٔ ثبت‌شده در advisor_consent.
+// - خروجی فقط «پیشنهاد» است: هیچ امتیازی ثبت نمی‌شود و به مدیر یا معاون اعلانی نمی‌رود. چیزی ذخیره نمی‌شود.
+
+import { createClient } from 'npm:@supabase/supabase-js@2';
+
+const MODEL = Deno.env.get('OPENROUTER_MODEL') ?? 'openai/gpt-4o-mini';
+const MAX_SUMMARY_CHARS = 4000;
+const MAX_MESSAGE_CHARS = 1000;
+
+const CORS_HEADERS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+};
+
+const SYSTEM_PROMPT = [
+  'تو «مشاور هم‌مدرسه» هستی؛ یک راهنمای مطالعه برای دانش‌آموز پایهٔ نهم.',
+  'فقط پیشنهاد بده، تصمیم نگیر و امتیاز تعیین نکن. به دانش‌آموز نگو که پیشنهادهایت به مدیر یا معاون اطلاع داده می‌شود.',
+  'لحن مثبت و محترمانه باشد. از قطعیت دربارهٔ نمره یا نتیجه پرهیز کن.',
+  'به خلاصهٔ داده‌ای که می‌بینی تکیه کن و اگر داده کافی نیست، همین را بگو.',
+  'پاسخ را به فارسی و کوتاه (حداکثر ۶ نکته) بنویس.',
+].join('\n');
+
+function json(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...CORS_HEADERS, 'Content-Type': 'application/json; charset=utf-8' },
+  });
+}
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS_HEADERS });
+  if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
+
+  // ۱) فقط کاربر واردشده
+  const auth = req.headers.get('Authorization') ?? '';
+  const supa = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, {
+    global: { headers: { Authorization: auth } },
+  });
+  const { data: userData, error: userError } = await supa.auth.getUser();
+  if (userError || !userData.user) return json({ error: 'unauthorized' }, 401);
+
+  // ۲) اجازهٔ دانش‌آموز (RLS: فقط ردیف خودش)
+  const { data: consent, error: consentError } = await supa
+    .from('advisor_consent')
+    .select('allowed')
+    .eq('user_id', userData.user.id)
+    .maybeSingle();
+  if (consentError) return json({ error: 'consent_check_failed' }, 500);
+  if (!consent?.allowed) return json({ error: 'consent_required' }, 403);
+
+  // ۳) ورودی: خلاصهٔ ناشناس و (اختیاری) پیام دانش‌آموز
+  const body = await req.json().catch(() => null);
+  const summary = typeof body?.summary === 'string' ? body.summary.trim().slice(0, MAX_SUMMARY_CHARS) : '';
+  if (!summary) return json({ error: 'summary_required' }, 400);
+  const message = typeof body?.message === 'string' ? body.message.trim().slice(0, MAX_MESSAGE_CHARS) : '';
+
+  const userContent = message
+    ? `پرسش دانش‌آموز:\n${message}\n\nخلاصهٔ داده‌ها:\n${summary}`
+    : `خلاصهٔ داده‌ها:\n${summary}\n\nبرای این هفته پیشنهاد مطالعه و امتیاز مثبت بده.`;
+
+  // ۴) کلید از Secret
+  const apiKey = Deno.env.get('OPENROUTER_API_KEY');
+  if (!apiKey) return json({ error: 'not_configured' }, 500);
+
+  // ۵) درخواست به OpenRouter
+  let res: Response;
+  try {
+    res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+        'X-Title': 'Hammad Reseh Advisor',
+      },
+      body: JSON.stringify({
+        model: MODEL,
+        temperature: 0.4,
+        messages: [
+          { role: 'system', content: SYSTEM_PROMPT },
+          { role: 'user', content: userContent },
+        ],
+      }),
+    });
+  } catch {
+    return json({ error: 'upstream_unreachable' }, 502);
+  }
+  if (!res.ok) {
+    let detail = '';
+    try {
+      detail = String((await res.json())?.error?.message ?? '').slice(0, 200);
+    } catch {
+      // ignore: the status code is enough
+    }
+    return json({ error: 'upstream_error', status: res.status, detail }, 502);
+  }
+
+  const data = await res.json();
+  const suggestion = String(data?.choices?.[0]?.message?.content ?? '').trim();
+  if (!suggestion) return json({ error: 'empty_reply' }, 502);
+  return json({ suggestion });
+});

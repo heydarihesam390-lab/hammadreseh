@@ -1,0 +1,394 @@
+/* ==========================================================================
+   HamMadreseh design tokens
+   Material 3 (Expressive) inspired, semantic-first. Components must only
+   consume semantic tokens (--md-sys-*), never raw hex values.
+   ========================================================================== */
+
+:root {
+  /* ---------- Typography ---------- */
+  --font-sans: 'Vazirmatn Variable', 'Vazirmatn', 'Noto Sans Arabic', Tahoma, 'Segoe UI', system-ui, sans-serif;
+  --text-scale: 1;
+
+  /* role: size / line-height / weight */
+  --type-display-l: 600 calc(3rem * var(--text-scale)) / 1.25 var(--font-sans);
+  --type-display-s: 700 calc(2.125rem * var(--text-scale)) / 1.3 var(--font-sans);
+  --type-headline-l: 700 calc(1.875rem * var(--text-scale)) / 1.35 var(--font-sans);
+  --type-headline-m: 700 calc(1.625rem * var(--text-scale)) / 1.4 var(--font-sans);
+  --type-headline-s: 650 calc(1.375rem * var(--text-scale)) / 1.45 var(--font-sans);
+  --type-title-l: 650 calc(1.25rem * var(--text-scale)) / 1.5 var(--font-sans);
+  --type-title-m: 600 calc(1rem * var(--text-scale)) / 1.6 var(--font-sans);
+  --type-title-s: 600 calc(0.875rem * var(--text-scale)) / 1.6 var(--font-sans);
+  --type-body-l: 400 calc(1rem * var(--text-scale)) / 1.85 var(--font-sans);
+  --type-body-m: 400 calc(0.875rem * var(--text-scale)) / 1.8 var(--font-sans);
+  --type-body-s: 400 calc(0.75rem * var(--text-scale)) / 1.7 var(--font-sans);
+  --type-label-l: 600 calc(0.875rem * var(--text-scale)) / 1.5 var(--font-sans);
+  --type-label-m: 600 calc(0.75rem * var(--text-scale)) / 1.45 var(--font-sans);
+  --type-label-s: 600 calc(0.6875rem * var(--text-scale)) / 1.4 var(--font-sans);
+
+  /* ---------- Spacing (4dp grid) ---------- */
+  --space-0: 0;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --page-gutter: 16px;
+
+  /* ---------- Shape (M3 Expressive corner scale) ---------- */
+  --shape-none: 0;
+  --shape-xs: 4px;
+  --shape-sm: 8px;
+  --shape-md: 12px;
+  --shape-lg: 16px;
+  --shape-lg-inc: 20px;
+  --shape-xl: 28px;
+  --shape-xl-inc: 32px;
+  --shape-2xl: 48px;
+  --shape-full: 999px;
+
+  /* ---------- Elevation ---------- */
+  --elev-0: none;
+  --elev-1: 0 1px 2px rgb(0 0 0 / 0.30), 0 1px 3px 1px rgb(0 0 0 / 0.15);
+  --elev-2: 0 1px 2px rgb(0 0 0 / 0.30), 0 2px 6px 2px rgb(0 0 0 / 0.15);
+  --elev-3: 0 4px 8px 3px rgb(0 0 0 / 0.15), 0 1px 3px rgb(0 0 0 / 0.30);
+
+  /* ---------- State layers ---------- */
+  --state-hover: 0.08;
+  --state-focus: 0.10;
+  --state-pressed: 0.10;
+  --state-dragged: 0.16;
+
+  /* ---------- Motion (M3) ---------- */
+  --dur-short1: 50ms;
+  --dur-short2: 100ms;
+  --dur-short3: 150ms;
+  --dur-short4: 200ms;
+  --dur-medium1: 250ms;
+  --dur-medium2: 300ms;
+  --dur-medium3: 280ms;
+  --dur-medium4: 280ms;
+  --dur-long1: 280ms;
+  --dur-long2: 280ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-standard-decel: cubic-bezier(0, 0, 0, 1);
+  --ease-standard-accel: cubic-bezier(0.3, 0, 1, 1);
+  --ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
+  --ease-emphasized-decel: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --ease-emphasized-accel: cubic-bezier(0.3, 0, 0.8, 0.15);
+  /* Approximation of the M3 Expressive "fast spatial" spring for CSS */
+  --ease-spring: linear(0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017 20.4%, 1.041 24.2%, 1.036 28.7%, 1.008 37.6%, 0.998 45.9%, 1);
+
+  /* ---------- Layout ---------- */
+  --bp-medium: 600px;
+  --bp-expanded: 840px;
+  --bp-large: 1200px;
+  --nav-bar-h: 80px;
+  --app-bar-h: 64px;
+  --rail-w: 96px;
+  --rail-w-expanded: 248px;
+  --content-max: 1120px;
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+
+  /* ---------- Z layers ---------- */
+  --z-content: 1;
+  --z-app-bar: 20;
+  --z-nav: 30;
+  --z-fab: 35;
+  --z-scrim: 50;
+  --z-sheet: 60;
+  --z-dialog: 70;
+  --z-menu: 80;
+  --z-snackbar: 90;
+}
+
+[data-text='small'] { --text-scale: 0.9; }
+[data-text='large'] { --text-scale: 1.1; }
+
+/* ==========================================================================
+   Dark scheme (default)
+   ========================================================================== */
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+  --md-sys-primary: #b8c3ff;
+  --md-sys-on-primary: #1b2a6b;
+  --md-sys-primary-container: #34428c;
+  --md-sys-on-primary-container: #dde1ff;
+  --md-sys-primary-fixed-dim: #b8c3ff;
+
+  --md-sys-secondary: #c3c5dd;
+  --md-sys-on-secondary: #2c2f42;
+  --md-sys-secondary-container: #3f4359;
+  --md-sys-on-secondary-container: #dfe1f9;
+
+  --md-sys-tertiary: #7ed8c4;
+  --md-sys-on-tertiary: #00382e;
+  --md-sys-tertiary-container: #005144;
+  --md-sys-on-tertiary-container: #9df4df;
+
+  --md-sys-error: #ffb4ab;
+  --md-sys-on-error: #690005;
+  --md-sys-error-container: #8c1d18;
+  --md-sys-on-error-container: #ffdad6;
+
+  --md-sys-warning: #f3c06a;
+  --md-sys-on-warning: #412d00;
+  --md-sys-warning-container: #5c4300;
+  --md-sys-on-warning-container: #ffdfa6;
+
+  --md-sys-success: #8fd6a4;
+  --md-sys-success-container: #1d5132;
+  --md-sys-on-success-container: #abf2bf;
+
+  --md-sys-background: #0f1220;
+  --md-sys-surface: #0f1220;
+  --md-sys-surface-dim: #0f1220;
+  --md-sys-surface-bright: #353849;
+  --md-sys-surface-container-lowest: #0a0d1a;
+  --md-sys-surface-container-low: #171a29;
+  --md-sys-surface-container: #1c1f2e;
+  --md-sys-surface-container-high: #262939;
+  --md-sys-surface-container-highest: #313444;
+  --md-sys-on-surface: #e4e1ec;
+  --md-sys-on-surface-variant: #c6c5d3;
+  --md-sys-outline: #8f909e;
+  --md-sys-outline-variant: #454652;
+  --md-sys-inverse-surface: #e4e1ec;
+  --md-sys-inverse-on-surface: #2f3040;
+  --md-sys-inverse-primary: #4c5bb0;
+  --md-sys-scrim: #000;
+  --md-sys-shadow: #000;
+
+  /* Subject palette — container / on-container pairs */
+  --subj-blue: #2b4a86;      --on-subj-blue: #d8e2ff;      --subj-blue-accent: #adc6ff;
+  --subj-violet: #4f3f8a;    --on-subj-violet: #e8ddff;    --subj-violet-accent: #cfbcff;
+  --subj-teal: #0b4f4a;      --on-subj-teal: #a6f1e8;      --subj-teal-accent: #78d8cc;
+  --subj-green: #2c4f1e;     --on-subj-green: #c8efb0;     --subj-green-accent: #a5d58e;
+  --subj-rose: #6e2c47;      --on-subj-rose: #ffd9e3;      --subj-rose-accent: #ffb0c8;
+  --subj-amber: #5a4300;     --on-subj-amber: #ffdf9c;     --subj-amber-accent: #f0c048;
+  --subj-orange: #6b3511;    --on-subj-orange: #ffdbc8;    --subj-orange-accent: #ffb68c;
+  --subj-sand: #4b4532;      --on-subj-sand: #ece2c4;      --subj-sand-accent: #d4c79f;
+  --subj-cyan: #004f5e;      --on-subj-cyan: #b2ecff;      --subj-cyan-accent: #7fd2ea;
+  --subj-slate: #3b4655;     --on-subj-slate: #d7e3f6;     --subj-slate-accent: #b6c7dd;
+}
+
+/* ==========================================================================
+   Light scheme
+   ========================================================================== */
+[data-theme='light'] {
+  color-scheme: light;
+  --md-sys-primary: #4a59a9;
+  --md-sys-on-primary: #ffffff;
+  --md-sys-primary-container: #dde1ff;
+  --md-sys-on-primary-container: #00105c;
+  --md-sys-primary-fixed-dim: #b8c3ff;
+
+  --md-sys-secondary: #5a5d72;
+  --md-sys-on-secondary: #ffffff;
+  --md-sys-secondary-container: #dfe1f9;
+  --md-sys-on-secondary-container: #171b2c;
+
+  --md-sys-tertiary: #006b5b;
+  --md-sys-on-tertiary: #ffffff;
+  --md-sys-tertiary-container: #a0f2de;
+  --md-sys-on-tertiary-container: #00201a;
+
+  --md-sys-error: #ba1a1a;
+  --md-sys-on-error: #ffffff;
+  --md-sys-error-container: #ffdad6;
+  --md-sys-on-error-container: #410002;
+
+  --md-sys-warning: #7a5900;
+  --md-sys-on-warning: #ffffff;
+  --md-sys-warning-container: #ffdfa6;
+  --md-sys-on-warning-container: #261a00;
+
+  --md-sys-success: #2b6a42;
+  --md-sys-success-container: #c4f0cf;
+  --md-sys-on-success-container: #00210d;
+
+  --md-sys-background: #fbf8ff;
+  --md-sys-surface: #fbf8ff;
+  --md-sys-surface-dim: #dbd9e0;
+  --md-sys-surface-bright: #fbf8ff;
+  --md-sys-surface-container-lowest: #ffffff;
+  --md-sys-surface-container-low: #f5f2fa;
+  --md-sys-surface-container: #efedf5;
+  --md-sys-surface-container-high: #e9e7ef;
+  --md-sys-surface-container-highest: #e3e1e9;
+  --md-sys-on-surface: #1b1b21;
+  --md-sys-on-surface-variant: #46464f;
+  --md-sys-outline: #767680;
+  --md-sys-outline-variant: #c6c5d0;
+  --md-sys-inverse-surface: #303036;
+  --md-sys-inverse-on-surface: #f2eff7;
+  --md-sys-inverse-primary: #b8c3ff;
+  --md-sys-scrim: #000;
+  --md-sys-shadow: #000;
+
+  --subj-blue: #d8e2ff;      --on-subj-blue: #001a41;      --subj-blue-accent: #3a5ba9;
+  --subj-violet: #e8ddff;    --on-subj-violet: #22005d;    --subj-violet-accent: #6750a4;
+  --subj-teal: #b9f0e8;      --on-subj-teal: #00201d;      --subj-teal-accent: #006a63;
+  --subj-green: #c8efb0;     --on-subj-green: #072100;     --subj-green-accent: #3d6a2a;
+  --subj-rose: #ffd9e3;      --on-subj-rose: #3e0021;      --subj-rose-accent: #9a3f64;
+  --subj-amber: #ffdf9c;     --on-subj-amber: #251a00;     --subj-amber-accent: #795900;
+  --subj-orange: #ffdbc8;    --on-subj-orange: #331200;    --subj-orange-accent: #8f4c1f;
+  --subj-sand: #f1e6c6;      --on-subj-sand: #211b07;      --subj-sand-accent: #685e3e;
+  --subj-cyan: #b2ecff;      --on-subj-cyan: #001f27;      --subj-cyan-accent: #006879;
+  --subj-slate: #d7e3f6;     --on-subj-slate: #111c2b;     --subj-slate-accent: #4e5e74;
+}
+
+/* ==========================================================================
+   Accent (seed) variants — a nod to Material You dynamic colour
+   ========================================================================== */
+[data-theme='dark'][data-accent='violet'] {
+  --md-sys-primary: #d3bbff; --md-sys-on-primary: #3b1a72;
+  --md-sys-primary-container: #533490; --md-sys-on-primary-container: #ebdcff;
+  --md-sys-inverse-primary: #6c4fb0;
+}
+[data-theme='light'][data-accent='violet'] {
+  --md-sys-primary: #6b4fae; --md-sys-on-primary: #fff;
+  --md-sys-primary-container: #ebdcff; --md-sys-on-primary-container: #250059;
+  --md-sys-inverse-primary: #d3bbff;
+}
+[data-theme='dark'][data-accent='teal'] {
+  --md-sys-primary: #82d5c8; --md-sys-on-primary: #003731;
+  --md-sys-primary-container: #005048; --md-sys-on-primary-container: #9ef2e4;
+  --md-sys-tertiary: #b8c3ff; --md-sys-on-tertiary: #1b2a6b;
+  --md-sys-tertiary-container: #34428c; --md-sys-on-tertiary-container: #dde1ff;
+  --md-sys-inverse-primary: #006a60;
+}
+[data-theme='light'][data-accent='teal'] {
+  --md-sys-primary: #006a60; --md-sys-on-primary: #fff;
+  --md-sys-primary-container: #9ef2e4; --md-sys-on-primary-container: #00201c;
+  --md-sys-tertiary: #4a59a9; --md-sys-on-tertiary: #fff;
+  --md-sys-tertiary-container: #dde1ff; --md-sys-on-tertiary-container: #00105c;
+  --md-sys-inverse-primary: #82d5c8;
+}
+[data-theme='dark'][data-accent='rose'] {
+  --md-sys-primary: #ffb1c6; --md-sys-on-primary: #5e1131;
+  --md-sys-primary-container: #7b2947; --md-sys-on-primary-container: #ffd9e2;
+  --md-sys-inverse-primary: #984061;
+}
+[data-theme='light'][data-accent='rose'] {
+  --md-sys-primary: #984061; --md-sys-on-primary: #fff;
+  --md-sys-primary-container: #ffd9e2; --md-sys-on-primary-container: #3e001d;
+  --md-sys-inverse-primary: #ffb1c6;
+}
+
+/* Extra accent palettes (tonal values approximate Material 3 tones 80/20/30/90 in dark and 40/90/10 in light). */
+[data-theme='dark'][data-accent='blue'] {
+  --md-sys-primary: #9ecaff; --md-sys-on-primary: #003258;
+  --md-sys-primary-container: #00497d; --md-sys-on-primary-container: #d1e4ff;
+  --md-sys-inverse-primary: #0061a4;
+}
+[data-theme='light'][data-accent='blue'] {
+  --md-sys-primary: #0061a4; --md-sys-on-primary: #fff;
+  --md-sys-primary-container: #d1e4ff; --md-sys-on-primary-container: #001d36;
+  --md-sys-inverse-primary: #9ecaff;
+}
+[data-theme='dark'][data-accent='cyan'] {
+  --md-sys-primary: #5ad5e8; --md-sys-on-primary: #00363d;
+  --md-sys-primary-container: #004f58; --md-sys-on-primary-container: #a2eeff;
+  --md-sys-tertiary: #b8c3ff; --md-sys-on-tertiary: #1b2a6b;
+  --md-sys-tertiary-container: #34428c; --md-sys-on-tertiary-container: #dde1ff;
+  --md-sys-inverse-primary: #006874;
+}
+[data-theme='light'][data-accent='cyan'] {
+  --md-sys-primary: #006874; --md-sys-on-primary: #fff;
+  --md-sys-primary-container: #a2eeff; --md-sys-on-primary-container: #001f24;
+  --md-sys-tertiary: #4a59a9; --md-sys-on-tertiary: #fff;
+  --md-sys-tertiary-container: #dde1ff; --md-sys-on-tertiary-container: #00105c;
+  --md-sys-inverse-primary: #5ad5e8;
+}
+[data-theme='dark'][data-accent='green'] {
+  --md-sys-primary: #93d58c; --md-sys-on-primary: #003a0b;
+  --md-sys-primary-container: #155219; --md-sys-on-primary-container: #aef2a6;
+  --md-sys-tertiary: #b8c3ff; --md-sys-on-tertiary: #1b2a6b;
+  --md-sys-tertiary-container: #34428c; --md-sys-on-tertiary-container: #dde1ff;
+  --md-sys-inverse-primary: #2e6b2b;
+}
+[data-theme='light'][data-accent='green'] {
+  --md-sys-primary: #2e6b2b; --md-sys-on-primary: #fff;
+  --md-sys-primary-container: #aef2a6; --md-sys-on-primary-container: #002204;
+  --md-sys-tertiary: #4a59a9; --md-sys-on-tertiary: #fff;
+  --md-sys-tertiary-container: #dde1ff; --md-sys-on-tertiary-container: #00105c;
+  --md-sys-inverse-primary: #93d58c;
+}
+[data-theme='dark'][data-accent='lime'] {
+  --md-sys-primary: #c2cd6c; --md-sys-on-primary: #2e3400;
+  --md-sys-primary-container: #434b00; --md-sys-on-primary-container: #dee987;
+  --md-sys-tertiary: #b8c3ff; --md-sys-on-tertiary: #1b2a6b;
+  --md-sys-tertiary-container: #34428c; --md-sys-on-tertiary-container: #dde1ff;
+  --md-sys-inverse-primary: #5b6300;
+}
+[data-theme='light'][data-accent='lime'] {
+  --md-sys-primary: #5b6300; --md-sys-on-primary: #fff;
+  --md-sys-primary-container: #dee987; --md-sys-on-primary-container: #1a1e00;
+  --md-sys-tertiary: #4a59a9; --md-sys-on-tertiary: #fff;
+  --md-sys-tertiary-container: #dde1ff; --md-sys-on-tertiary-container: #00105c;
+  --md-sys-inverse-primary: #c2cd6c;
+}
+[data-theme='dark'][data-accent='amber'] {
+  --md-sys-primary: #f6bd48; --md-sys-on-primary: #402d00;
+  --md-sys-primary-container: #5c4200; --md-sys-on-primary-container: #ffdea6;
+  --md-sys-inverse-primary: #7b5900;
+}
+[data-theme='light'][data-accent='amber'] {
+  --md-sys-primary: #7b5900; --md-sys-on-primary: #fff;
+  --md-sys-primary-container: #ffdea6; --md-sys-on-primary-container: #261900;
+  --md-sys-inverse-primary: #f6bd48;
+}
+[data-theme='dark'][data-accent='orange'] {
+  --md-sys-primary: #ffb68d; --md-sys-on-primary: #532200;
+  --md-sys-primary-container: #763300; --md-sys-on-primary-container: #ffdbc9;
+  --md-sys-inverse-primary: #9a4600;
+}
+[data-theme='light'][data-accent='orange'] {
+  --md-sys-primary: #964900; --md-sys-on-primary: #fff;
+  --md-sys-primary-container: #ffdbc9; --md-sys-on-primary-container: #321200;
+  --md-sys-inverse-primary: #ffb68d;
+}
+[data-theme='dark'][data-accent='brown'] {
+  --md-sys-primary: #e7bda7; --md-sys-on-primary: #442a1b;
+  --md-sys-primary-container: #5d4030; --md-sys-on-primary-container: #ffdbc9;
+  --md-sys-inverse-primary: #775846;
+}
+[data-theme='light'][data-accent='brown'] {
+  --md-sys-primary: #775846; --md-sys-on-primary: #fff;
+  --md-sys-primary-container: #ffdbc9; --md-sys-on-primary-container: #2c160a;
+  --md-sys-inverse-primary: #e7bda7;
+}
+[data-theme='dark'][data-accent='magenta'] {
+  --md-sys-primary: #f8adf6; --md-sys-on-primary: #560a5c;
+  --md-sys-primary-container: #712874; --md-sys-on-primary-container: #ffd6f9;
+  --md-sys-inverse-primary: #8c3f8e;
+}
+[data-theme='light'][data-accent='magenta'] {
+  --md-sys-primary: #8c3f8e; --md-sys-on-primary: #fff;
+  --md-sys-primary-container: #ffd6f9; --md-sys-on-primary-container: #390040;
+  --md-sys-inverse-primary: #f8adf6;
+}
+[data-theme='dark'][data-accent='slate'] {
+  --md-sys-primary: #bcc7dc; --md-sys-on-primary: #263141;
+  --md-sys-primary-container: #3c4758; --md-sys-on-primary-container: #d8e3f8;
+  --md-sys-inverse-primary: #545f71;
+}
+[data-theme='light'][data-accent='slate'] {
+  --md-sys-primary: #545f71; --md-sys-on-primary: #fff;
+  --md-sys-primary-container: #d8e3f8; --md-sys-on-primary-container: #111c2b;
+  --md-sys-inverse-primary: #bcc7dc;
+}
+
+@media (min-width: 600px) {
+  :root { --page-gutter: 24px; }
+}

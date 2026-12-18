@@ -1,0 +1,35 @@
+import { chromium } from 'playwright';
+const base = 'http://localhost:4173';
+const b = await chromium.launch();
+const errors = [];
+async function ctxFor(scheme, w, h) {
+  const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1.5, colorScheme: scheme, hasTouch: true, isMobile: true });
+  const p = await ctx.newPage();
+  p.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+  p.on('pageerror', e => errors.push('pageerror: ' + e.message));
+  return [ctx, p];
+}
+const [ctx, p] = await ctxFor('dark', 412, 915);
+const shot = async (n, full) => { await p.waitForTimeout(650); await p.screenshot({ path: `shots/${n}.png`, fullPage: !!full }); };
+await p.goto(base + '/', { waitUntil: 'networkidle' });
+await shot('a01-home');
+await p.evaluate(() => document.querySelector('.points-card')?.scrollIntoView({ block: 'center' })); await shot('a02-home-points');
+await p.click('.pc-head'); await shot('a03-points');
+await p.click('.tabs [role=tab] >> nth=1'); await shot('a04-rank');
+await p.click('text=رتبهٔ من'); await p.waitForTimeout(800); await shot('a05-rank-me');
+await p.evaluate(() => document.querySelector('.rank-divider.neg')?.scrollIntoView({ block: 'start' })); await shot('a06-rank-neg');
+await p.goto(base + '/schedule', { waitUntil: 'networkidle' }); await shot('a07-sat', true);
+await p.click('.dp-day >> nth=1'); await shot('a08-sun');
+await p.click('.dp-day >> nth=2'); await shot('a09-mon', true);
+await p.click('.btn-group button >> nth=1'); await shot('a10-week');
+await p.goto(base + '/messages/ch-farsi', { waitUntil: 'networkidle' }); await p.click('.thread-head'); await shot('a11-members');
+await p.goto(base + '/messages', { waitUntil: 'networkidle' }); await shot('a12-messages');
+await ctx.close();
+const [c2, p2] = await ctxFor('light', 360, 740);
+await p2.goto(base + '/points', { waitUntil: 'networkidle' }); await p2.waitForTimeout(600); await p2.screenshot({ path: 'shots/b01-points-light.png' });
+await p2.goto(base + '/points/rank', { waitUntil: 'networkidle' }); await p2.waitForTimeout(600); await p2.screenshot({ path: 'shots/b02-rank-light.png' });
+await p2.goto(base + '/', { waitUntil: 'networkidle' }); await p2.evaluate(() => document.querySelector('.points-card')?.scrollIntoView({ block: 'center' })); await p2.waitForTimeout(600); await p2.screenshot({ path: 'shots/b03-home-light.png' });
+const ov = await p2.evaluate(() => document.documentElement.scrollWidth - innerWidth); console.log('overflow360', ov);
+await c2.close();
+console.log('ERR', errors.join('\n'));
+await b.close();

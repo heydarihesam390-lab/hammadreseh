@@ -1,0 +1,55 @@
+/* Daily study report (student). Works in every design: plain layout, existing tokens and button classes. */
+.study-report { display: grid; gap: 16px; padding: 8px 0 24px; }
+.study-card { border-radius: 16px; padding: 16px; background: var(--md-sys-surface-container, #f3f3f3); }
+.study-title { margin: 0 0 4px; font-size: 1.05rem; font-weight: 600; }
+.study-note { margin: 6px 0; font-size: 0.9rem; color: var(--md-sys-on-surface-variant, #5f5f5f); }
+.study-subjects { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+.study-subject { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.study-input { display: inline-flex; align-items: center; gap: 6px; }
+.study-input input {
+  width: 84px; padding: 6px 8px; border-radius: 8px; text-align: center;
+  border: 1px solid var(--md-sys-outline-variant, #c4c7c5); background: var(--md-sys-surface, #fff); color: inherit;
+}
+.study-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+.study-week { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.study-day { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; padding: 8px 10px; border-radius: 10px; background: var(--md-sys-surface, #fff); }
+.study-day.ok .study-day-status { color: var(--md-sys-primary, #0067c0); font-weight: 600; }
+.study-day.miss .study-day-status { color: var(--md-sys-error, #b3261e); font-weight: 600; }
+.study-day-hours { font-variant-numeric: tabular-nums; font-size: 0.9rem; }
+
+/* Staff monitor */
+.study-monitor { display: grid; gap: 12px; }
+.study-monitor-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.study-table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--md-sys-outline-variant, #c4c7c5); }
+.study-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; min-width: 560px; }
+.study-table th, .study-table td { padding: 8px 10px; text-align: center; border-bottom: 1px solid var(--md-sys-outline-variant, #c4c7c5); }
+.study-table th:first-child, .study-table td:first-child { text-align: start; }
+.study-table tr:last-child td { border-bottom: 0; }
+.study-table .total td { font-weight: 600; }
+.study-table .na { color: var(--md-sys-on-surface-variant, #5f5f5f); }
+.study-table .sub-no { color: var(--md-sys-error, #b3261e); font-weight: 600; }
+.study-table .sub-yes { color: var(--md-sys-primary, #0067c0); font-weight: 600; }
+
+/* Staff study report: class → day → one row per student. */
+.study-student-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.study-student { padding: 12px 14px; border-radius: 16px; background: var(--md-sys-surface-container, #f0f0f4); display: grid; gap: 4px; }
+.study-student-head { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.study-student-status { font-size: 0.85rem; }
+.study-student-status.ok { color: var(--md-sys-primary, #0b57d0); }
+.study-student-status.miss { color: var(--md-sys-error, #b3261e); }
+.study-student-lines { font-size: 0.9rem; color: var(--md-sys-on-surface-variant, #444746); }
+
+.study-week-nav { display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 8px; }
+
+/* Student daily form: subject + hours rows, add-subject and no-study choices. */
+.study-subjects.study-subjects { margin-top: 12px; }
+.study-row { display: grid; grid-template-columns: 1fr 9.5rem auto; gap: 8px; align-items: center; }
+.study-select {
+  width: 100%; min-height: 44px; padding: 8px 10px; border-radius: 10px; font: inherit;
+  border: 1px solid var(--md-sys-outline-variant, #c4c7c5);
+  background: var(--md-sys-surface, #fff); color: var(--md-sys-on-surface, #1b1b1f);
+  -webkit-appearance: menulist; appearance: auto;
+}
+.study-select:focus-visible { outline: 2px solid var(--md-sys-primary, #0067c0); outline-offset: 2px; }
+.study-remove { min-width: 44px; min-height: 44px; padding: 0; }
+.study-choices { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }

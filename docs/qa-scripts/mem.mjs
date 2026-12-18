@@ -1,0 +1,10 @@
+import { chromium } from 'playwright';
+const b = await chromium.launch();
+const ctx = await b.newContext({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 1.5, colorScheme: 'dark', hasTouch: true, isMobile: true });
+const p = await ctx.newPage();
+await p.goto('http://localhost:4173/messages/ch-math', { waitUntil: 'networkidle' });
+await p.waitForTimeout(500);
+await p.click('.thread-head'); await p.waitForTimeout(900);
+await p.screenshot({ path: 'shots/e17-members.png' });
+console.log(await p.evaluate(() => document.querySelectorAll('img').length));
+await b.close();

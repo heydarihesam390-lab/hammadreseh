@@ -1,0 +1,138 @@
+/* ==========================================================================
+   Windows 11 — Fluent 2 palette (step 2 of the Windows 11 rebuild).
+   Loaded after windows-11.css, so these values win for the palette only.
+   Geometry, type, motion and mica stay in windows-11.css until their own step.
+   Values follow the Fluent 2 web neutral and brand tokens (light and dark).
+   ========================================================================== */
+
+html[data-ds='windows-11'][data-theme='light'] {
+  /* Material bridge roles, mapped to Fluent 2 neutral and brand values */
+  --md-sys-background: #f3f3f3;
+  --md-sys-surface: #f3f3f3;
+  --md-sys-surface-dim: #e6e6e6;
+  --md-sys-surface-bright: #ffffff;
+  --md-sys-surface-container-lowest: #ffffff;
+  --md-sys-surface-container-low: #fafafa;
+  --md-sys-surface-container: #ffffff;
+  --md-sys-surface-container-high: #ffffff;
+  --md-sys-surface-container-highest: #f5f5f5;
+  --md-sys-on-surface: #242424;
+  --md-sys-on-surface-variant: #616161;
+  --md-sys-outline: #8a8a8a;
+  --md-sys-outline-variant: #e0e0e0;
+  --md-sys-secondary-container: #ebebeb;
+  --md-sys-on-secondary-container: #242424;
+  --md-sys-inverse-surface: #292929;
+  --md-sys-inverse-on-surface: #ffffff;
+  --md-sys-primary: #0f6cbd;
+  --md-sys-on-primary: #ffffff;
+  --md-sys-primary-container: #ebf3fc;
+  --md-sys-on-primary-container: #0f548c;
+  --md-sys-error: #b10e1c;
+  --md-sys-on-error: #ffffff;
+
+  /* Surfaces and strokes */
+  --win-titlebar-bg: transparent;
+  --win-pane-bg: transparent;
+  --win-layer-bg: #ffffff;
+  --win-layer-stroke: rgb(0 0 0 / 0.06);
+  --win-card: #ffffff;
+  --win-card-stroke: #e0e0e0;
+  --win-card-border: inset 0 0 0 1px #e0e0e0;
+  --win-list-bg: #ffffff;
+  --win-list-hover: #f5f5f5;
+  --win-list-stroke: inset 0 0 0 1px #e0e0e0;
+
+  /* Controls (Button, Input, Switch track) */
+  --win-control: #ffffff;
+  --win-control-hover: #f5f5f5;
+  --win-control-pressed: #f0f0f0;
+  --win-control-disabled: #f5f5f5;
+  --win-control-stroke: #d1d1d1;
+  --win-control-stroke-hover: #c7c7c7;
+  --win-control-stroke-bottom: #9e9e9e;
+  --win-segment-selected: #ffffff;
+  --win-segment-shadow: inset 0 0 0 1px #e0e0e0;
+  --win-subtle-hover: rgb(0 0 0 / 0.04);
+  --win-subtle-pressed: rgb(0 0 0 / 0.06);
+  --win-nav-selected-bg: rgb(0 0 0 / 0.06);
+  --win-accent-fill: #0f6cbd;
+  --win-on-accent: #ffffff;
+  --win-textbox-bg: #ffffff;
+  --win-textbox-focus-bg: #ffffff;
+  --win-textbox-focus: inset 0 0 0 1px #e0e0e0, inset 0 -2px 0 #0f6cbd;
+
+  /* Overlays: acrylic flyouts, dialogs, scrims */
+  --win-acrylic-bg: rgb(255 255 255 / 0.92);
+  --win-dialog-bg: #ffffff;
+  --win-dialog-footer-bg: #f3f3f3;
+  --win-dialog-footer-border: 1px solid #e0e0e0;
+  --win-flyout-stroke: rgb(0 0 0 / 0.08);
+  --win-flyout-shadow: 0 8px 16px rgb(0 0 0 / 0.14), 0 0 2px rgb(0 0 0 / 0.12);
+  --win-dialog-shadow: 0 32px 64px rgb(0 0 0 / 0.14), 0 2px 21px rgb(0 0 0 / 0.12);
+  --win-smoke: rgb(0 0 0 / 0.2);
+}
+
+html[data-ds='windows-11'][data-theme='dark'] {
+  --md-sys-background: #202020;
+  --md-sys-surface: #202020;
+  --md-sys-surface-dim: #1a1a1a;
+  --md-sys-surface-bright: #3a3a3a;
+  --md-sys-surface-container-lowest: #1c1c1c;
+  --md-sys-surface-container-low: #292929;
+  --md-sys-surface-container: #2b2b2b;
+  --md-sys-surface-container-high: #323232;
+  --md-sys-surface-container-highest: #3a3a3a;
+  --md-sys-on-surface: #ffffff;
+  --md-sys-on-surface-variant: #d6d6d6;
+  --md-sys-outline: #8a8a8a;
+  --md-sys-outline-variant: #525252;
+  --md-sys-secondary-container: #383838;
+  --md-sys-on-secondary-container: #ffffff;
+  --md-sys-inverse-surface: #ffffff;
+  --md-sys-inverse-on-surface: #242424;
+  --md-sys-primary: #4cc2ff;
+  --md-sys-on-primary: #000000;
+  --md-sys-primary-container: #0f3d5c;
+  --md-sys-on-primary-container: #cfe4fa;
+  --md-sys-error: #ff99a4;
+  --md-sys-on-error: #000000;
+
+  --win-titlebar-bg: transparent;
+  --win-pane-bg: transparent;
+  --win-layer-bg: #272727;
+  --win-layer-stroke: rgb(0 0 0 / 0.18);
+  --win-card: #2d2d2d;
+  --win-card-stroke: #3d3d3d;
+  --win-card-border: inset 0 0 0 1px #3d3d3d;
+  --win-list-bg: #2d2d2d;
+  --win-list-hover: #353535;
+  --win-list-stroke: inset 0 0 0 1px #3d3d3d;
+
+  --win-control: #3d3d3d;
+  --win-control-hover: #474747;
+  --win-control-pressed: #333333;
+  --win-control-disabled: #2b2b2b;
+  --win-control-stroke: #5a5a5a;
+  --win-control-stroke-hover: #666666;
+  --win-control-stroke-bottom: #8a8a8a;
+  --win-segment-selected: #3a3a3a;
+  --win-segment-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07);
+  --win-subtle-hover: rgb(255 255 255 / 0.06);
+  --win-subtle-pressed: rgb(255 255 255 / 0.04);
+  --win-nav-selected-bg: rgb(255 255 255 / 0.06);
+  --win-accent-fill: #4cc2ff;
+  --win-on-accent: #000000;
+  --win-textbox-bg: #2d2d2d;
+  --win-textbox-focus-bg: #1f1f1f;
+  --win-textbox-focus: inset 0 0 0 1px rgb(255 255 255 / 0.07), inset 0 -2px 0 #4cc2ff;
+
+  --win-acrylic-bg: rgb(44 44 44 / 0.94);
+  --win-dialog-bg: #2b2b2b;
+  --win-dialog-footer-bg: #202020;
+  --win-dialog-footer-border: 1px solid rgb(0 0 0 / 0.25);
+  --win-flyout-stroke: rgb(0 0 0 / 0.3);
+  --win-flyout-shadow: 0 8px 16px rgb(0 0 0 / 0.26);
+  --win-dialog-shadow: 0 32px 64px rgb(0 0 0 / 0.37), 0 2px 21px rgb(0 0 0 / 0.37);
+  --win-smoke: rgb(0 0 0 / 0.3);
+}

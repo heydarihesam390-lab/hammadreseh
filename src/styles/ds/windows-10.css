@@ -1,0 +1,213 @@
+/* ==========================================================================
+   Windows 10 — classic Fluent (UWP) inspired tokens
+   Square geometry, flat solid surfaces, acrylic only on transient panes,
+   a full-height accent bar for selection, lighter (semilight) headings,
+   2px control borders, denser rows and the Reveal hover highlight.
+   ========================================================================== */
+
+html[data-ds='windows-10'] {
+  --win-tb-h: 40px;
+  --win-tb-btn-w: 48px;
+  --win-pane-w: 320px;
+  --win-pane-dur: 200ms;
+  --win-pane-ease: cubic-bezier(0.1, 0.9, 0.2, 1);
+  --win-radius-control: 0px;
+  --win-radius-card: 0px;
+  --win-radius-overlay: 0px;
+  --win-layer-radius: 0px;
+  --win-nav-item-h: 40px;
+  --win-nav-item-mx: 0px;
+  --win-nav-gap: 0px;
+  --win-pill-w: 4px;
+  --win-pill-h: 24px;
+  --win-pill-r: 0px;
+  --win-list-gap: 2px;
+  --win-list-item-h: 56px;
+  --win-control-border-w: 2px;
+  --win-title-weight: 300;
+  --win-subtitle-weight: 400;
+  --win-group-header-font: 400 calc(1.25rem * var(--text-scale)) / 1.45 var(--font-sans);
+  --win-tab-font: 300 calc(1.25rem * var(--text-scale)) / 1.4 var(--font-sans);
+
+  /* Everything container-like is square; avatars, badges and switches stay round (--shape-full). */
+  --shape-xs: 0px;
+  --shape-sm: 0px;
+  --shape-md: 0px;
+  --shape-lg: 0px;
+  --shape-lg-inc: 0px;
+  --shape-xl: 0px;
+  --shape-xl-inc: 0px;
+  --shape-2xl: 0px;
+}
+
+html[data-ds='windows-10'][data-theme='dark'] {
+  --md-sys-background: #000000;
+  --md-sys-surface: #000000;
+  --md-sys-surface-dim: #000000;
+  --md-sys-surface-bright: #333333;
+  --md-sys-surface-container-lowest: #000000;
+  --md-sys-surface-container-low: #1f1f1f;
+  --md-sys-surface-container: #1f1f1f;
+  --md-sys-surface-container-high: #2b2b2b;
+  --md-sys-surface-container-highest: #333333;
+  --md-sys-on-surface: #ffffff;
+  --md-sys-on-surface-variant: #c2c2c2;
+  --md-sys-outline: #999999;
+  --md-sys-outline-variant: #333333;
+  --md-sys-secondary-container: #333333;
+  --md-sys-on-secondary-container: #ffffff;
+
+  --win-titlebar-bg: #000000;
+  --win-pane-bg: #1f1f1f;
+  --win-layer-bg: #000000;
+  --win-layer-stroke: transparent;
+  --win-card: #1f1f1f;
+  --win-card-stroke: #333333;
+  --win-card-border: none;
+  --win-list-bg: #1a1a1a;
+  --win-list-hover: #2b2b2b;
+  --win-list-stroke: none;
+  --win-control: #333333;
+  --win-control-hover: #333333;
+  --win-control-pressed: #666666;
+  --win-control-disabled: #262626;
+  --win-control-stroke: transparent;
+  --win-control-stroke-hover: rgb(255 255 255 / 0.4);
+  --win-control-stroke-bottom: transparent;
+  --win-segment-selected: var(--win-accent-fill);
+  --win-segment-shadow: none;
+  --win-subtle-hover: rgb(255 255 255 / 0.1);
+  --win-subtle-pressed: rgb(255 255 255 / 0.2);
+  --win-nav-selected-bg: transparent;
+  --win-nav-footer-border: 1px solid #333333;
+  --win-accent-fill: var(--md-sys-inverse-primary);
+  --win-on-accent: #ffffff;
+  --win-textbox-bg: rgb(0 0 0 / 0.4);
+  --win-textbox-focus-bg: #000000;
+  --win-textbox-focus: inset 0 0 0 2px var(--md-sys-primary);
+  --win-acrylic-bg: rgb(31 31 31 / 0.86);
+  --win-dialog-bg: #2b2b2b;
+  --win-dialog-footer-bg: transparent;
+  --win-dialog-footer-border: 0;
+  --win-flyout-stroke: #767676;
+  --win-flyout-shadow: 0 8px 20px rgb(0 0 0 / 0.5);
+  --win-dialog-shadow: 0 12px 32px rgb(0 0 0 / 0.6);
+  --win-smoke: rgb(0 0 0 / 0.6);
+}
+
+html[data-ds='windows-10'][data-theme='light'] {
+  --md-sys-background: #ffffff;
+  --md-sys-surface: #ffffff;
+  --md-sys-surface-dim: #f2f2f2;
+  --md-sys-surface-bright: #ffffff;
+  --md-sys-surface-container-lowest: #ffffff;
+  --md-sys-surface-container-low: #f2f2f2;
+  --md-sys-surface-container: #f2f2f2;
+  --md-sys-surface-container-high: #e6e6e6;
+  --md-sys-surface-container-highest: #cccccc;
+  --md-sys-on-surface: #000000;
+  --md-sys-on-surface-variant: #505050;
+  --md-sys-outline: #767676;
+  --md-sys-outline-variant: #e6e6e6;
+  --md-sys-secondary-container: #e6e6e6;
+  --md-sys-on-secondary-container: #000000;
+
+  --win-titlebar-bg: #ffffff;
+  --win-pane-bg: #e6e6e6;
+  --win-layer-bg: #ffffff;
+  --win-layer-stroke: transparent;
+  --win-card: #f2f2f2;
+  --win-card-stroke: #e6e6e6;
+  --win-card-border: none;
+  --win-list-bg: #f2f2f2;
+  --win-list-hover: #e6e6e6;
+  --win-list-stroke: none;
+  --win-control: #cccccc;
+  --win-control-hover: #cccccc;
+  --win-control-pressed: #999999;
+  --win-control-disabled: #e6e6e6;
+  --win-control-stroke: transparent;
+  --win-control-stroke-hover: rgb(0 0 0 / 0.4);
+  --win-control-stroke-bottom: transparent;
+  --win-segment-selected: var(--win-accent-fill);
+  --win-segment-shadow: none;
+  --win-subtle-hover: rgb(0 0 0 / 0.1);
+  --win-subtle-pressed: rgb(0 0 0 / 0.2);
+  --win-nav-selected-bg: transparent;
+  --win-nav-footer-border: 1px solid #cccccc;
+  --win-accent-fill: var(--md-sys-primary);
+  --win-on-accent: #ffffff;
+  --win-textbox-bg: rgb(255 255 255 / 0.8);
+  --win-textbox-focus-bg: #ffffff;
+  --win-textbox-focus: inset 0 0 0 2px var(--md-sys-primary);
+  --win-acrylic-bg: rgb(242 242 242 / 0.86);
+  --win-dialog-bg: #f2f2f2;
+  --win-dialog-footer-bg: transparent;
+  --win-dialog-footer-border: 0;
+  --win-flyout-stroke: #cccccc;
+  --win-flyout-shadow: 0 8px 20px rgb(0 0 0 / 0.22);
+  --win-dialog-shadow: 0 12px 32px rgb(0 0 0 / 0.3);
+  --win-smoke: rgb(255 255 255 / 0.6);
+}
+
+/* Segmented selection uses the accent with light text in W10. */
+[data-ds='windows-10'] .btn-group > button[aria-checked='true'],
+[data-ds='windows-10'] .btn-group > button[aria-selected='true'] { color: var(--win-on-accent); }
+[data-ds='windows-10'] .btn-group { padding: 0; box-shadow: none; }
+
+/* Selected nav item: accent bar + bold-ish label, no fill. */
+[data-ds='windows-10'] .win-nav-item[aria-current='page'] .win-nav-label { font-weight: 600; }
+[data-ds='windows-10'] .win-nav-item[aria-current='page'] .win-nav-icon { color: var(--md-sys-primary); }
+
+/* Text box: 2px border, solid on focus. */
+[data-ds='windows-10'] .field { box-shadow: inset 0 0 0 2px var(--md-sys-outline); }@media (hover: hover) and (pointer: fine) {
+[data-ds='windows-10'] .field:hover { box-shadow: inset 0 0 0 2px var(--md-sys-on-surface-variant); }
+}
+
+/* Toggle: owned by windows-10-family.css (40×20, 1px outline, accent fill when on). Old 44px rules removed. */
+
+/* Pressed "tilt": controls dip slightly under the pointer. */
+[data-ds='windows-10'] :is(.btn, .list-item:is(button, a), .chip, .card:is(button, a)):active:not([disabled]) { transform: scale(0.98); transition: transform 60ms linear; }
+
+/* Reveal highlight (driven by src/ds/reveal.ts): light follows the mouse, border lights up. */
+@media (hover: hover) and (pointer: fine) {
+  [data-ds='windows-10'] .reveal-on { --reveal: rgb(255 255 255 / 0.14); }
+  html[data-ds='windows-10'][data-theme='light'] .reveal-on { --reveal: rgb(0 0 0 / 0.08); }
+  [data-ds='windows-10'] .reveal-on::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(circle 90px at var(--rx, 50%) var(--ry, 50%), var(--reveal), transparent 70%);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--md-sys-on-surface) 22%, transparent);
+  }
+  [data-ds='windows-10'] :is(.btn, .list-item, .win-nav-item, .chip, .icon-btn) { position: relative; }
+}
+
+/* Large page title in SemiLight, like UWP's HeaderTextBlockStyle. */
+[data-ds='windows-10'] .win-page-header { padding-top: 16px; }
+[data-ds='windows-10'] .tab-indicator { height: 2px; }
+[data-ds='windows-10'] .tab { height: 48px; }
+[data-ds='windows-10'] .tab[aria-selected='true'] { font-weight: 400; }
+
+/* Glyph spans: Windows 10 uses the MDL2 Assets font (present on Windows 10 by default). */
+html[data-ds='windows-10'] .win-glyph { font-family: 'Segoe MDL2 Assets'; }
+
+/* Navigation pane on the LEFT (physical), as in Windows 10 NavigationView. The document stays dir="rtl";
+   only shell geometry uses physical properties, and only under html[data-ds='windows-10']. Breakpoints unchanged. */
+html[data-ds='windows-10'] .win-nav { left: 0; right: auto; direction: ltr; }
+html[data-ds='windows-10'] .win-nav-label { direction: rtl; unicode-bidi: isolate; }
+html[data-ds='windows-10'] .win-titlebar { direction: ltr; }
+html[data-ds='windows-10'] .win-tb-title { direction: rtl; }
+html[data-ds='windows-10'] .app .app-main { padding-inline-start: 0; padding-left: 0; }
+@media (min-width: 600px) {
+  html[data-ds='windows-10'] .app .app-main { padding-left: var(--rail-w); }
+}
+@media (min-width: 1200px) {
+  html[data-ds='windows-10'] .app[data-rail='expanded'] .app-main { padding-left: var(--rail-w-expanded); }
+}
+@media (max-width: 599.98px) {
+  html[data-ds='windows-10'] .win-nav { transform: translateX(-105%); }
+  html[data-ds='windows-10'] .win-nav[data-overlay='true'] { transform: none; }
+}
+html[data-ds='windows-10'] .win-nav[data-overlay='true'] { border-right: 1px solid var(--win-flyout-stroke, var(--md-sys-outline-variant)); border-start-end-radius: 0; border-end-end-radius: 0; }

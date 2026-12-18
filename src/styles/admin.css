@@ -1,0 +1,340 @@
+/* Pill radius is an iPhone design. Other designs use their own control/card radius. */
+:root { --pill-r: var(--shape-md); }
+html[data-ds='iphone'] { --pill-r: 999px; }
+html[data-ds-family='windows'] { --pill-r: var(--win-radius-card, 6px); }
+
+/* ---------- Accessibility helper ---------- */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Text inputs (default look; each design overrides it in its own file) ---------- */
+.lg-input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 12px 16px;
+  font: inherit;
+  color: inherit;
+  border: none;
+  border-radius: var(--shape-sm, 8px);
+  outline: none;
+  color: var(--md-sys-on-surface, inherit);
+  /* A tint of the text colour: a light field in a light theme, a dark field in a dark theme. */
+  background: color-mix(in srgb, currentColor 9%, transparent);
+}
+.lg-input::placeholder { color: color-mix(in srgb, currentColor 55%, transparent); }
+.lg-input:focus-visible { box-shadow: 0 0 0 2px var(--md-sys-primary, #0a84ff); }
+
+/* A column of glass fields with real space between them. */
+.lg-form { display: flex; flex-direction: column; gap: 16px; }
+.lg-form label { display: block; margin: 0 4px 6px; font-size: 0.9rem; color: color-mix(in srgb, currentColor 75%, transparent); }
+
+/* ---------- Search ---------- */
+.lg-search { margin: 8px 0 16px; }
+
+/* ---------- Student list (names only) ---------- */
+.admin-list { list-style: none; margin: 0; padding: 0; }
+.admin-list li + li { border-top: 1px solid color-mix(in srgb, currentColor 10%, transparent); }
+.admin-list-item {
+  display: block;
+  width: 100%;
+  padding: 14px 6px;
+  font: inherit;
+  text-align: start;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.admin-empty { padding: 16px 6px; }
+
+/* ---------- Editor tabs ---------- */
+.admin-tabs {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0 20px;
+  padding: 4px;
+  border-radius: var(--pill-r);
+  background: rgba(120, 120, 128, 0.14);
+}
+.admin-tab {
+  flex: 1;
+  padding: 10px 14px;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: var(--pill-r);
+  cursor: pointer;
+}
+.admin-tab.on {
+  background: rgba(255, 255, 255, 0.6);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+  font-weight: 600;
+}
+
+.admin-section { display: flex; flex-direction: column; gap: 14px; }
+.admin-subject-title { margin: 10px 0 0; font-size: 1rem; font-weight: 600; }
+.admin-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.admin-row .lg-input { flex: 1 1 110px; }
+.admin-row input[type="number"] { flex: 0 1 90px; }
+.admin-of { color: color-mix(in srgb, currentColor 70%, transparent); }
+.admin-delta { min-width: 48px; font-weight: 600; direction: ltr; text-align: start; }
+.admin-reason { flex: 1 1 140px; }
+.admin-date { color: color-mix(in srgb, currentColor 70%, transparent); }
+.admin-remove, .admin-add {
+  padding: 8px 14px;
+  font: inherit;
+  border: 0;
+  border-radius: var(--pill-r);
+  cursor: pointer;
+}
+.admin-remove { background: none; color: var(--md-sys-color-error, #b3261e); }
+.admin-add { background: rgba(10, 132, 255, 0.16); color: inherit; }
+
+.admin-footer { display: flex; flex-direction: column; gap: 10px; margin-top: 24px; }
+
+/* ---------- Admin role: hide everything that belongs to a student's own data ---------- */
+[data-role="admin"] [data-student-only],
+[data-role="teacher"] [data-student-only],
+[data-role="admin"] .lesson-reminder,
+[data-role="teacher"] .lesson-reminder,
+[data-role="admin"] .win-command-create,
+[data-role="teacher"] .win-command-create,
+[data-role="admin"] .fab[aria-label="افزودن یادآور شخصی"],
+[data-role="admin"] [aria-label^="انجام شد"] {
+  display: none !important;
+}
+
+
+/* A text box whose liquidGL pane is live: the pane is the glass, the box only shows the text on top. */
+.lg-input.lg-live {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+
+/* Staff editor: forms, inline edit rows, fixed subject label. */
+.admin-form { display: grid; gap: 10px; margin-block: 8px 16px; }
+.admin-form .admin-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.admin-form .admin-row > * { flex: 1 1 140px; }
+.admin-edit { padding: 8px 0 12px; border-block-end: 1px solid color-mix(in srgb, currentColor 12%, transparent); }
+.admin-subject-fixed { display: inline-block; padding: 10px 14px; border-radius: 12px; font-weight: 600; }
+
+/* Profile avatar picker (iPhone). */
+.avatar-picker { display: grid; gap: 14px; }
+.avatar-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.avatar-choice { aspect-ratio: 1; padding: 0; overflow: hidden; border-radius: 50%; border: 0; background: var(--md-sys-surface-container-high); cursor: pointer; }
+.avatar-choice img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.avatar-choice.on { outline: 3px solid var(--md-sys-primary); outline-offset: 2px; }
+.avatar-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.avatar-actions .btn { cursor: pointer; }
+.is-disabled { opacity: 0.5; pointer-events: none; }
+.profile-photo { width: 112px; height: 112px; border-radius: 50%; object-fit: cover; margin-bottom: var(--space-3); }
+.profile-emoji { font-size: 64px; line-height: 1; width: 112px; height: 112px; display: grid; place-items: center; border-radius: 50%; background: var(--md-sys-primary-container); margin-bottom: var(--space-3); }
+
+/* iPhone: the whole avatar is the button that opens the picker. */
+.profile-avatar-btn { display: inline-grid; place-items: center; padding: 0; border: 0; background: none; border-radius: 50%; cursor: pointer; }
+.profile-avatar-btn:focus-visible { outline: 3px solid var(--md-sys-primary); outline-offset: 4px; }
+
+/* Admin: student status (works in every design system; colours come from the theme tokens). */
+.status-tabs { display: flex; gap: 8px; margin: 12px 0; }
+.status-tab { flex: 1; min-height: 44px; border: 0; border-radius: var(--pill-r); background: var(--md-sys-surface-container-high); color: var(--md-sys-on-surface); font: inherit; cursor: pointer; }
+.status-tab.on { background: var(--md-sys-primary); color: var(--md-sys-on-primary); }
+.status-panel { display: grid; gap: 12px; }
+.status-card { display: grid; gap: 8px; padding: 14px 16px; }
+.status-card h2 { margin: 0; }
+.status-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0; }
+.status-grid > div { display: grid; gap: 2px; text-align: center; }
+.status-grid dt { color: var(--md-sys-on-surface-variant); font-size: 0.85rem; }
+.status-grid dd { margin: 0; font-weight: 600; font-size: 1.1rem; }
+.status-total { color: var(--md-sys-primary); }
+.status-big { margin: 0; font-size: 1.8rem; font-weight: 700; color: var(--md-sys-on-surface); }
+.status-of { font-size: 0.9rem; font-weight: 400; color: var(--md-sys-on-surface-variant); }
+.status-subject { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.status-avg { font-size: 1.4rem; font-weight: 700; color: var(--md-sys-primary); }
+.status-list { margin: 0; padding-inline-start: 18px; display: grid; gap: 6px; }
+.status-entry { display: grid; gap: 8px; padding: 14px 16px; margin: 12px 0; }
+/* Status card sits inside the tile grid.
+   Large screens: it takes the free cells (dynamic width, two columns) beside the tiles.
+   Phones (under 600px): fixed 420px width on its own full row, always at the end. */
+.admin-home .status-entry { grid-column: span 2; margin: 0; box-sizing: border-box; min-width: 0; }
+@media (max-width: 599px) {
+  .admin-home .status-entry { grid-column: 1 / -1; width: 100%; max-width: 420px; justify-self: start; }
+}
+
+/* Attendance entry form (admin and teachers). */
+.admin-field { display: grid; gap: 6px; }
+.admin-field > span { font-size: 0.9rem; color: var(--md-sys-on-surface-variant); }
+.status-radio { display: inline-flex; align-items: center; gap: 8px; margin-inline-end: 16px; min-height: 36px; }
+
+/* Attendance lists */
+.att-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.att-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; width: 100%; text-align: start; border: 0; }
+.att-pick { cursor: pointer; }
+.att-pick.on { outline: 2px solid var(--md-sys-primary); outline-offset: 2px; }
+.att-name { font-weight: 600; }
+.att-toggle { display: inline-flex; gap: 6px; flex: none; }
+.att-chip { min-height: 36px; padding: 0 14px; border-radius: var(--pill-r); border: 0; background: var(--md-sys-surface-container-high); color: var(--md-sys-on-surface); font: inherit; cursor: pointer; }
+.att-chip.on-ok { background: var(--md-sys-primary); color: var(--md-sys-on-primary); }
+.att-chip.on-bad { background: var(--md-sys-error); color: var(--md-sys-on-error); }
+.att-record { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 4px; border-bottom: 1px solid var(--md-sys-outline-variant); }
+.att-record > span:first-child { flex: 1; min-width: 110px; }
+.att-kind { width: auto; min-width: 130px; }
+.att-add { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
+
+/* Admin and teacher cards: full capsule (half-circle ends), like the reference "Focus" pill. */
+.admin-pill { border-radius: var(--pill-r) !important; display: flex !important; flex-direction: column; justify-content: center; }
+/* The capsule with padding and 60px height is the iPhone design only. */
+html[data-ds='iphone'] .admin-pill { padding: 12px 24px !important; min-height: 60px; }
+
+/* Floating bottom search bar (used on every screen that has a search field). */
+.float-search {
+  position: fixed;
+  inset-inline: 16px;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
+  padding: 0 16px;
+  border-radius: var(--pill-r);
+  background: color-mix(in srgb, var(--md-sys-surface-container-high, #2c2c2e) 86%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
+  border: 1px solid color-mix(in srgb, var(--md-sys-outline-variant, #888) 40%, transparent);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.3);
+  color: var(--md-sys-on-surface, inherit);
+}
+.float-search svg { flex: none; opacity: 0.7; }
+.float-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.float-search input::placeholder { color: var(--md-sys-on-surface-variant, #8e8e93); opacity: 1; }
+/* Keeps the last rows of a list reachable above the floating bar and the tab bar. */
+.float-space { padding-bottom: 160px !important; }
+
+/* class browser: back link and class title on the student list */
+.admin-class-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.admin-class-head .admin-subject-title { margin: 0; }
+
+/* Staff number fields: the browser spin arrows are removed (grades and points forms). */
+.admin-page input[type="number"]::-webkit-inner-spin-button,
+.admin-page input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.admin-page input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+.admin-subtabs { margin-bottom: 12px; }
+
+/* Weekly schedule editor (admin and education deputy). */
+.schedule-edit-day { display: grid; gap: 8px; margin-bottom: 16px; }
+.schedule-edit-list { display: grid; gap: 8px; }
+.schedule-edit-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px; border-radius: var(--shape-md, 12px); background: var(--md-sys-surface-container, rgb(127 127 127 / 0.08)); color: var(--md-sys-on-surface, inherit); }
+.schedule-edit-fields { display: grid; grid-template-columns: minmax(120px, 1fr) minmax(160px, 2fr) minmax(120px, 1.5fr); gap: 8px; flex: 1 1 360px; min-width: 0; }
+.schedule-edit-fields .lg-input { min-width: 0; width: 100%; }
+.schedule-edit-save { display: grid; gap: 8px; justify-items: start; margin: 8px 0 24px; }
+@media (max-width: 600px) { .schedule-edit-fields { grid-template-columns: 1fr; } }
+
+/* Announcement form: class picker. */
+.ann-classes { border: 0; margin: 0; padding: 0; display: grid; gap: 6px; }
+.ann-classes legend { padding: 0; margin-bottom: 4px; font-weight: 600; }
+.ann-check { display: inline-flex; align-items: center; gap: 6px; margin-inline-end: 14px; }
+.ann-grade { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+
+/* About dialog: centred identity block (Windows-style about layout, own content). */
+.about-hero { display: grid; justify-items: center; gap: 6px; padding: 8px 0 16px; text-align: center; }
+.about-name { margin: 6px 0 0; font-size: 1.25rem; font-weight: 600; }
+.about-meta { margin: 0; color: var(--md-sys-on-surface-variant, #5f5f5f); font-size: 0.9rem; }
+.about-text { margin: 10px 0 0; line-height: 1.7; }
+
+/* Accent colours: one row of swatches (not a scroller). */
+.accent-row { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 5px; max-width: 420px; }
+.accent-dot { position: relative; width: 100%; aspect-ratio: 1; border: 0; padding: 0; border-radius: 50%; background: var(--c); cursor: pointer; }
+.accent-dot[aria-checked='true'] { box-shadow: 0 0 0 2px var(--md-sys-surface, #fff), 0 0 0 4px var(--c); }
+.accent-dot .accent-tick { position: absolute; inset: 0; margin: auto; color: #fff; }
+html[data-ds='windows-11'] .accent-dot,
+html[data-ds='windows-10'] .accent-dot { border-radius: 3px; }
+html[data-ds='windows-11'] .accent-dot[aria-checked='true'] { box-shadow: 0 0 0 2px var(--md-sys-surface, #fff), 0 0 0 4px var(--c); }
+html[data-ds='windows-11'] .win-select { min-width: 240px; }
+
+/* Windows 11 settings rows: title at the start, a compact ComboBox at the end (Windows Settings pattern). */
+html[data-ds='windows-11'] .win-inline { flex-direction: row; align-items: center; justify-content: space-between; gap: 16px; }
+html[data-ds='windows-11'] .win-inline > .li-text { flex: 1 1 auto; min-width: 0; }
+html[data-ds='windows-11'] .win-select { width: 170px; min-width: 0; flex: none; }
+
+
+/* Staff tool tiles: every tile has the same size on every design; the icon sits beside the title. */
+.admin-home .admin-pill {
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  height: 72px !important;
+  min-height: 0 !important;
+  box-sizing: border-box;
+}
+.admin-home .admin-pill > span:last-child { min-width: 0; }
+.admin-home .admin-pill .t-title-s,
+.admin-home .admin-pill .t-body-s { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Windows only: square staff tiles (icon above the title). Every tile is the same square. */
+html[data-ds-family='windows'] .admin-home .admin-pill {
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: space-between !important;
+  height: auto !important;
+  aspect-ratio: 1 / 1;
+}
+
+/* Academic tab: a subject row that expands to list its grades (phone designs). */
+.status-subject-btn { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.status-subject-title { display: grid; gap: 2px; min-width: 0; }
+.status-subject-end { display: inline-flex; align-items: center; gap: 10px; flex: none; }
+.status-chevron { width: 20px; height: 20px; color: var(--md-sys-on-surface-variant); transition: transform 0.2s ease; }
+.status-chevron.open { transform: rotate(180deg); }
+.grade-list { list-style: none; margin: 0; padding: 10px 0 0; display: grid; gap: 8px; border-top: 1px solid var(--md-sys-outline-variant, rgb(0 0 0 / 0.12)); }
+.grade-list li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; font-size: 0.95rem; }
+
+/* Grade type picker: native select like the subject selector. Invalid = red border + message. */
+.kind-select.invalid { border-color: var(--md-sys-error, #b3261e); }
+.admin-add-wide { width: 100%; min-height: 44px; }
+/* Two aligned columns (kind/subject above, score/max below), with "از" centred between them. */
+.admin-pair { display: grid; grid-template-columns: minmax(0, 1fr) 36px minmax(0, 1fr); align-items: center; gap: 10px; }
+.admin-pair-top > :nth-child(2) { grid-column: 3; }
+.admin-pair .admin-of { text-align: center; }
+.admin-pair .lg-input { width: 100%; box-sizing: border-box; min-width: 0; }
+.admin-field-slot, .kind-field { min-width: 0; }
+/* Dropdowns: the arrow sits inside the box, away from the corner. */
+.admin-pair select.lg-input, .kind-select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-inline: 16px 40px;
+  width: 100%;
+  box-sizing: border-box;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23888' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: left 18px center;
+}

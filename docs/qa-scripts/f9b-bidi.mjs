@@ -1,0 +1,14 @@
+import { chromium } from 'playwright';
+const b = await chromium.launch();
+const ctx = await b.newContext({ viewport: { width: 393, height: 852 }, colorScheme: 'light' });
+await ctx.addInitScript(() => localStorage.setItem('hm:prefs', JSON.stringify({ designSystem: 'iphone', deviceKind: 'mobile', v: 2 })));
+const p = await ctx.newPage();
+await p.goto('http://localhost:4173/homework', { waitUntil: 'networkidle' }); await p.waitForTimeout(500);
+const el = p.locator('text=Workbook').first(); await el.scrollIntoViewIfNeeded();
+const box = await el.locator('xpath=ancestor::li[1]').boundingBox();
+await p.screenshot({ path: 'f9b-bidi-hw.png', clip: { x: 0, y: box.y - 4, width: 393, height: box.height + 8 } });
+await p.goto('http://localhost:4173/schedule', { waitUntil: 'networkidle' }); await p.waitForTimeout(500);
+const e2 = p.locator('text=Personality').first(); await e2.scrollIntoViewIfNeeded();
+const b2 = await e2.boundingBox();
+await p.screenshot({ path: 'f9b-bidi-sched.png', clip: { x: 0, y: b2.y - 60, width: 393, height: 110 } });
+await b.close();

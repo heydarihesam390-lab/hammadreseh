@@ -1,0 +1,752 @@
+/* ==========================================================================
+   Windows 11 — Fluent 2 / WinUI 3 inspired tokens
+   Mica base, layered content surface with a rounded top-start corner,
+   4px controls / 8px overlays, semibold titles, sliding selection pill.
+   ========================================================================== */
+
+html[data-ds='windows-11'] {
+  --win-tb-h: 48px;
+  --win-tb-btn-w: 40px;
+  --win-pane-w: 288px;
+  --win-pane-dur: 250ms;
+  --win-pane-ease: cubic-bezier(0.1, 0.9, 0.2, 1); /* Fluent 2 decelerate */
+  --win-radius-control: 4px;
+  --win-radius-card: 6px;
+  --win-radius-overlay: 8px;
+  --win-layer-radius: 8px;
+  --win-nav-item-h: 36px;
+  --win-nav-item-mx: 4px;
+  --win-nav-gap: 4px;
+  --win-nav-footer-border: 0;
+  --win-pill-w: 3px;
+  --win-pill-h: 16px;
+  --win-pill-r: 2px;
+  --win-list-gap: 4px;
+  --win-list-item-h: 64px;
+  --win-control-border-w: 1px;
+  --win-title-weight: 600;
+  --win-subtitle-weight: 600;
+  --win-group-header-font: 600 calc(0.875rem * var(--text-scale)) / 1.6 var(--font-sans);
+  --win-tab-font: 400 calc(0.875rem * var(--text-scale)) / 1.5 var(--font-sans);
+
+  --shape-xs: 2px;
+  --shape-sm: 4px;
+  --shape-md: 4px;
+  --shape-lg: 8px;
+  --shape-lg-inc: 8px;
+  --shape-xl: 8px;
+  --shape-xl-inc: 8px;
+  --shape-2xl: 8px;
+}
+
+/* ---------- Dark ---------- */
+html[data-ds='windows-11'][data-theme='dark'] {
+  --md-sys-background: #202020;
+  --md-sys-surface: #202020;
+  --md-sys-surface-dim: #1c1c1c;
+  --md-sys-surface-bright: #3a3a3a;
+  --md-sys-surface-container-lowest: #1c1c1c;
+  --md-sys-surface-container-low: #2b2b2b;
+  --md-sys-surface-container: #2b2b2b;
+  --md-sys-surface-container-high: #323232;
+  --md-sys-surface-container-highest: #3a3a3a;
+  --md-sys-on-surface: #ffffff;
+  --md-sys-on-surface-variant: #c8c8c8;
+  --md-sys-outline: #9a9a9a;
+  --md-sys-outline-variant: #3d3d3d;
+  --md-sys-secondary-container: #383838;
+  --md-sys-on-secondary-container: #ffffff;
+  --md-sys-inverse-surface: #2c2c2c;
+  --md-sys-inverse-on-surface: #ffffff;
+
+  --win-titlebar-bg: transparent;
+  --win-pane-bg: transparent;
+  --win-layer-bg: #272727;
+  --win-layer-stroke: rgb(0 0 0 / 0.18);
+  --win-card: #2b2b2b;
+  --win-card-stroke: rgb(0 0 0 / 0.2);
+  --win-card-border: inset 0 0 0 1px rgb(0 0 0 / 0.2);
+  --win-list-bg: #2b2b2b;
+  --win-list-hover: #323232;
+  --win-list-stroke: inset 0 0 0 1px rgb(0 0 0 / 0.2);
+  --win-control: #2d2d2d;
+  --win-control-hover: #323232;
+  --win-control-pressed: #272727;
+  --win-control-disabled: #2a2a2a;
+  --win-control-stroke: rgb(255 255 255 / 0.07);
+  --win-control-stroke-hover: rgb(255 255 255 / 0.07);
+  --win-control-stroke-bottom: rgb(255 255 255 / 0.03);
+  --win-segment-selected: #3a3a3a;
+  --win-segment-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07);
+  --win-subtle-hover: rgb(255 255 255 / 0.06);
+  --win-subtle-pressed: rgb(255 255 255 / 0.04);
+  --win-nav-selected-bg: rgb(255 255 255 / 0.06);
+  --win-accent-fill: var(--md-sys-primary);
+  --win-on-accent: var(--md-sys-on-primary);
+  --win-textbox-bg: #2d2d2d;
+  --win-textbox-focus-bg: #1f1f1f;
+  --win-textbox-focus: inset 0 0 0 1px rgb(255 255 255 / 0.07), inset 0 -2px 0 var(--md-sys-primary);
+  --win-acrylic-bg: rgb(44 44 44 / 0.94);
+  --win-dialog-bg: #2b2b2b;
+  --win-dialog-footer-bg: #202020;
+  --win-dialog-footer-border: 1px solid rgb(0 0 0 / 0.25);
+  --win-flyout-stroke: rgb(0 0 0 / 0.3);
+  --win-flyout-shadow: 0 8px 16px rgb(0 0 0 / 0.26);
+  --win-dialog-shadow: 0 32px 64px rgb(0 0 0 / 0.37), 0 2px 21px rgb(0 0 0 / 0.37);
+  --win-smoke: rgb(0 0 0 / 0.3);
+}
+
+/* ---------- Light ---------- */
+html[data-ds='windows-11'][data-theme='light'] {
+  --md-sys-background: #f3f3f3;
+  --md-sys-surface: #f3f3f3;
+  --md-sys-surface-dim: #e8e8e8;
+  --md-sys-surface-bright: #ffffff;
+  --md-sys-surface-container-lowest: #ffffff;
+  --md-sys-surface-container-low: #fbfbfb;
+  --md-sys-surface-container: #fbfbfb;
+  --md-sys-surface-container-high: #ffffff;
+  --md-sys-surface-container-highest: #ededed;
+  --md-sys-on-surface: #1a1a1a;
+  --md-sys-on-surface-variant: #5c5c5c;
+  --md-sys-outline: #8a8a8a;
+  --md-sys-outline-variant: #e3e3e3;
+  --md-sys-secondary-container: #eaeaea;
+  --md-sys-on-secondary-container: #1a1a1a;
+  --md-sys-inverse-surface: #fcfcfc;
+  --md-sys-inverse-on-surface: #1a1a1a;
+
+  --win-titlebar-bg: transparent;
+  --win-pane-bg: transparent;
+  --win-layer-bg: #f9f9f9;
+  --win-layer-stroke: rgb(0 0 0 / 0.06);
+  --win-card: #ffffff;
+  --win-card-stroke: rgb(0 0 0 / 0.07);
+  --win-card-border: inset 0 0 0 1px rgb(0 0 0 / 0.06);
+  --win-list-bg: #ffffff;
+  --win-list-hover: #f6f6f6;
+  --win-list-stroke: inset 0 0 0 1px rgb(0 0 0 / 0.06);
+  --win-control: #fdfdfd;
+  --win-control-hover: #f7f7f7;
+  --win-control-pressed: #f3f3f3;
+  --win-control-disabled: #f5f5f5;
+  --win-control-stroke: rgb(0 0 0 / 0.07);
+  --win-control-stroke-hover: rgb(0 0 0 / 0.07);
+  --win-control-stroke-bottom: rgb(0 0 0 / 0.16);
+  --win-segment-selected: #ffffff;
+  --win-segment-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.07), 0 1px 2px rgb(0 0 0 / 0.06);
+  --win-subtle-hover: rgb(0 0 0 / 0.04);
+  --win-subtle-pressed: rgb(0 0 0 / 0.025);
+  --win-nav-selected-bg: rgb(0 0 0 / 0.04);
+  --win-accent-fill: var(--md-sys-primary);
+  --win-on-accent: var(--md-sys-on-primary);
+  --win-textbox-bg: #fdfdfd;
+  --win-textbox-focus-bg: #ffffff;
+  --win-textbox-focus: inset 0 0 0 1px rgb(0 0 0 / 0.07), inset 0 -2px 0 var(--md-sys-primary);
+  --win-acrylic-bg: rgb(252 252 252 / 0.94);
+  --win-dialog-bg: #ffffff;
+  --win-dialog-footer-bg: #f3f3f3;
+  --win-dialog-footer-border: 1px solid rgb(0 0 0 / 0.06);
+  --win-flyout-stroke: rgb(0 0 0 / 0.08);
+  --win-flyout-shadow: 0 8px 16px rgb(0 0 0 / 0.14);
+  --win-dialog-shadow: 0 32px 64px rgb(0 0 0 / 0.19), 0 2px 21px rgb(0 0 0 / 0.15);
+  --win-smoke: rgb(0 0 0 / 0.3);
+}
+
+/* Mica: a static, lightly accent-tinted backdrop (no live blur, so it costs nothing while scrolling). */
+[data-ds='windows-11'] body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--win-mica);
+}
+html[data-ds='windows-11'] {
+  --win-mica:
+    radial-gradient(120% 80% at 100% 0%, color-mix(in srgb, var(--md-sys-primary) 9%, transparent), transparent 60%),
+    radial-gradient(90% 70% at 0% 100%, color-mix(in srgb, var(--md-sys-tertiary) 5%, transparent), transparent 65%),
+    var(--md-sys-surface);
+}
+/* The title bar is opaque (content scrolls beneath it) but paints the same Mica, aligned to the viewport. */
+[data-ds='windows-11'] .win-titlebar { background: var(--win-mica); background-size: 100vw 100dvh; background-position: 0 0; }
+[data-ds='windows-11'] body { background: transparent; }
+html[data-ds='windows-11'] { background: var(--md-sys-surface); }
+
+/* ==========================================================================
+   Flyout (MenuFlyout). Acrylic-inspired surface for transient UI only.
+   Mica stays on app-level surfaces; flyouts and dialogs use Acrylic.
+   The browser cannot reproduce Windows' native Acrylic (which blurs the desktop). This is a
+   restrained web equivalent, so it is translucent over the page with a solid fallback.
+   ========================================================================== */
+html[data-ds='windows-11'] {
+  --win-flyout-bg: rgb(252 252 252 / 0.94);
+  --win-flyout-border: rgb(0 0 0 / 0.08);
+  --win-flyout-hover: rgb(0 0 0 / 0.06);
+  --win-flyout-pressed: rgb(0 0 0 / 0.11);
+  --win-flyout-divider: rgb(0 0 0 / 0.08);
+  --win-focus-ring: #005fb8;
+  --win-error-text: #c42b1c;
+  --win-text-disabled: rgb(0 0 0 / 0.36);
+  --win-text-secondary: rgb(0 0 0 / 0.6);
+}
+html[data-ds='windows-11'][data-theme='dark'] {
+  --win-flyout-bg: rgb(44 44 44 / 0.94);
+  --win-flyout-border: rgb(255 255 255 / 0.08);
+  --win-flyout-hover: rgb(255 255 255 / 0.08);
+  --win-flyout-pressed: rgb(255 255 255 / 0.05);
+  --win-flyout-divider: rgb(255 255 255 / 0.1);
+  --win-focus-ring: #60cdff;
+  --win-error-text: #ff99a4;
+  --win-text-disabled: rgb(255 255 255 / 0.36);
+  --win-text-secondary: rgb(255 255 255 / 0.7);
+}
+
+html[data-ds='windows-11'] .win-flyout {
+  position: fixed;
+  z-index: var(--z-menu);
+  box-sizing: border-box;
+  min-width: 220px;
+  max-width: min(320px, calc(100vw - 16px));
+  max-height: calc(100dvh - 16px);
+  overflow-y: auto;
+  padding: 5px;
+  border-radius: var(--win-radius-overlay);
+  border: 1px solid var(--win-flyout-border);
+  background: var(--win-flyout-bg);
+  -webkit-backdrop-filter: blur(30px) saturate(125%);
+  backdrop-filter: blur(30px) saturate(125%);
+  box-shadow: 0 0 0 1px var(--win-card-stroke, rgb(0 0 0 / 0.08));
+  outline: none;
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html[data-ds='windows-11'] .win-flyout { background: var(--md-sys-surface-container-high, #ffffff); }
+}
+html[data-ds='windows-11'] .win-flyout-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--win-radius-control);
+  background: transparent;
+  color: var(--md-sys-on-surface);
+  font: 400 calc(0.875rem * var(--text-scale)) / 1.4 var(--font-sans);
+  text-align: start;
+  cursor: default;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}@media (hover: hover) and (pointer: fine) {
+html[data-ds='windows-11'] .win-flyout-item:hover:not(:disabled) { background: var(--win-flyout-hover); }
+}
+html[data-ds='windows-11'] .win-flyout-item:active:not(:disabled) { background: var(--win-flyout-pressed); }
+html[data-ds='windows-11'] .win-flyout-item:focus-visible { outline: 2px solid var(--win-focus-ring); outline-offset: -2px; }
+html[data-ds='windows-11'] .win-flyout-item:disabled { color: var(--win-text-disabled); cursor: default; }
+html[data-ds='windows-11'] .win-flyout-item.destructive { color: var(--win-error-text); }
+html[data-ds='windows-11'] .win-flyout-icon { flex: none; color: currentColor; }
+html[data-ds='windows-11'] .win-flyout-check { flex: none; width: 16px; display: inline-flex; justify-content: center; }
+html[data-ds='windows-11'] .win-flyout-label { flex: 1; min-width: 0; }
+html[data-ds='windows-11'] .win-flyout-shortcut { margin-inline-start: auto; padding-inline-start: 16px; color: var(--win-text-secondary); font-size: 0.75rem; }
+html[data-ds='windows-11'] .win-flyout-sep { height: 1px; margin: 5px 6px; background: var(--win-flyout-divider); }
+
+/* ==========================================================================
+   Dialog (ContentDialog) and side panel. Solid surfaces: Acrylic is reserved for flyouts, and
+   dialogs and panels use the layer colour so long text stays readable.
+   ========================================================================== */
+html[data-ds='windows-11'] {
+  --win-dialog-bg: #ffffff;
+  --win-scrim-fill: rgb(0 0 0 / 0.3);
+  --win-dialog-shadow: 0 32px 64px rgb(0 0 0 / 0.14), 0 0 0 1px rgb(0 0 0 / 0.04);
+  --win-panel-shadow: 0 0 0 1px var(--win-card-stroke, rgb(0 0 0 / 0.08));
+  --win-close-hover: rgb(0 0 0 / 0.06);
+}
+html[data-ds='windows-11'][data-theme='dark'] {
+  --win-dialog-bg: #2b2b2b;
+  --win-scrim-fill: rgb(0 0 0 / 0.5);
+  --win-dialog-shadow: 0 32px 64px rgb(0 0 0 / 0.4), 0 0 0 1px rgb(255 255 255 / 0.06);
+  --win-panel-shadow: 0 0 0 1px var(--win-card-stroke, rgb(0 0 0 / 0.08));
+  --win-close-hover: rgb(255 255 255 / 0.08);
+}
+
+html[data-ds='windows-11'] .win-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-scrim);
+  background: var(--win-scrim-fill);
+}
+
+/* Dialog: centred, width 320–548px, 24px padding, content scrolls, actions stay visible. */
+html[data-ds='windows-11'] .win-dialog-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-dialog);
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  pointer-events: none;
+}
+html[data-ds='windows-11'] .win-dialog {
+  pointer-events: auto;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: min(548px, calc(100vw - 48px));
+  min-width: min(320px, calc(100vw - 48px));
+  max-height: calc(100dvh - 48px);
+  padding: 24px;
+  border-radius: var(--win-radius-overlay);
+  border: 1px solid var(--win-flyout-border);
+  background: var(--win-dialog-bg);
+  box-shadow: var(--win-dialog-shadow);
+  color: var(--md-sys-on-surface);
+  outline: none;
+}
+html[data-ds='windows-11'] .win-dialog h2 {
+  margin: 0 0 8px;
+  font: 600 calc(1.25rem * var(--text-scale)) / 1.4 var(--font-sans);
+  color: var(--md-sys-on-surface);
+  overflow-wrap: anywhere;
+}
+html[data-ds='windows-11'] .win-dialog-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  font: 400 calc(0.875rem * var(--text-scale)) / 1.5 var(--font-sans);
+  color: var(--md-sys-on-surface-variant);
+}
+html[data-ds='windows-11'] .win-dialog-body > * + * { margin-top: 12px; }
+html[data-ds='windows-11'] .win-dialog-actions {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+/* Side panel: anchored below the title bar on the inline-end edge, full height of the window. */
+html[data-ds='windows-11'] .win-panel {
+  position: fixed;
+  top: var(--win-tb-h);
+  bottom: 0;
+  inset-inline-end: 0;
+  z-index: var(--z-sheet);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: clamp(320px, 40vw, 480px);
+  max-width: 100vw;
+  background: var(--win-dialog-bg);
+  border-inline-start: 1px solid var(--win-flyout-border);
+  box-shadow: var(--win-panel-shadow);
+  color: var(--md-sys-on-surface);
+  outline: none;
+}
+html[data-ds='windows-11'] .win-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  padding: 16px 12px 8px 20px;
+}
+html[data-ds='windows-11'] .win-panel-head h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font: 600 calc(1.125rem * var(--text-scale)) / 1.4 var(--font-sans);
+  overflow-wrap: anywhere;
+}
+html[data-ds='windows-11'] .win-panel-close {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: var(--win-radius-control);
+  background: transparent;
+  color: var(--md-sys-on-surface);
+  cursor: pointer;
+}@media (hover: hover) and (pointer: fine) {
+html[data-ds='windows-11'] .win-panel-close:hover { background: var(--win-close-hover); }
+}
+html[data-ds='windows-11'] .win-panel-close:active { background: var(--win-flyout-pressed); }
+html[data-ds='windows-11'] .win-panel-close:focus-visible,
+html[data-ds='windows-11'] .win-dialog:focus-visible { outline: 2px solid var(--win-focus-ring); outline-offset: 2px; }
+html[data-ds='windows-11'] .win-panel-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px 20px 20px;
+}
+html[data-ds='windows-11'] .win-panel-foot {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--win-flyout-divider);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-ds='windows-11'] .win-scrim,
+  html[data-ds='windows-11'] .win-dialog,
+  html[data-ds='windows-11'] .win-panel { transition: none; }
+}
+
+/* Inside the side panel, horizontal scrollers stay within the body and do not bleed past its edge
+   (the panel sits on the viewport edge, so a bleed would be clipped by the window). */
+html[data-ds='windows-11'] .win-panel-body .chip-row {
+  margin-inline: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* ==========================================================================
+   Phase 1A: Windows 11 owns the Material base rules it inherits.
+   Each declaration restates the value Windows 11 already resolves to (components.css base,
+   with the windows.css family rules winning where they override). Scoped to windows-11 only,
+   so Android, iPhone and Windows 10 are not affected. Visual changes are deferred to Phase 5.
+   ========================================================================== */
+html[data-ds='windows-11'] .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  white-space: nowrap;
+}
+html[data-ds='windows-11'] .btn[disabled] { cursor: default; }
+html[data-ds='windows-11'] .btn-tonal {
+  background: var(--md-sys-secondary-container);
+  color: var(--md-sys-on-secondary-container);
+}
+html[data-ds='windows-11'] .btn-outlined {
+  box-shadow: inset 0 0 0 1px var(--md-sys-outline-variant);
+  color: var(--md-sys-on-surface-variant);
+}
+html[data-ds='windows-11'] .btn-text:has(svg:first-child) { padding-inline-start: var(--space-3); }
+
+
+/* ==========================================================================
+   Phase 1B: Windows 11 modal layering and default accent
+   ========================================================================== */
+
+/* A modal dialog opened from the side panel must also cover the panel: the panel sits at z-index 60, above
+   the shared scrim (50). The dialog wrap stays at 70. */
+html[data-ds='windows-11'] .win-scrim--modal { z-index: 65; }
+
+/* Windows blue as the Windows 11 default. Only the default seed ('indigo') is remapped. Other accents keep their
+   tonal palette. An explicit 'indigo' choice cannot be told apart from the default, so it also shows Windows blue.
+   Values: primary matches --win-focus-ring above; the containers are approximations of the Fluent accent ramp. */
+html[data-ds='windows-11'][data-theme='light'][data-accent='indigo'][data-accent-source='default'] {
+  --md-sys-primary: #005fb8; --md-sys-on-primary: #ffffff;
+  --md-sys-primary-container: #cce4f7; --md-sys-on-primary-container: #001d3d;
+  --md-sys-inverse-primary: #60cdff;
+}
+html[data-ds='windows-11'][data-theme='dark'][data-accent='indigo'][data-accent-source='default'] {
+  --md-sys-primary: #60cdff; --md-sys-on-primary: #003355;
+  --md-sys-primary-container: #004578; --md-sys-on-primary-container: #cce4f7;
+  --md-sys-inverse-primary: #005fb8;
+}
+
+/* Keyboard focus: Windows 11 uses the Windows focus colour (--win-focus-ring) for the outer ring, keeping the
+   two-tone structure from windows.css (outline + surface halo). Specificity (0,2,1) beats the family rule. Windows 10
+   keeps its on-surface ring. */
+html[data-ds='windows-11'] :focus-visible {
+  outline: 2px solid var(--win-focus-ring);
+  outline-offset: 1px;
+  box-shadow: 0 0 0 1px var(--md-sys-surface);
+}
+
+/* ==========================================================================
+   Phase 2 prep: Windows 11 shell placement and chrome breakpoints
+   The NavigationView pane is physically on the LEFT. The document stays dir="rtl" for Persian content; only shell
+   geometry uses physical properties, and only under html[data-ds='windows-11'].
+   Chrome steps (Windows 11): Small ≤640px = minimal chrome, navigation hidden; Medium ≥641px = compact or expanded chrome.
+   ========================================================================== */
+
+/* Navigation pane: pinned left. Its contents keep an LTR box (icon, then label); labels stay Persian (rtl). */
+html[data-ds='windows-11'] .win-nav { left: 0; right: auto; direction: ltr; }
+html[data-ds='windows-11'] .win-nav-label { direction: rtl; unicode-bidi: isolate; }
+html[data-ds='windows-11'] .win-nav[data-overlay='true'] {
+  border-inline-end: 0;
+  border-right: 1px solid var(--win-flyout-stroke);
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+  border-top-right-radius: var(--win-radius-overlay);
+  border-bottom-right-radius: var(--win-radius-overlay);
+}
+/* Small band: the pane is hidden until opened as an overlay (the shared rule stops at 599.98px). */
+@media (max-width: 640px) {
+  html[data-ds='windows-11'] .win-nav { width: var(--win-pane-w); transform: translateX(-105%); visibility: hidden; transition: transform var(--win-pane-dur) var(--win-pane-ease), visibility 0s linear var(--win-pane-dur); }
+  html[data-ds='windows-11'] .win-nav[data-overlay='true'] { transform: none; visibility: visible; transition: transform var(--win-pane-dur) var(--win-pane-ease); }
+  html[data-ds='windows-11'] .win-nav .win-nav-label { opacity: 1; }
+}
+
+/* Title bar: reads left to right, so Back and the navigation toggle sit at the left edge, next to the pane. */
+html[data-ds='windows-11'] .win-titlebar { direction: ltr; }
+html[data-ds='windows-11'] .win-tb-title { direction: rtl; }
+
+/* Content area: no pane space at 640px and below; the compact rail (48px) from 641px; the expanded pane (288px) from 1008px. */
+html[data-ds='windows-11'] .app .app-main { padding-inline-start: 0; padding-left: 0; }
+@media (min-width: 641px) {
+  html[data-ds='windows-11'] .app .app-main { padding-left: var(--rail-w); }
+}
+@media (min-width: 1008px) {
+  html[data-ds='windows-11'] .app[data-rail='expanded'] .app-main { padding-left: var(--rail-w-expanded); }
+}
+/* Medium band (641–1007px): an open pane overlays the content like WinUI NavigationView LeftCompact.
+   It does not push the page; the content keeps the compact rail offset (see the 641px rule above). */
+
+/* Gutter, layer border and FAB offset follow the Windows 11 bands (Small ≤640, Medium 641–1007, Large ≥1008).
+   The shared 600px rules are Windows 10 bands and do not apply here. Windows 11 has no bottom nav bar,
+   so its FAB offset is relative to the safe area only. */
+html[data-ds='windows-11'] .fab { bottom: calc(var(--space-4) + var(--safe-bottom)); }
+@media (max-width: 640px) {
+  html[data-ds='windows-11'][data-ds-family='windows'] { --page-gutter: 16px; }
+  html[data-ds='windows-11'] .screen { border-top: 0; border-inline-start: 0; border-start-start-radius: 0; }
+}
+@media (min-width: 641px) {
+  html[data-ds='windows-11'][data-ds-family='windows'] { --page-gutter: 32px; }
+  html[data-ds='windows-11'] .fab { bottom: calc(var(--space-6) + var(--safe-bottom)); }
+  html[data-ds='windows-11'] .screen {
+    border-start-start-radius: 0;
+    border-top-left-radius: var(--win-layer-radius);
+    border-inline-start: 0;
+    border-left: 1px solid var(--win-layer-stroke);
+  }
+}
+
+/* FAB: bottom right, clear of the left-side pane (physical, not inline-end). */
+html[data-ds='windows-11'] .fab { inset-inline-end: auto; right: calc(var(--page-gutter) + var(--safe-right)); }
+
+/* Side panel: slides in from the right edge, opposite the pane, so it never covers the navigation. */
+html[data-ds='windows-11'] .win-panel {
+  inset-inline-end: auto;
+  right: 0;
+  border-inline-start: 0;
+  border-left: 1px solid var(--win-flyout-border);
+}
+
+/* ==========================================================================
+   Iconography and progress (Windows 11 only)
+   .win-glyph is a Segoe Fluent Icons text glyph (src/ds/win-glyphs.tsx). It is used only when the
+   font is installed; otherwise the lucide icon renders. Scoped to this root, so no other design system
+   sees it.
+   ========================================================================== */
+html[data-ds='windows-11'] .win-glyph {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  font-family: 'Segoe Fluent Icons', 'Segoe MDL2 Assets', sans-serif;
+  font-style: normal;
+  font-weight: normal;
+  line-height: 1;
+  color: inherit;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+/* Windows 11 ProgressBar: a 2px bar with square ends, not a 4px pill. */
+html[data-ds='windows-11'] .lin-progress { height: 2px; border-radius: 0; }
+html[data-ds='windows-11'] .lin-progress > span { border-radius: 0; }
+
+/* Phase 5 (icons + command bar). Segoe Fluent Icons glyphs and the Fluent accent command button. */
+html[data-ds='windows-11'] .win-glyph { font-family: 'Segoe Fluent Icons'; }
+/* Create action in the title bar command area (replaces the Material FAB on Windows 11). */
+html[data-ds='windows-11'] .win-command-create {
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  border-radius: var(--win-radius-control);
+  font: var(--type-label-l);
+  box-shadow: none;
+  white-space: nowrap;
+}
+html[data-ds='windows-11'] .win-command-create svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+/* Completion checkbox (CompleteCheck): Fluent CheckBox geometry, a 4px-radius control instead of the Material circle. */
+html[data-ds='windows-11'] .check { border-radius: var(--win-radius-control); width: 32px; height: 32px; }
+html[data-ds='windows-11'] .check .win-glyph,
+html[data-ds='windows-11'] .check .lucide { color: var(--win-on-accent); }
+html[data-ds='windows-11'] .check[aria-checked='false'] .check-ring > * { opacity: 0; }
+
+/* Motion system (Windows 11 only; timings live in ds/motion.ts WIN11_MOTION).
+ * --ease-spring is a Material linear() spring with a small overshoot. Windows 11 never overshoots, so the token is
+ * re-pointed at the Fluent point-to-point curve for this skin only. Other skins keep the spring. */
+html[data-ds='windows-11'] { --ease-spring: cubic-bezier(0.1, 0.9, 0.2, 1); }
+/* Status pulses are Android-style "alive" effects. Windows 11 shows the state as a static dot. */
+html[data-ds='windows-11'] .live-dot::after { animation: none; }
+/* Loading placeholders are static tints in Windows 11 (no pulsing shimmer). */
+html[data-ds='windows-11'] .skeleton { animation: none; }
+
+/* Navigation overlay pane (minimal and compact modes, Windows 11 only).
+ * The shared rule (windows.css) blurs the page behind a translucent pane. Over the Mica gradient this produced
+ * soft blotches that are not a Windows surface. Windows 11 uses a solid pane here, so the pane is the same tone
+ * as the app background with an elevation shadow. Windows 10 keeps its rule. */
+html[data-ds='windows-11'] .win-nav[data-overlay='true'] {
+  background: var(--md-sys-surface);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* Breadcrumb ancestor: WinUI BreadcrumbBar items are body-size and secondary; only the current page is the title.
+   Previously the ancestor used the page-title size, which flattened the hierarchy. Win11 only (crumbs render only on windows-11). */
+html[data-ds='windows-11'] .win-crumb { font: var(--type-body-l); }
+
+/* Text field: WinUI TextBox geometry approximated in CSS. M3 filled container (container-highest, no stroke, large radius)
+   becomes a 4px-radius control with a 1px stroke and a 2px accent underline on focus. The label still floats inside the box
+   (Fluent places a header above the field); moving it needs JSX changes at three call sites and is recorded as open. */
+html[data-ds='windows-11'] .field {
+  border-radius: var(--win-radius-control);
+  background: var(--md-sys-surface-container-lowest, var(--md-sys-surface));
+  box-shadow: inset 0 0 0 1px var(--win-card-stroke), inset 0 -1px 0 var(--md-sys-on-surface-variant);
+}
+html[data-ds='windows-11'] .field:focus-within { box-shadow: inset 0 0 0 1px var(--win-card-stroke), inset 0 -2px 0 var(--md-sys-primary); }
+
+
+/* ==========================================================================
+   Materials (Fluent 2 / WinUI): Mica for window backgrounds, Acrylic for transient surfaces.
+   The web cannot sample the desktop wallpaper or composite OS blur, so Mica is a static
+   tinted layer and Acrylic is backdrop blur + tint + noise, with a solid fallback.
+   ========================================================================== */
+html[data-ds='windows-11'] {
+  --win-noise: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.05'/></svg>");
+}
+/* Mica: the page background keeps its tint and adds the same static grain (no blur). */
+html[data-ds='windows-11'] .win-titlebar { background: var(--win-noise), var(--win-mica); }
+/* Acrylic: translucent tint over blur, with a noise layer. Derived from the theme's acrylic colour. */
+html[data-ds='windows-11'] :is(.menu, .snackbar, .win-flyout, .win-nav[data-overlay='true']) {
+  background: linear-gradient(color-mix(in srgb, var(--win-acrylic-bg) 80%, transparent), color-mix(in srgb, var(--win-acrylic-bg) 80%, transparent)), var(--win-noise);
+  -webkit-backdrop-filter: blur(30px) saturate(125%);
+  backdrop-filter: blur(30px) saturate(125%);
+}
+/* Solid fallback: no backdrop-filter support, or the user turned transparency effects off. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html[data-ds='windows-11'] :is(.menu, .snackbar, .win-flyout, .win-nav[data-overlay='true']) { background: var(--win-acrylic-bg); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  html[data-ds='windows-11'] :is(.menu, .snackbar, .win-flyout, .win-nav[data-overlay='true']) {
+    background: var(--win-acrylic-bg);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+/* Selected navigation item: filled icon in the accent colour (Fluent selected state). */
+html[data-ds='windows-11'] .win-nav-item[aria-current='page'] .win-nav-icon svg { fill: currentColor; color: var(--win-accent-fill); }
+
+/* Fluent 2 text fields (Input and Textarea) fill their column, like the other form controls. */
+html[data-ds='windows-11'] .fui-Input,
+html[data-ds='windows-11'] .fui-Textarea { width: 100%; }
+html[data-ds='windows-11'] .fui-Input > input,
+html[data-ds='windows-11'] .fui-Textarea > textarea { width: 100%; }
+
+/* Buttons: Fluent 2 Button (medium: 32px high, 4px radius, semibold 14px, 1px stroke). Colours are Fluent tokens. */
+html[data-ds='windows-11'] .btn {
+  min-height: 32px;
+  padding: 5px 12px;
+  border-radius: var(--borderRadiusMedium, 4px);
+  border: 1px solid var(--colorNeutralStroke1, rgb(0 0 0 / 0.08));
+  background: var(--colorNeutralBackground1, #ffffff);
+  color: var(--colorNeutralForeground1, #242424);
+  font-family: var(--fontFamilyBase, 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif);
+  font-size: 14px;
+  font-weight: var(--fontWeightSemibold, 600);
+  line-height: 20px;
+  box-shadow: none;
+}
+html[data-ds='windows-11'] .btn:hover:not(:disabled) { background: var(--colorNeutralBackground1Hover, #f5f5f5); }
+html[data-ds='windows-11'] .btn:active:not(:disabled) { background: var(--colorNeutralBackground1Pressed, #e0e0e0); }
+html[data-ds='windows-11'] .btn:disabled {
+  color: var(--colorNeutralForegroundDisabled, #bdbdbd);
+  background: var(--colorNeutralBackgroundDisabled, #f0f0f0);
+  border-color: var(--colorNeutralStrokeDisabled, #e0e0e0);
+}
+html[data-ds='windows-11'] .btn-filled {
+  background: var(--colorBrandBackground, #0f6cbd);
+  color: var(--colorNeutralForegroundOnBrand, #ffffff);
+  border-color: transparent;
+}
+html[data-ds='windows-11'] .btn-filled:hover:not(:disabled) { background: var(--colorBrandBackgroundHover, #115ea3); }
+html[data-ds='windows-11'] .btn-filled:active:not(:disabled) { background: var(--colorBrandBackgroundPressed, #0c3b5e); }
+html[data-ds='windows-11'] .btn-text {
+  background: transparent;
+  border-color: transparent;
+  color: var(--colorBrandForeground1, #0f6cbd);
+}
+html[data-ds='windows-11'] .btn-text:hover:not(:disabled) { background: var(--colorSubtleBackgroundHover, #f5f5f5); }
+
+/* Cards: Fluent 2 Card spec (8px radius, 1px neutral stroke, no heavy shadow) with Fluent tokens. */
+html[data-ds='windows-11'] .card {
+  border-radius: var(--borderRadiusXLarge, 8px);
+  background: var(--colorNeutralBackground1, #ffffff);
+  box-shadow: inset 0 0 0 1px var(--colorNeutralStroke2, rgb(0 0 0 / 0.08));
+}
+html[data-ds='windows-11'] .win-breadcrumb .fui-BreadcrumbItem h1 {
+  margin: 0;
+  font: inherit;
+  font-size: var(--fontSizeHero700, 28px);
+  font-weight: var(--fontWeightSemibold, 600);
+}
+
+/* Snackbar / toast: Fluent 2 Toast spec (solid surface, 8px radius, 1px stroke, shadow 16). Fluent tokens. */
+html[data-ds='windows-11'] .snackbar {
+  border-radius: var(--borderRadiusXLarge, 8px);
+  background: var(--colorNeutralBackground1, #ffffff);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  color: var(--colorNeutralForeground1, #242424);
+  box-shadow: var(--shadow16, 0 8px 16px rgb(0 0 0 / 0.14)), inset 0 0 0 1px var(--colorNeutralStroke2, rgb(0 0 0 / 0.08));
+  font-family: var(--fontFamilyBase, 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif);
+  font-size: 14px;
+  line-height: 20px;
+}
+html[data-ds='windows-11'] .snackbar .btn-text { color: var(--colorBrandForeground1, #0f6cbd); }
+
+/* Lists: Fluent 2 ListItem rows on a card surface, 1px neutral separators, Fluent hover/pressed tokens. */
+html[data-ds='windows-11'] .list-group,
+html[data-ds='windows-11'] .admin-list {
+  border-radius: var(--borderRadiusXLarge, 8px);
+  background: var(--colorNeutralBackground1, #ffffff);
+  box-shadow: inset 0 0 0 1px var(--colorNeutralStroke2, rgb(0 0 0 / 0.08));
+  overflow: hidden;
+}
+html[data-ds='windows-11'] .list-group > .list-item,
+html[data-ds='windows-11'] .list-group > .admin-row,
+html[data-ds='windows-11'] .admin-list > .admin-row,
+html[data-ds='windows-11'] .admin-list > .admin-list-item {
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  min-height: 44px;
+  transition: background-color 100ms cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+html[data-ds='windows-11'] .list-group > .list-item + .list-item,
+html[data-ds='windows-11'] .list-group > .admin-row + .admin-row,
+html[data-ds='windows-11'] .admin-list > .admin-row + .admin-row,
+html[data-ds='windows-11'] .admin-list > .admin-list-item + .admin-list-item {
+  border-top: 1px solid var(--colorNeutralStroke2, rgb(0 0 0 / 0.08));
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-ds='windows-11'] .list-group > .list-item:hover,
+  html[data-ds='windows-11'] .admin-list > .admin-list-item:hover,
+  html[data-ds='windows-11'] .list-group > .admin-row:hover {
+    background: var(--colorNeutralBackground1Hover, #f5f5f5);
+  }
+}
+html[data-ds='windows-11'] .list-group > .list-item:active,
+html[data-ds='windows-11'] .admin-list > .admin-list-item:active {
+  background: var(--colorNeutralBackground1Pressed, #e0e0e0);
+}
+
+/* Fluent NavDrawer ships position: relative; the pane must stay a fixed rail at the start edge (see .win-nav above). */
+html[data-ds='windows-11'] .win-nav.fui-NavDrawer {
+  position: fixed;
+  top: calc(var(--win-tb-h) + var(--safe-top));
+  bottom: 0;
+  left: 0;
+  right: auto;
+}

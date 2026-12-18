@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0F1220" />
+<title>هم‌مدرسه — آفلاین</title>
+<style>
+  :root { color-scheme: dark light; --bg:#0F1220; --fg:#E4E1EC; --muted:#C6C5D0; --pri:#B8C3FF; --on-pri:#1B2A6B; --cont:#1B1E2D; }
+  @media (prefers-color-scheme: light) { :root { --bg:#FBF8FF; --fg:#1B1B21; --muted:#46464F; --pri:#4A59A9; --on-pri:#fff; --cont:#EFEDF4; } }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg);
+    font-family: 'Vazirmatn', Tahoma, 'Segoe UI', system-ui, sans-serif; }
+  main { min-height: 100%; display: grid; place-items: center; padding: max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom)); }
+  .card { max-width: 360px; text-align: center; background: var(--cont); border-radius: 32px; padding: 36px 28px; }
+  svg { width: 96px; height: 96px; }
+  h1 { font-size: 22px; margin: 20px 0 8px; font-weight: 700; }
+  p { color: var(--muted); line-height: 1.9; margin: 0 0 24px; font-size: 15px; }
+  button { font: inherit; font-weight: 600; border: 0; border-radius: 999px; padding: 12px 28px; min-height: 48px;
+    background: var(--pri); color: var(--on-pri); cursor: pointer; }
+</style>
+</head>
+<body>
+<main>
+  <div class="card">
+    <svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="44" fill="var(--pri)" opacity=".18"/><path d="M26 44a32 32 0 0 1 44 0M33 52a22 22 0 0 1 30 0M41 60a10 10 0 0 1 14 0" fill="none" stroke="var(--pri)" stroke-width="5" stroke-linecap="round"/><circle cx="48" cy="68" r="4" fill="var(--pri)"/><path d="M24 24l48 48" stroke="var(--pri)" stroke-width="5" stroke-linecap="round"/></svg>
+    <h1>اتصال اینترنت برقرار نیست</h1>
+    <p>هم‌مدرسه هنوز روی این دستگاه ذخیره نشده است. پس از اتصال دوباره، برنامه برای استفادهٔ آفلاین آماده می‌شود.</p>
+    <button onclick="location.reload()">تلاش دوباره</button>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,302 @@
+/* ==========================================================================
+   Windows 11 — component details ported from the Files website
+   (files-community/Website, MIT License, Copyright (c) 2021 Files Community).
+   Source files: src/styles/_global.scss (scrollbars, selection, hyperlink),
+   src/lib/TreeView/TreeView.svelte (nested-list indent and expander).
+   Rewritten as plain CSS and mapped onto this app's --win-* tokens.
+   Everything here is scoped to html[data-ds='windows-11'].
+   ========================================================================== */
+
+/* ---------- Selection uses the Windows accent ---------- */
+html[data-ds='windows-11'] ::selection {
+  background-color: var(--win-accent-fill, #0f6cbd);
+  color: var(--win-on-accent, #ffffff);
+}
+
+/* ---------- Scrollbars: thin WinUI-style thumb with a mica-tinted track on hover ---------- */
+html[data-ds='windows-11'] ::-webkit-scrollbar {
+  display: block;
+  inline-size: 14px;
+  block-size: 14px;
+  border-radius: 14px;
+}
+html[data-ds='windows-11'] ::-webkit-scrollbar-track {
+  background: transparent;
+}
+html[data-ds='windows-11'] ::-webkit-scrollbar-thumb {
+  border: 6px solid transparent;
+  border-radius: 14px;
+  background: var(--win-scrollbar-thumb, rgb(128 128 128 / 0.55));
+  background-clip: padding-box;
+}
+html[data-ds='windows-11'] ::-webkit-scrollbar-thumb:hover {
+  border: 4px solid transparent;
+  background-clip: padding-box;
+  background-color: var(--win-scrollbar-thumb-hover, rgb(128 128 128 / 0.8));
+}
+html[data-ds='windows-11'] ::-webkit-scrollbar-button:single-button {
+  display: block;
+  block-size: 14px;
+}
+/* Firefox */
+html[data-ds='windows-11'] * {
+  scrollbar-width: thin;
+  scrollbar-color: var(--win-scrollbar-thumb, rgb(128 128 128 / 0.55)) transparent;
+}
+
+/* ---------- Hyperlink (underlined, accent text, no underline on hover and press) ---------- */
+html[data-ds='windows-11'] .hyperlink {
+  color: var(--win-accent-text, var(--win-accent-fill, #0f6cbd));
+  text-decoration: underline;
+  text-decoration-skip-ink: none;
+  cursor: pointer;
+}
+html[data-ds='windows-11'] .hyperlink:hover,
+html[data-ds='windows-11'] .hyperlink:active {
+  text-decoration: none;
+}
+html[data-ds='windows-11'] .hyperlink:hover {
+  opacity: 0.85;
+}
+html[data-ds='windows-11'] .hyperlink:active {
+  opacity: 0.7;
+}
+
+/* ---------- Nested list (tree view): indent children and rotate the expander ---------- */
+html[data-ds='windows-11'] .win-tree-children {
+  padding-inline-start: 24px;
+}
+html[data-ds='windows-11'] .win-tree-expander {
+  display: inline-flex;
+  align-items: center;
+  transition: transform 100ms cubic-bezier(0.33, 0, 0.67, 1);
+  transform-origin: center;
+}
+html[data-ds='windows-11'] .win-tree-expander[data-expanded='true'] {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-ds='windows-11'] .win-tree-expander { transition: none; }
+}
+
+/* ==========================================================================
+   ComboBox and dialog, from the Files website's install dialog
+   (layout/InstallDialog/InstallDialog.svelte and its fluent-svelte ComboBox/ContentDialog).
+   Applied to this app's Fluent Dropdown (WinSelect) and Win11 dialogs. Windows 11 only.
+   ========================================================================== */
+
+/* Dialog: 8px radius, 24px padding, 20px title, footer buttons share the row */
+html[data-ds='windows-11'] .win11-fluent-dialog {
+  border-radius: 8px;
+  padding: 24px;
+}
+html[data-ds='windows-11'] .win11-fluent-dialog [class*='DialogTitle'] {
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+}
+html[data-ds='windows-11'] .win11-fluent-dialog [class*='DialogActions'] {
+  display: flex;
+  gap: 8px;
+}
+html[data-ds='windows-11'] .win11-fluent-dialog [class*='DialogActions'] > * {
+  flex: 1 1 0;
+}
+
+/* Dialog footer: the buttons share the row equally, and the primary (filled) one sits at the start, as in the Files dialog */
+html[data-ds='windows-11'] .win11-fluent-dialog .win-dialog-actions {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 8px;
+  width: 100%;
+}
+html[data-ds='windows-11'] .win11-fluent-dialog .win-dialog-actions > .btn {
+  width: 100%;
+  min-width: 0;
+  justify-content: center;
+  min-height: 32px;
+}
+html[data-ds='windows-11'] .win11-fluent-dialog .win-dialog-actions > .btn-filled {
+  background: var(--win-accent-fill, #0f6cbd);
+  color: var(--win-on-accent, #ffffff);
+}
+
+/* ---- Fixes after review: footer row spans the dialog body; ComboBox field looks like the Files ComboBox ---- */
+html[data-ds='windows-11'] .win11-fluent-dialog .win-dialog-actions {
+  grid-column: 1 / -1;
+  justify-self: stretch;
+  width: 100%;
+  margin-top: 16px;
+}
+
+/* ---- Round 3 review fixes ---- */
+
+/* ComboBox popup: slide in from the trigger (Files/Fluent flyout motion), no motion when reduced */
+/* Animates opacity and the individual `translate` property only: Floating UI positions the list with `transform`,
+   and an animated transform would move the list off screen. */
+@keyframes win-combo-slide {
+  from { opacity: 0; translate: 0 -6px; }
+  to { opacity: 1; translate: 0 0; }
+}
+html[data-ds='windows-11'] [role='listbox'] {
+  animation: win-combo-slide 167ms cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-ds='windows-11'] [role='listbox'] { animation: none; }
+}
+
+/* Rows do not change colour on hover; only the controls inside them respond */
+html[data-ds='windows-11'] .list-item:hover,
+html[data-ds='windows-11'] .list-item.ripple:hover {
+  background-color: transparent;
+}
+
+/* Dialog secondary button: regular weight and a subtle fill, as in the Files footer */
+html[data-ds='windows-11'] .win11-fluent-dialog .win-dialog-actions > .btn:not(.btn-filled) {
+  font-weight: 400;
+  background: rgb(255 255 255 / 0.0605);
+  border: 1px solid rgb(255 255 255 / 0.07);
+}
+html[data-ds='windows-11'][data-theme='light'] .win11-fluent-dialog .win-dialog-actions > .btn:not(.btn-filled) {
+  background: rgb(0 0 0 / 0.0605);
+  border: 1px solid rgb(0 0 0 / 0.06);
+}
+html[data-ds='windows-11'] .win11-fluent-dialog .win-dialog-actions > .btn-filled { font-weight: 400; }
+
+/* ComboBox: values copied from the Files website's Fluent ComboBox (fluent-svelte 1.6.0, MIT,
+   Copyright (c) Microsoft Corporation): ComboBox/ComboBox.scss, ComboBox/ComboBoxItem.scss,
+   Button/Button.scss (style-standard) and theme.css (control, subtle, flyout tokens, light and dark).
+   Light and dark values are used with html[data-theme]. The Fluent React Dropdown's own
+   bottom line (::after) is removed, as in the Files ComboBox. */
+html[data-ds='windows-11'] {
+  --wc-fill: hsla(0, 0%, 100%, 70%);
+  --wc-fill-hover: hsla(0, 0%, 98%, 50%);
+  --wc-fill-pressed: hsla(0, 0%, 98%, 30%);
+  --wc-border-top: hsla(0, 0%, 0%, 5.78%);
+  --wc-border-side: hsla(0, 0%, 0%, 5.78%);
+  --wc-border-bottom: hsla(0, 0%, 0%, 16.22%);
+  --wc-text: hsla(0, 0%, 0%, 89.56%);
+  --wc-text-secondary: hsla(0, 0%, 0%, 60.63%);
+  --wc-flyout-border: hsla(0, 0%, 0%, 5.78%);
+  --wc-flyout-bg: hsl(0, 0%, 100%);
+  --wc-subtle-hover: hsla(0, 0%, 0%, 3.73%);
+  --wc-shadow: 0px 8px 16px hsla(0, 0%, 0%, 14%);
+}
+html[data-ds='windows-11'][data-theme='dark'] {
+  --wc-fill: hsla(0, 0%, 100%, 0.061);
+  --wc-fill-hover: hsla(0, 0%, 100%, 0.084);
+  --wc-fill-pressed: hsla(0, 0%, 100%, 0.033);
+  --wc-border-top: hsla(0, 0%, 100%, 9.3%);
+  --wc-border-side: hsla(0, 0%, 100%, 6.98%);
+  --wc-border-bottom: hsla(0, 0%, 100%, 6.98%);
+  --wc-text: hsla(0, 0%, 100%, 100%);
+  --wc-text-secondary: hsla(0, 0%, 100%, 78%);
+  --wc-flyout-border: hsla(0, 0%, 0%, 20%);
+  --wc-flyout-bg: hsl(0, 0%, 17%);
+  --wc-subtle-hover: hsla(0, 0%, 100%, 6.05%);
+  --wc-shadow: 0px 8px 16px hsla(0, 0%, 0%, 0.14);
+}
+
+/* Trigger (Button style-standard): 32px tall (4px + 20px line + 6px + 2px border), 4px radius, 11px inline padding */
+html[data-ds='windows-11'] .win-select {
+  box-sizing: border-box;
+  min-height: 32px;
+  height: 32px;
+  border-radius: 4px;
+  border: 1px solid;
+  border-color: var(--wc-border-top) var(--wc-border-side) var(--wc-border-bottom) var(--wc-border-side);
+  background-color: var(--wc-fill);
+  background-clip: padding-box;
+  box-shadow: none;
+  color: var(--wc-text);
+  transition: background 83ms ease;
+}
+html[data-ds='windows-11'] .win-select::after,
+html[data-ds='windows-11'] .win-select::before {
+  content: none;
+  display: none;
+}
+html[data-ds='windows-11'] .win-select:hover {
+  background-color: var(--wc-fill-hover);
+}
+html[data-ds='windows-11'] .win-select:active {
+  background-color: var(--wc-fill-pressed);
+  border-color: var(--wc-border-top) var(--wc-border-side) var(--wc-border-side) var(--wc-border-side);
+  color: var(--wc-text-secondary);
+}
+html[data-ds='windows-11'] .win-select:focus-within {
+  border-color: var(--wc-border-top) var(--wc-border-side) var(--wc-border-bottom) var(--wc-border-side);
+  box-shadow: none;
+}
+html[data-ds='windows-11'] .win-select .fui-Dropdown__button {
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 0;
+  padding: 0 11px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+  font-size: 14px;
+  line-height: 20px;
+}
+html[data-ds='windows-11'] .win-select .fui-Dropdown__expandIcon {
+  flex: 0 0 auto;
+  width: 12px;
+  height: 12px;
+  margin-inline-start: 8px;
+  font-size: 12px;
+}
+html[data-ds='windows-11'] .win-select .fui-Dropdown__expandIcon svg {
+  width: 12px;
+  height: 12px;
+}
+
+/* Flyout (ComboBox dropdown): 1px stroke, 8px radius, 1px padding, shadow, 8px wider than the field */
+html[data-ds='windows-11'] [role='listbox'] {
+  box-sizing: border-box;
+  padding: 1px;
+  border: 1px solid var(--wc-flyout-border);
+  border-radius: 8px;
+  background: var(--wc-flyout-bg);
+  background-clip: padding-box;
+  box-shadow: var(--wc-shadow);
+  max-height: 504px;
+}
+
+/* Items: 32px tall, 4px margin, 11px padding, 4px radius, hover and selected use subtle-fill-secondary.
+   The selected item shows a 3px accent bar (16px tall, 3px radius) on the start edge and no check mark. */
+html[data-ds='windows-11'] [role='option'] {
+  position: relative;
+  box-sizing: border-box;
+  min-height: 32px;
+  height: 32px;
+  margin: 4px;
+  padding: 0 11px;
+  border-radius: 4px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--wc-text);
+}
+html[data-ds='windows-11'] [role='option'] .fui-Option__checkIcon,
+html[data-ds='windows-11'] [role='option'] [class*='checkIcon'] {
+  display: none;
+}
+html[data-ds='windows-11'] [role='option']:hover,
+html[data-ds='windows-11'] [role='option'][aria-selected='true'] {
+  background: var(--wc-subtle-hover);
+}
+html[data-ds='windows-11'] [role='option'][aria-selected='true']::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  top: 50%;
+  width: 3px;
+  height: 16px;
+  transform: translateY(-50%);
+  border-radius: 3px;
+  background: var(--win-accent-fill, #0f6cbd);
+}

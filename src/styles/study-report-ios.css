@@ -1,0 +1,74 @@
+/* iPhone study report. Apple HIG: Liquid Glass is only for the control layer (the submit button here);
+   lists stay standard. List rows are label + value + chevron; values open the system picker. Scoped to .ios-study. */
+.study-report-ios { display: block; padding: 0; gap: 0; }
+.ios-study {
+  --ios-sr-card: var(--ios-surface-container-low, #ffffff);
+  --ios-sr-sep: rgb(60 60 67 / 0.22);
+  --ios-sr-label: var(--ios-on-surface, #000000);
+  --ios-sr-sub: var(--ios-on-surface-variant, rgb(60 60 67 / 0.6));
+  --ios-sr-tint: var(--ios-primary, #007aff);
+  --ios-sr-red: var(--ios-error, #ff3b30);
+  display: grid; gap: 8px; padding: 0 16px 28px; color: var(--ios-sr-label);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+.ios-block { display: grid; gap: 8px; }
+.ios-header { margin: 14px 16px 0; font-size: 13px; color: var(--ios-sr-sub); }
+.ios-footer { margin: 4px 16px 0; font-size: 13px; line-height: 1.45; color: var(--ios-sr-sub); }
+
+/* Inset grouped list: rounded card, separators between rows. */
+.ios-group { background: var(--ios-sr-card); border-radius: 26px; overflow: hidden; }
+.ios-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%;
+  min-height: 52px; padding: 0 18px; border: 0; background: transparent; color: inherit; font: inherit; text-align: start;
+}
+.ios-group > .ios-row + .ios-row { border-top: 0.5px solid var(--ios-sr-sep); }
+button.ios-row { cursor: pointer; }
+button.ios-row:active { background: rgb(120 120 128 / 0.12); }
+button.ios-row:disabled { opacity: 0.5; }
+
+.ios-row-label { font-size: 17px; flex: none; }
+.ios-value { position: relative; display: inline-flex; align-items: center; gap: 4px; min-width: 0; max-width: 62%; font-size: 17px; color: var(--ios-sr-sub); cursor: pointer; }
+.ios-value select {
+  appearance: none; -webkit-appearance: none; border: 0; background: transparent; color: var(--ios-sr-tint);
+  font: inherit; padding: 0; margin: 0; min-width: 0; max-width: 100%; direction: rtl; text-align: end; cursor: pointer; text-overflow: ellipsis;
+}
+.ios-value select:disabled { color: var(--ios-sr-sub); cursor: default; }
+.ios-value select:focus-visible { outline: 2px solid var(--ios-sr-tint); outline-offset: 2px; border-radius: 6px; }
+.ios-chevron { width: 12px; height: 12px; flex: none; color: var(--ios-sr-sub); }
+
+.ios-row-action { justify-content: center; color: var(--ios-sr-tint); font-size: 17px; }
+.ios-row-destructive { justify-content: center; color: var(--ios-sr-red); font-size: 17px; }
+.ios-row-toggle { color: var(--ios-sr-label); font-size: 17px; }
+.ios-check { width: 18px; height: 18px; flex: none; color: var(--ios-sr-tint); }
+
+/* Control layer: the only Liquid Glass-style element; a tinted capsule with a soft specular edge. */
+.ios-submit {
+  display: block; width: 100%; min-height: 52px; margin: 14px 0 0; border: 0; border-radius: 999px;
+  background: var(--ios-sr-tint); color: var(--ios-on-primary, #fff);
+  font: inherit; font-size: 17px; font-weight: 600; cursor: pointer;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35);
+}
+.ios-submit:active { opacity: 0.85; }
+.ios-submit:disabled { opacity: 0.5; }
+
+/* Week list */
+.ios-week-row { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 18px; }
+.ios-week-row + .ios-week-row { border-top: 0.5px solid var(--ios-sr-sep); }
+.ios-week-day { flex: 1 1 auto; font-size: 17px; }
+.ios-week-status { font-size: 15px; color: var(--ios-sr-sub); }
+.ios-week-hours { min-width: 4.5rem; text-align: end; font-size: 15px; font-variant-numeric: tabular-nums; color: var(--ios-sr-sub); }
+.ios-week-row.ok .ios-week-status { color: var(--ios-sr-tint); font-weight: 600; }
+.ios-week-row.miss .ios-week-status { color: var(--ios-sr-red); font-weight: 600; }
+
+/* Confirmation */
+.ios-confirm { justify-items: center; text-align: center; padding-top: 72px; gap: 0; }
+.ios-confirm-mark { width: 88px; height: 88px; border-radius: 50%; background: var(--ios-sr-tint); color: var(--ios-on-primary, #fff); display: grid; place-items: center; }
+.ios-confirm-mark svg { width: 44px; height: 44px; }
+.ios-confirm-title { margin: 24px 0 8px; font-size: 22px; font-weight: 700; color: var(--ios-sr-label); }
+.ios-confirm-text { margin: 0; max-width: 280px; font-size: 15px; line-height: 1.6; color: var(--ios-sr-sub); }
+.ios-confirm-actions { width: 100%; margin-top: 36px; display: grid; gap: 14px; }
+.ios-link { border: 0; background: none; color: var(--ios-sr-tint); font: inherit; font-size: 17px; padding: 8px; cursor: pointer; }
+.ios-link-toggle { display: block; margin: 6px auto 0; font-size: 15px; }
+.ios-link-toggle:disabled { opacity: 0.5; cursor: default; }
+.ios-link-toggle:active { opacity: 0.6; }

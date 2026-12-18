@@ -1,0 +1,17 @@
+import { chromium } from 'playwright';
+const b = await chromium.launch();
+const errors = [];
+let ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, colorScheme: 'dark' });
+let p = await ctx.newPage();
+p.on('pageerror', e => errors.push(e.message));
+await p.goto('http://localhost:4173/', { waitUntil: 'networkidle' }); await p.waitForTimeout(600);
+await p.screenshot({ path: 'shots/d-home.png', fullPage: true });
+await p.goto('http://localhost:4173/points/rank', { waitUntil: 'networkidle' }); await p.waitForTimeout(600);
+await p.screenshot({ path: 'shots/d-rank.png' });
+await ctx.close();
+ctx = await b.newContext({ viewport: { width: 360, height: 740 }, deviceScaleFactor: 1.5, colorScheme: 'light', isMobile: true, hasTouch: true });
+p = await ctx.newPage();
+await p.goto('http://localhost:4173/points/rank', { waitUntil: 'networkidle' }); await p.waitForTimeout(600);
+await p.screenshot({ path: 'shots/b02-rank-light.png' });
+console.log('ERR', errors.join('\n'));
+await b.close();
