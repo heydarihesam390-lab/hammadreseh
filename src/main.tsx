@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { WinFluentProvider } from './ds/fluent';
 import '@fontsource-variable/vazirmatn/wght.css';
+import 'glisse/styles.css';
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/components.css';
