@@ -53,20 +53,23 @@ export function IosRange({
   const t = max > min ? (value - min) / (max - min) : 0;
   // iPhone: Glisse Slider (Liquid Glass thumb). It is controlled, so it works with the value prop as is.
   if (useDesignSystem() === 'iphone') {
+    // Glisse's root takes its direction from the nearest `dir`. Setting dir on the input alone leaves the
+    // fill and thumb mirrored, so the slider sits in an LTR wrapper that holds the whole control.
     return (
       <>
-        <Slider
-          ref={input}
-          dir="ltr"
-          className={className}
-          style={style}
-          min={min}
-          max={max}
-          step={step}
-          value={value}
-          aria-label={ariaLabel}
-          onValueChange={onValue}
-        />
+        <div dir="ltr" className="ios-range-ltr" style={{ width: '100%' }}>
+          <Slider
+            ref={input}
+            className={className}
+            style={style}
+            min={min}
+            max={max}
+            step={step}
+            value={value}
+            aria-label={ariaLabel}
+            onValueChange={onValue}
+          />
+        </div>
         {children}
       </>
     );
