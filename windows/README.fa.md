@@ -27,7 +27,7 @@ dotnet build .\HamMadreseh\HamMadreseh.csproj -c Release -p:Platform=x64
 
 ## تصاویر برنامه
 
-تصاویر رسمی و به‌روز نسخهٔ ویندوز پس از ثبت تصاویر محیط واقعی برنامه در مسیر [docs/showcase/windows](../docs/showcase/windows/) قرار می‌گیرند.
+تصویر داشبورد نسخهٔ ویندوز در مسیر [docs/showcase/windows](../docs/showcase/windows/) ثبت شده است. تصاویر تکمیلی این نسخه نیز در همین پوشه اضافه می‌شوند.
 
 ## نکتهٔ امنیتی
 
