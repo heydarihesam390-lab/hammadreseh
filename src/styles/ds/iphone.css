@@ -1419,7 +1419,6 @@ html[data-ds='iphone'] .ds-glass-pill:active { filter: brightness(0.92); }
 
 /* HIG: 44pt minimum tap area for the iPhone Liquid Glass switch (the visual switch is unchanged). */
 /* Only the transparent input grows: the visible 64x28 switch is unchanged, the tap area is 44pt tall. */
-[data-ds='iphone'] .ios-lg-switch .lg-switch__input { inset: -8px 0; height: auto; }
 
 /* ---------- iPhone text inputs: liquid glass capsules ---------- */
 [data-ds='iphone'] .lg-input {

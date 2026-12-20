@@ -81,7 +81,7 @@ export function HomeScreen(_: { route: Route }) {
             <span className="t-title-m">هم‌مدرسه</span>
           </div>
           <div className="top-bar-actions">
-            <IconButton icon={Bell} label={unreadAnn ? `اطلاعیه‌ها، ${fa(unreadAnn)} مورد تازه` : 'اطلاعیه‌ها'} badge={unreadAnn || undefined} onClick={() => navigate('/announcements')} />
+            <IconButton icon={Bell} label={unreadAnn ? `اطلاعیه‌ها، ${fa(unreadAnn)} مورد تازه` : 'اطلاعیه‌ها'} badge={unreadAnn || undefined} onClick={() => navigate('/announcements')} glass />
             <button type="button" className="home-avatar ripple" aria-label="حساب کاربری" onClick={() => navigate('/profile')}>
               <span className="avatar">{STUDENT.initials}</span>
             </button>

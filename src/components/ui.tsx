@@ -1,11 +1,11 @@
 import { Switch as FluentSwitch, Tab as FluentTab, TabList as FluentTabList, Tooltip } from '@fluentui/react-components';
 import { cloneElement, forwardRef, isValidElement, useEffect, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode, type ButtonHTMLAttributes } from 'react';
+import { Button as GlisseButton } from 'glisse';
 import { Check, Ellipsis, EllipsisVertical } from '../ds/icons';
 import type { LucideIcon } from 'lucide-react';
 import { subject, subjectVars } from '../data/subjects';
 import { fa } from '../lib/format';
 import { haptic } from '../lib/store';
-import { useLiquidGlassReady } from '../ds/liquidGlassLoader';
 import { IosLgSwitch } from '../ds/IosLgSwitch';
 import { useDesignSystem, useDsMeta, type DesignSystem } from '../ds';
 import { winGlyph } from '../ds/win-glyphs';
@@ -22,16 +22,30 @@ interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   label: string;
   variant?: 'standard' | 'filled' | 'tonal' | 'outlined';
   badge?: number | boolean;
+  /** iPhone top bar only: draw the button as a Glisse glass Button. Other designs ignore it. */
+  glass?: boolean;
 }
 
 export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(
-  { icon, label, variant = 'standard', badge, className = '', ...rest },
+  { icon, label, variant = 'standard', badge, glass = false, className = '', ...rest },
   ref,
 ) {
   const Icon = usePlatformIcon(icon);
+  const ds = useDesignSystem();
   // Windows 11: a Fluent tooltip on hover and keyboard focus (replaces the native title tooltip).
-  const win11 = useDesignSystem() === 'windows-11';
-  const btn = (
+  const win11 = ds === 'windows-11';
+  const useGlass = glass && ds === 'iphone';
+  const btn = useGlass ? (
+    <GlisseButton
+      ref={ref}
+      type="button"
+      aria-label={label}
+      className={`ios-glass-btn ${className}`}
+      size="lg"
+      icon={<Icon aria-hidden strokeWidth={2} />}
+      {...(rest as ButtonHTMLAttributes<HTMLButtonElement>)}
+    />
+  ) : (
     <button
       ref={ref}
       type="button"
@@ -88,8 +102,7 @@ export function platformGlyph(ds: DesignSystem, icon: LucideIcon): LucideIcon {
 export function Switch({ checked, onChange, label, id }: { checked: boolean; onChange: (v: boolean) => void; label: string; id?: string }) {
   const ds = useDesignSystem();
   const ios = ds === 'iphone';
-  const lgReady = useLiquidGlassReady(ios);
-  if (ios && lgReady) return <IosLgSwitch checked={checked} onChange={onChange} label={label} id={id} />;
+  if (ios) return <IosLgSwitch checked={checked} onChange={onChange} label={label} id={id} />;
   if (ds === 'windows-11') {
     // Windows 11: the visible text is the on/off state, placed on the switch's right (start) side. The setting name is in the row title.
     return <FluentSwitch id={id} checked={checked} label={checked ? 'روشن' : 'خاموش'} labelPosition="before" onChange={(_, d) => { haptic(6); onChange(d.checked); }} aria-label={label} />;

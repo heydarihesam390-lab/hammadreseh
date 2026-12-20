@@ -15,6 +15,7 @@ import { isTopOverlay, pushOverlay, releaseOverlay } from '../lib/overlay';
 import { useMotionProfile } from '../ds/motion';
 import { useDesignSystem, useDsMeta } from '../ds';
 import { WinTip } from './ui';
+import { GlisseDialog, GlisseSheet } from '../ds/glisseOverlays';
 
 /* Keyboard-initiated actions do not animate (emil: keyboard users repeat them often).
    Tracks the last input device; pointer input re-enables motion. */
@@ -106,6 +107,8 @@ export interface SheetProps {
 /** Sheet dispatch. Windows 11 uses a side panel (Fluent 2 panel pattern); other designs keep their sheet. */
 export function BottomSheet(props: SheetProps) {
   const ds = useDesignSystem();
+  const { family } = useDsMeta();
+  if (family === 'apple') return <GlisseSheet {...props} />;
   return ds === 'windows-11' ? <Win11SidePanel {...props} /> : <GenericSheet {...props} />;
 }
 
@@ -234,6 +237,8 @@ export interface DialogProps {
 /** Dialog dispatch. Windows 11 gets a ContentDialog; other designs keep their own dialog. */
 export function Dialog(props: DialogProps) {
   const ds = useDesignSystem();
+  const { family } = useDsMeta();
+  if (family === 'apple') return <GlisseDialog {...props} />;
   return ds === 'windows-11' ? <FluentContentDialog {...props} /> : <GenericDialog {...props} />;
 }
 

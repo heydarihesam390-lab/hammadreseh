@@ -2,6 +2,8 @@ import { forwardRef, useRef, useImperativeHandle, type InputHTMLAttributes, type
 import { useGlassOver } from '../ds/glassPane';
 import { Input as FluentInput, Textarea as FluentTextarea } from '@fluentui/react-components';
 import { useIsWin11 } from '../ds/fluent';
+import { useDesignSystem } from '../ds';
+import { Input as GlisseInput } from 'glisse';
 
 /** Off until the text-box rendering is verified: the CSS glass (.lg-input) is shown instead. */
 const LIQUID_FIELDS = false;
@@ -19,7 +21,14 @@ export const GlassInput = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLI
   useImperativeHandle(fwd, () => ref.current as HTMLInputElement);
   const live = useGlassOver(ref, LIQUID_FIELDS);
   const win11 = useIsWin11();
+  const ios = useDesignSystem() === 'iphone';
   if (win11) return <FluentInput ref={ref} className={className.replace(/\blg-input\b/g, '').trim() || undefined} appearance="outline" {...(rest as object)} />;
+  // iPhone: Glisse Input, only for controlled fields (a `value` prop). Glisse's own state would block typing
+  // in an uncontrolled field, so those keep the CSS glass.
+  if (ios && rest.value !== undefined) {
+    const glisseRest = rest as unknown as Parameters<typeof GlisseInput>[0];
+    return <GlisseInput ref={ref} className={className.replace(/\blg-input\b/g, '').trim() || undefined} {...glisseRest} />;
+  }
   return <input ref={ref} className={`lg-input ${live ? 'lg-live' : ''} ${className}`.trim()} {...rest} />;
 });
 

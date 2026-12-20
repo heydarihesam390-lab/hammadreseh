@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { TopAppBar } from '../components/shell';
 import { AdvisorSettingsDialog } from '../components/AdvisorSettingsDialog';
 import { IconButton } from '../components/ui';
+import { Button as GlisseButton } from 'glisse';
 import { GRADES, MY_POINTS, STUDENT } from '../data/mock';
 import { SUBJECTS } from '../data/subjects';
 import { getClient } from '../lib/auth';
@@ -156,13 +157,21 @@ export default function AdvisorScreen(_: { route: Route }) {
     return (
       <div className={`screen advisor-screen ${skin}`}>
         <header className="gm-header">
-          <button type="button" className={ios ? 'ios-glass-btn glass' : 'gm-icon-btn'} aria-label="بازگشت" onClick={goBack}>
-            <ArrowRight aria-hidden />
-          </button>
+          {ios ? (
+            <GlisseButton type="button" className="ios-glass-btn" size="lg" aria-label="بازگشت" onClick={goBack} icon={<ArrowRight aria-hidden />} />
+          ) : (
+            <button type="button" className="gm-icon-btn" aria-label="بازگشت" onClick={goBack}>
+              <ArrowRight aria-hidden />
+            </button>
+          )}
           <span className={ios ? 'ai-title-pill glass' : 'gm-title'}>مشاور هم‌مدرسه</span>
-          <button type="button" className={ios ? 'ios-glass-btn glass' : 'gm-icon-btn'} aria-label="تنظیمات مشاور" onClick={() => setSettingsOpen(true)}>
-            <Settings aria-hidden />
-          </button>
+          {ios ? (
+            <GlisseButton type="button" className="ios-glass-btn" size="lg" aria-label="تنظیمات مشاور" onClick={() => setSettingsOpen(true)} icon={<Settings aria-hidden />} />
+          ) : (
+            <button type="button" className="gm-icon-btn" aria-label="تنظیمات مشاور" onClick={() => setSettingsOpen(true)}>
+              <Settings aria-hidden />
+            </button>
+          )}
         </header>
 
         <div className="advisor-chat">
