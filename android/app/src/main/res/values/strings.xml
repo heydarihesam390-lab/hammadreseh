@@ -1,7 +1,4 @@
-<?xml version='1.0' encoding='utf-8'?>
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Hammadreseh</string>
-    <string name="title_activity_main">Hammadreseh</string>
-    <string name="package_name">ir.hammadreseh.app</string>
-    <string name="custom_url_scheme">ir.hammadreseh.app</string>
+    <string name="app_name">هم‌مدرسه</string>
 </resources>
