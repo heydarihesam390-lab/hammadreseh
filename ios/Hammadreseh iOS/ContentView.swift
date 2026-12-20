@@ -38,7 +38,7 @@ struct ContentView: View {
 }
 
 private enum SchoolTab: Hashable { case home, schedule, homework, profile }
-enum SchoolRoute: Hashable { case grades, attendance, study, bulletins, points, settings, requests, exams, assignment(String), bulletin(String) }
+enum SchoolRoute: Hashable { case grades, attendance, study, bulletins, points, settings, requests, exams, search, assignment(String), bulletin(String) }
 
 private struct SchoolTabs: View {
     @Environment(SchoolStore.self) private var store
@@ -97,6 +97,7 @@ private extension View {
             case .settings: SettingsScreen()
             case .requests: RequestsScreen()
             case .exams: ExamScreen(exams: data.exams)
+            case .search: SearchScreen(data: data)
             case let .assignment(id):
                 if let item = data.assignments.first(where: { $0.id == id }) { AssignmentScreen(item: item) }
                 else { ContentUnavailableView("تکلیف پیدا نشد", systemImage: "checklist") }

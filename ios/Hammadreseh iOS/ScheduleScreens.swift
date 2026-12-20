@@ -88,6 +88,11 @@ struct HomeScreen: View {
         .navigationTitle("هم‌مدرسه")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                NavigationLink(value: SchoolRoute.search) {
+                    Image(systemName: "magnifyingglass")
+                }.accessibilityLabel("جست‌وجو")
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 NavigationLink(value: SchoolRoute.bulletins) {
                     Image(systemName: store.read.isSuperset(of: data.bulletins.map(\.id)) ? "bell" : "bell.badge")
@@ -257,7 +262,7 @@ struct ScheduleScreen: View {
     }
 }
 
-private struct LessonSheet: View {
+struct LessonSheet: View {
     @Environment(\.dismiss) private var dismiss
     let slot: ScheduleSlot
     var body: some View {
