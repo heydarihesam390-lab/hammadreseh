@@ -91,6 +91,8 @@ struct ScheduleSlot: Identifiable, Hashable {
 struct SchoolCalendar {
     static let weekdays = ["شنبه", "یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه"]
     static let weekdaysShort = ["ش", "ی", "د", "س", "چ", "پ", "ج"]
+    /// Saturday to Wednesday; Thursday and Friday are the weekend.
+    static let schoolDays = 5
     static let tehran = TimeZone(identifier: "Asia/Tehran") ?? .current
     static var calendar: Calendar {
         var cal = Calendar(identifier: .persian)
@@ -133,6 +135,17 @@ struct SchoolCalendar {
         formatter.dateFormat = "yyyy-MM-dd"
         return formatter.string(from: date)
     }
+    /// First day of the current school year: 1 Mehr.
+    static func schoolYearStart(_ date: Date = .now) -> Date {
+        let today = calendar.startOfDay(for: date)
+        for offset in 0..<400 {
+            guard let day = calendar.date(byAdding: .day, value: -offset, to: today) else { break }
+            let parts = calendar.dateComponents([.month, .day], from: day)
+            if parts.month == 7, parts.day == 1 { return day }
+        }
+        return today
+    }
+    static func isSchoolDay(_ date: Date) -> Bool { schoolDay(date) < schoolDays }
 }
 
 func fa(_ value: String) -> String {
@@ -338,6 +351,69 @@ struct SchoolData {
     /// The class roster with everyone's score. Empty when the school has not made it readable,
     /// so no rank is ever invented for a real account.
     let classmates: [Classmate]
+
+    /// School days from 1 Mehr until today, with what the attendance records say about each.
+    struct AttendanceDay: Identifiable {
+        let date: Date
+        let kind: Attendance
+        var id: Date { date }
+    }
+
+    struct AttendanceSummary {
+        let total: Int
+        let present: Int
+        let late: Int
+        let excused: Int
+        let absent: Int
+        let rate: Double
+    }
+
+    /// One state per school day, the same rule the web app uses: the first record of a day wins,
+    /// and a day with no record counts as present.
+    var attendanceDays: [AttendanceDay] {
+        let start = SchoolCalendar.schoolYearStart()
+        let today = SchoolCalendar.calendar.startOfDay(for: .now)
+        var byDay: [String: Attendance] = [:]
+        for record in attendance where byDay[record.onDate] == nil {
+            byDay[record.onDate] = record
+        }
+        var days: [AttendanceDay] = []
+        var cursor = today
+        while cursor >= start {
+            if SchoolCalendar.isSchoolDay(cursor) {
+                let key = SchoolCalendar.dayString(cursor)
+                if let record = byDay[key] {
+                    days.append(AttendanceDay(date: cursor, kind: record))
+                } else {
+                    days.append(AttendanceDay(date: cursor,
+                                              kind: Attendance(id: key, onDate: key, period: 0, kind: "present",
+                                                               excused: false, note: nil)))
+                }
+            }
+            guard let previous = SchoolCalendar.calendar.date(byAdding: .day, value: -1, to: cursor) else { break }
+            cursor = previous
+        }
+        return days
+    }
+
+    var attendanceSummary: AttendanceSummary {
+        let days = attendanceDays
+        let late = days.filter { $0.kind.kind == "late" }.count
+        let excused = days.filter { $0.kind.kind != "late" && $0.kind.excused }.count
+        let absent = days.filter { $0.kind.kind != "late" && !$0.kind.excused }.count
+        let present = days.count - late - excused - absent
+        let attended = present + late
+        return AttendanceSummary(total: days.count, present: present, late: late, excused: excused, absent: absent,
+                                 rate: days.isEmpty ? 1 : Double(attended) / Double(days.count))
+    }
+
+    /// Homework not ticked off whose deadline is today or has passed.
+    func dueSoon(_ done: Set<String>, now: Date = .now) -> [Assignment] {
+        let calendar = SchoolCalendar.calendar
+        return assignments.filter {
+            !done.contains($0.id) && calendar.isDate($0.dueAt, inSameDayAs: now)
+        }
+    }
 
     var pointsTotal: Int { points.reduce(0) { $0 + $1.delta } }
     var pointsPositive: Int { points.filter { $0.delta > 0 }.reduce(0) { $0 + $1.delta } }

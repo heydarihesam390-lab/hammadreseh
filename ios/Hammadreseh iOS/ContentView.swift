@@ -55,6 +55,8 @@ private struct SchoolTabs: View {
                     HomeScreen(data: data, openSchedule: { tab = .schedule }, openHomework: {
                         homeworkPath = []
                         tab = .homework
+                    }, openBulletins: {
+                        homePath.append(.bulletins)
                     })
                     .schoolRoutes(data)
                 }

@@ -7,6 +7,7 @@ struct HomeScreen: View {
     let data: SchoolData
     let openSchedule: () -> Void
     let openHomework: () -> Void
+    let openBulletins: () -> Void
 
     var body: some View {
         SchoolPage {
@@ -25,6 +26,8 @@ struct HomeScreen: View {
                         Text(SchoolCalendar.label(context.date)).font(.subheadline).foregroundStyle(.secondary)
                         Text("روز بخیر، \(data.profile.fullName.split(separator: " ").first.map(String.init) ?? "دوست من")")
                             .font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
+                        Text(summary(context.date, slots: slots))
+                            .font(.subheadline).foregroundStyle(.secondary)
                         if let code = data.profile.classCode {
                             Text("کلاس \(code)").font(.subheadline).foregroundStyle(.secondary)
                         }
@@ -65,6 +68,12 @@ struct HomeScreen: View {
             PointsCard(data: data)
             SectionHeading(title: "مطالعه")
             TimelineView(.everyMinute) { _ in StudyCard() }
+            SectionHeading(title: "حضور و غیاب")
+            AttendanceCard(data: data)
+            if let bulletin = data.bulletins.first {
+                SectionHeading(title: "اطلاعیهٔ مدرسه", action: "همه", perform: openBulletins)
+                LatestBulletinCard(item: bulletin)
+            }
             SectionHeading(title: "تکالیف نزدیک", action: "همهٔ تکالیف", perform: openHomework)
             let upcoming = data.assignments.filter { !store.completed.contains($0.id) }.prefix(3)
             if upcoming.isEmpty {
@@ -86,6 +95,14 @@ struct HomeScreen: View {
             }
         }
         .sheet(item: $lesson) { LessonSheet(slot: $0) }
+    }
+
+    /// «۳ کلاس امروز • ۱ تکلیف تا امشب» like the web home header.
+    private func summary(_ now: Date, slots: [ScheduleSlot]) -> String {
+        var text = slots.isEmpty ? "امروز کلاسی ندارید" : "\(fa(slots.count)) کلاس امروز"
+        let due = data.dueSoon(store.completed, now: now).count
+        if due > 0 { text += " • \(fa(due)) تکلیف تا امشب" }
+        return text
     }
 
     private func shortcut(_ title: String, _ icon: String, _ color: Color, _ route: SchoolRoute) -> some View {
