@@ -6,6 +6,14 @@ struct Subject {
     let symbol: String
     let color: Color
 
+    /// Subject identifiers the app knows, for pickers that add a lesson or a study session.
+    static let ids = ["farsi", "math", "science", "quran", "defense", "religion",
+                      "writing", "dictation", "social", "english", "art", "pe", "tech", "arabic"]
+
+    static func matching(_ text: String) -> String? {
+        ids.first { text.contains(forID($0).name) }
+    }
+
     static func forID(_ id: String) -> Subject {
         switch id {
         case "math": Subject(name: "ریاضی", symbol: "function", color: .blue)
@@ -82,6 +90,7 @@ struct ScheduleSlot: Identifiable, Hashable {
 
 struct SchoolCalendar {
     static let weekdays = ["شنبه", "یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه"]
+    static let weekdaysShort = ["ش", "ی", "د", "س", "چ", "پ", "ج"]
     static let tehran = TimeZone(identifier: "Asia/Tehran") ?? .current
     static var calendar: Calendar {
         var cal = Calendar(identifier: .persian)
@@ -106,12 +115,23 @@ struct SchoolCalendar {
         return formatter.string(from: date)
     }
     static func dayLabel(_ raw: String) -> String {
+        date(fromDay: raw).map { label($0) } ?? fa(raw)
+    }
+    static func date(fromDay raw: String) -> Date? {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.calendar = Calendar(identifier: .gregorian)
         formatter.timeZone = tehran
         formatter.dateFormat = "yyyy-MM-dd"
-        return formatter.date(from: raw).map { label($0) } ?? fa(raw)
+        return formatter.date(from: raw)
+    }
+    static func dayString(_ date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.timeZone = tehran
+        formatter.dateFormat = "yyyy-MM-dd"
+        return formatter.string(from: date)
     }
 }
 
@@ -119,6 +139,9 @@ func fa(_ value: String) -> String {
     forPersianDigits(value)
 }
 func fa(_ value: Int) -> String { fa(String(value)) }
+func faSigned(_ value: Int) -> String {
+    value > 0 ? "+\(fa(value))" : value < 0 ? "−\(fa(-value))" : fa(0)
+}
 private func forPersianDigits(_ value: String) -> String {
     let digits = Array("۰۱۲۳۴۵۶۷۸۹")
     return String(value.map { char in
@@ -167,6 +190,130 @@ struct Attendance: Decodable, Identifiable {
     var title: String { kind == "late" ? "تأخیر" : excused ? "غیبت موجه" : "غیبت ناموجه" }
 }
 
+struct PointRecord: Decodable, Identifiable, Hashable {
+    let id: String
+    let delta: Int
+    let reason: String
+    let subjectId: String?
+    let givenOn: String
+    var date: Date? { SchoolCalendar.date(fromDay: givenOn) }
+}
+
+struct Classmate: Hashable {
+    let name: String
+    let score: Int
+}
+
+struct RankingRow: Identifiable, Hashable {
+    let name: String
+    let score: Int
+    let me: Bool
+    /// Position in the class roster; equal scores keep this order.
+    let order: Int
+    var rank = 0
+    var id: String { me ? "me" : "\(order)" }
+}
+
+struct SchoolRequest: Codable, Identifiable, Hashable {
+    enum Kind: String, Codable, CaseIterable, Identifiable {
+        case leave, certificate, grade, other
+
+        var id: String { rawValue }
+
+        var title: String {
+            switch self {
+            case .leave: "مرخصی"
+            case .certificate: "گواهی"
+            case .grade: "اصلاح نمره"
+            case .other: "سایر"
+            }
+        }
+
+        var symbol: String {
+            switch self {
+            case .leave: "calendar"
+            case .certificate: "doc.text"
+            case .grade: "pencil.line"
+            case .other: "square.and.pencil"
+            }
+        }
+    }
+
+    enum Status: String, Codable {
+        case submitted, reviewing, done
+
+        var title: String {
+            switch self {
+            case .submitted: "ثبت‌شده"
+            case .reviewing: "در بررسی"
+            case .done: "انجام‌شده"
+            }
+        }
+    }
+
+    var id = UUID()
+    var kind: Kind
+    var subject: String
+    var detail: String
+    /// The day the request is about, chosen by the student.
+    var date: Date
+    var submittedAt = Date.now
+    var status: Status = .submitted
+}
+
+enum ExamKind: String, Hashable {
+    case monthly, term1, term2, quiz, other
+
+    var title: String {
+        switch self {
+        case .monthly: "امتحان ماهانه"
+        case .term1: "امتحان ترم اول"
+        case .term2: "امتحان ترم دوم"
+        case .quiz: "امتحان تستی"
+        case .other: "سایر"
+        }
+    }
+}
+
+struct Exam: Identifiable, Hashable {
+    let id: String
+    let kind: ExamKind
+    var kindLabel = ""
+    let title: String
+    /// The subject the exam is in, when the school's text names one.
+    let subjectID: String?
+    /// Start of the exam day.
+    let date: Date
+    /// Minutes from midnight; nil when the school has not published a time.
+    let start: Int?
+    /// Length in minutes; nil when not published.
+    let minutes: Int?
+    let room: String?
+
+    var kindTitle: String { kind == .other && !kindLabel.isEmpty ? kindLabel : kind.title }
+
+    var startDate: Date? {
+        guard let start else { return nil }
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = SchoolCalendar.tehran
+        return calendar.date(bySettingHour: start / 60, minute: start % 60, second: 0, of: date)
+    }
+
+    var endDate: Date? {
+        guard let start, let minutes else { return nil }
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = SchoolCalendar.tehran
+        return calendar.date(bySettingHour: (start + minutes) / 60, minute: (start + minutes) % 60,
+                             second: 0, of: date)
+    }
+
+    /// An exam with a known time is over when it ends; without one, when its day has passed.
+    func isOver(now: Date = .now) -> Bool {
+        if let endDate { return endDate < now }
+        return date < SchoolCalendar.calendar.startOfDay(for: now)
+    }
+}
+
 struct SchoolProfile: Decodable {
     let fullName: String
     let className: String?
@@ -185,9 +332,44 @@ struct SchoolData {
     let bulletins: [Bulletin]
     let grades: [Grade]
     let attendance: [Attendance]
+    let points: [PointRecord]
+    /// The school's exam schedule, one row per exam day.
+    let exams: [Exam]
+    /// The class roster with everyone's score. Empty when the school has not made it readable,
+    /// so no rank is ever invented for a real account.
+    let classmates: [Classmate]
+
+    var pointsTotal: Int { points.reduce(0) { $0 + $1.delta } }
+    var pointsPositive: Int { points.filter { $0.delta > 0 }.reduce(0) { $0 + $1.delta } }
+    var pointsNegative: Int { points.filter { $0.delta < 0 }.reduce(0) { $0 + $1.delta } }
+
+    /// The whole class, highest score first. Equal scores share a rank (1, 2, 2, 4 …)
+    /// and stay in roster order.
+    var ranking: [RankingRow] {
+        guard !classmates.isEmpty else { return [] }
+        var rows = classmates.enumerated().map { index, mate in
+            RankingRow(name: mate.name, score: mate.score, me: false, order: index)
+        }
+        rows.append(RankingRow(name: profile.fullName, score: pointsTotal, me: true, order: classmates.count))
+        rows.sort { $0.score == $1.score ? $0.order < $1.order : $0.score > $1.score }
+        for index in rows.indices {
+            rows[index].rank = index > 0 && rows[index].score == rows[index - 1].score
+                ? rows[index - 1].rank
+                : index + 1
+        }
+        return rows
+    }
+
+    var myRank: RankingRow? { ranking.first { $0.me } }
+
+    var sharedRank: Bool {
+        guard let mine = myRank else { return false }
+        return ranking.filter { $0.rank == mine.rank }.count > 1
+    }
 
     static var sample: SchoolData {
         let now = Date.now
+        let day = { (offset: Int) in SchoolCalendar.dayString(now.addingTimeInterval(Double(offset) * 86400)) }
         return SchoolData(
             profile: SchoolProfile(fullName: "دانش‌آموز نمونه", className: "C1"),
             timetable: [
@@ -207,7 +389,45 @@ struct SchoolData {
                 Bulletin(id: "sample-sports", title: "تمرین مسابقات ورزشی", summary: "زمان تمرین از طریق مسئول ورزش اعلام می‌شود.", body: ["علاقه‌مندان می‌توانند نام خود را در دفتر ورزش ثبت کنند."], tag: "ورزشی", author: "مدرسه", pinned: false, classes: nil)
             ],
             grades: [Grade(id: "sample-grade", subjectId: "math", score: 19, max: 20, title: "ارزشیابی کلاسی", givenOn: "2026-10-14")],
-            attendance: [Attendance(id: "sample-late", onDate: "2026-10-12", period: 1, kind: "late", excused: false, note: nil)]
+            attendance: [Attendance(id: "sample-late", onDate: "2026-10-12", period: 1, kind: "late", excused: false, note: nil)],
+            points: [
+                PointRecord(id: "sample-point-study", delta: 16, reason: "گزارش مطالعه", subjectId: nil, givenOn: day(-1)),
+                PointRecord(id: "sample-point-basketball", delta: 1, reason: "پرتاب صحیح بسکتبال", subjectId: "pe", givenOn: day(-6)),
+                PointRecord(id: "sample-point-math", delta: 2, reason: "پاسخ درست در کلاس", subjectId: "math", givenOn: day(-9)),
+                PointRecord(id: "sample-point-order", delta: -1, reason: "بی‌نظمی در کلاس", subjectId: nil, givenOn: day(-12))
+            ],
+            exams: {
+                let today = SchoolCalendar.calendar.startOfDay(for: now)
+                let date = { (offset: Int) in
+                    SchoolCalendar.calendar.date(byAdding: .day, value: offset, to: today) ?? today
+                }
+                // One exam today that has not started yet, so the countdown is always visible in the demo.
+                let later = min(SchoolCalendar.minutes(now) + 90, 23 * 60)
+                return [
+                    Exam(id: "sample-exam-math", kind: .term1, title: "ریاضی • فصل ۱ و ۲", subjectID: "math",
+                         date: today, start: later, minutes: 90, room: "سالن امتحان"),
+                    Exam(id: "sample-exam-science", kind: .quiz, title: "علوم • آزمایشگاه", subjectID: "science",
+                         date: date(1), start: 10 * 60 + 30, minutes: 60, room: "کلاس C1"),
+                    Exam(id: "sample-exam-farsi", kind: .monthly, title: "ادبیات فارسی • درس ۱ تا ۴", subjectID: "farsi",
+                         date: date(3), start: 8 * 60, minutes: 120, room: "سالن امتحان"),
+                    Exam(id: "sample-exam-quran", kind: .term1, title: "قرآن • روخوانی", subjectID: "quran",
+                         date: date(-2), start: 8 * 60, minutes: 60, room: "کلاس C1")
+                ]
+            }(),
+            classmates: [
+                Classmate(name: "آرمین رضایی", score: 12),
+                Classmate(name: "سینا محمدی", score: 7),
+                Classmate(name: "پارسا احمدی", score: 7),
+                Classmate(name: "متین کریمی", score: 3),
+                Classmate(name: "رضا شریفی", score: 1),
+                Classmate(name: "امید نوری", score: 0),
+                Classmate(name: "بردیا صادقی", score: 0),
+                Classmate(name: "کیان مرادی", score: 0),
+                Classmate(name: "طاها قاسمی", score: 0),
+                Classmate(name: "نیما رستمی", score: -1),
+                Classmate(name: "مهدی زمانی", score: -1),
+                Classmate(name: "سجاد بهرامی", score: -2)
+            ]
         )
     }
 }

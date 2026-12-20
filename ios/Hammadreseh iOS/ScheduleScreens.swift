@@ -2,6 +2,7 @@ import SwiftUI
 
 struct HomeScreen: View {
     @Environment(SchoolStore.self) private var store
+    @Environment(\.schoolTint) private var tint
     @State private var lesson: ScheduleSlot?
     let data: SchoolData
     let openSchedule: () -> Void
@@ -17,9 +18,9 @@ struct HomeScreen: View {
                     VStack(alignment: .leading, spacing: 6) {
                         if store.demo {
                             Label("حالت نمونه", systemImage: "sparkles")
-                                .font(.caption.bold()).foregroundStyle(schoolTint)
+                                .font(.caption.bold()).foregroundStyle(tint)
                                 .padding(.horizontal, 10).padding(.vertical, 5)
-                                .background(schoolTint.opacity(0.12), in: Capsule())
+                                .background(tint.opacity(0.12), in: Capsule())
                         }
                         Text(SchoolCalendar.label(context.date)).font(.subheadline).foregroundStyle(.secondary)
                         Text("روز بخیر، \(data.profile.fullName.split(separator: " ").first.map(String.init) ?? "دوست من")")
@@ -55,9 +56,15 @@ struct HomeScreen: View {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 74), spacing: 10)], spacing: 14) {
                 shortcut("کارنامه", "graduationcap.fill", .blue, .grades)
                 shortcut("حضور و غیاب", "person.crop.circle.badge.checkmark", .green, .attendance)
-                shortcut("مطالعه", "list.bullet.clipboard.fill", schoolTint, .study)
+                shortcut("مطالعه", "list.bullet.clipboard.fill", tint, .study)
                 shortcut("اطلاعیه‌ها", "megaphone.fill", .orange, .bulletins)
+                shortcut("درخواست‌ها", "tray.fill", .teal, .requests)
+                shortcut("برنامهٔ امتحانی", "calendar.badge.clock", .indigo, .exams)
             }.padding(.vertical, 7)
+            SectionHeading(title: "امتیازها")
+            PointsCard(data: data)
+            SectionHeading(title: "مطالعه")
+            TimelineView(.everyMinute) { _ in StudyCard() }
             SectionHeading(title: "تکالیف نزدیک", action: "همهٔ تکالیف", perform: openHomework)
             let upcoming = data.assignments.filter { !store.completed.contains($0.id) }.prefix(3)
             if upcoming.isEmpty {
@@ -97,6 +104,7 @@ struct HomeScreen: View {
 }
 
 struct ClassStatus: View {
+    @Environment(\.schoolTint) private var tint
     let timetable: [[Period]]
     let now: Date
     let select: (ScheduleSlot) -> Void
@@ -118,7 +126,7 @@ struct ClassStatus: View {
                     HStack(alignment: .top) {
                         VStack(alignment: .leading, spacing: 6) {
                             Label(label, systemImage: current != nil ? "clock.fill" : "clock")
-                                .font(.subheadline.weight(.semibold)).foregroundStyle(schoolTint)
+                                .font(.subheadline.weight(.semibold)).foregroundStyle(tint)
                             Text(subject.name).font(.title.bold())
                             if !slot.lesson.topic.isEmpty {
                                 Text(slot.lesson.topic).font(.subheadline).foregroundStyle(.secondary)
@@ -146,6 +154,7 @@ struct ClassStatus: View {
 
 struct ScheduleScreen: View {
     @Environment(SchoolStore.self) private var store
+    @Environment(\.schoolTint) private var tint
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var day = ScheduleScreen.initialDay
     private static var initialDay: Int {
@@ -188,7 +197,7 @@ struct ScheduleScreen: View {
                                 .frame(minWidth: typeSize.isAccessibilitySize ? 92 : 63, minHeight: 67)
                                 .padding(.horizontal, 2)
                                 .foregroundStyle(day == index ? Color(uiColor: .systemBackground) : .primary)
-                                .background(day == index ? schoolTint : schoolSurface, in: .rect(cornerRadius: 19))
+                                .background(day == index ? tint : schoolSurface, in: .rect(cornerRadius: 19))
                             }
                             .buttonStyle(.plain)
                             .accessibilityAddTraits(day == index ? [.isSelected] : [])

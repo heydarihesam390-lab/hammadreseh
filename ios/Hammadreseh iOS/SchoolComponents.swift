@@ -1,13 +1,103 @@
 import SwiftUI
 import UIKit
 
-let schoolTint = Color(uiColor: UIColor { traits in
-    traits.userInterfaceStyle == .dark
-        ? UIColor(red: 0.67, green: 0.66, blue: 1, alpha: 1)
-        : UIColor(red: 0.32, green: 0.29, blue: 0.82, alpha: 1)
-})
 let schoolCanvas = Color(uiColor: .systemGroupedBackground)
 let schoolSurface = Color(uiColor: .secondarySystemGroupedBackground)
+
+/// The accent colour, chosen in Settings from the iOS system palette.
+/// It lives in the environment so every screen picks a change up at once.
+enum SchoolAccents {
+    struct Option: Identifiable {
+        let id: String
+        let name: String
+        let base: UIColor
+    }
+
+    static let all: [Option] = [
+        Option(id: "indigo", name: "نیلی", base: .systemIndigo),
+        Option(id: "blue", name: "آبی", base: .systemBlue),
+        Option(id: "teal", name: "سبزآبی", base: .systemTeal),
+        Option(id: "mint", name: "نعنایی", base: .systemMint),
+        Option(id: "green", name: "سبز", base: .systemGreen),
+        Option(id: "orange", name: "نارنجی", base: .systemOrange),
+        Option(id: "pink", name: "صورتی", base: .systemPink),
+        Option(id: "purple", name: "بنفش", base: .systemPurple),
+        Option(id: "red", name: "قرمز", base: .systemRed),
+        Option(id: "brown", name: "قهوه‌ای", base: .systemBrown)
+    ]
+
+    static func color(_ id: String) -> Color {
+        guard let option = all.first(where: { $0.id == id }) else { return Color(uiColor: .systemIndigo) }
+        return Color(uiColor: UIColor { traits in
+            let base = option.base.resolvedColor(with: traits)
+            return traits.userInterfaceStyle == .dark ? base.lightened(0.3) : base
+        })
+    }
+
+    static func name(_ id: String) -> String {
+        all.first { $0.id == id }?.name ?? "نیلی"
+    }
+}
+
+private extension UIColor {
+    /// Lifts a fill colour so it stays readable as text on a dark background.
+    func lightened(_ amount: CGFloat) -> UIColor {
+        var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
+        guard getRed(&red, green: &green, blue: &blue, alpha: &alpha) else { return self }
+        return UIColor(red: red + (1 - red) * amount,
+                       green: green + (1 - green) * amount,
+                       blue: blue + (1 - blue) * amount,
+                       alpha: alpha)
+    }
+}
+
+private struct SchoolTintKey: EnvironmentKey {
+    static let defaultValue = Color(uiColor: .systemIndigo)
+}
+
+extension EnvironmentValues {
+    var schoolTint: Color {
+        get { self[SchoolTintKey.self] }
+        set { self[SchoolTintKey.self] = newValue }
+    }
+}
+
+/// The text size chosen in Settings; `system` follows Dynamic Type.
+enum SchoolTextSize: String, CaseIterable, Identifiable {
+    case system, small, normal, large, larger
+
+    init(key: String) { self = SchoolTextSize(rawValue: key) ?? .system }
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .system: "مطابق سیستم"
+        case .small: "کوچک"
+        case .normal: "معمولی"
+        case .large: "بزرگ"
+        case .larger: "بزرگ‌تر"
+        }
+    }
+
+    /// A single size, expressed as a range so the modifier is always applied and the
+    /// view tree keeps its identity: no navigation or scroll state is lost on a change.
+    var range: ClosedRange<DynamicTypeSize> {
+        switch self {
+        case .system: DynamicTypeSize.xSmall...DynamicTypeSize.accessibility5
+        case .small: .small...DynamicTypeSize.small
+        case .normal: .large...DynamicTypeSize.large
+        case .large: .xLarge...DynamicTypeSize.xLarge
+        case .larger: .xxLarge...DynamicTypeSize.xxLarge
+        }
+    }
+}
+
+extension View {
+    func schoolTextSize(_ key: String) -> some View {
+        dynamicTypeSize(SchoolTextSize(key: key).range)
+    }
+}
 
 struct SchoolPage<Content: View>: View {
     @ViewBuilder let content: Content

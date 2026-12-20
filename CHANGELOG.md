@@ -4,6 +4,13 @@
 
 This file records notable changes to HamMadreseh. It is not a guarantee that every listed feature is available on every platform.
 
+## 4.9.0
+
+### Native iOS app in this repository
+- The SwiftUI project under `ios/` is now complete: sign-in with the school username and password, home, the weekly schedule, homework, points and class ranking, grades, attendance, the study planner with a daily goal and chart, the exam schedule, requests, announcements and appearance settings.
+- The iOS build workflow now runs only on changes under `ios/` and compiles the project for the simulator.
+- The guide is in [`ios/README.md`](ios/README.md), with its Persian twin in [`ios/README.fa.md`](ios/README.fa.md).
+
 ## 4.8.0
 
 ### Grade entry and grade types

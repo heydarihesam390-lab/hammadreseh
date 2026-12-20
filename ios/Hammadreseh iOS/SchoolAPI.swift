@@ -2,15 +2,27 @@ import Foundation
 import Security
 
 struct SchoolSession: Codable {
-    struct User: Codable { let id: String }
+    struct User: Codable {
+        struct Metadata: Codable {
+            var passwordChangeSuggested: Bool?
+        }
+        let id: String
+        var metadata: Metadata?
+    }
     let accessToken: String
     let refreshToken: String
     let expiresAt: Double?
     let user: User
+    /// The name typed at sign-in, kept so the account screen can show it. Never sent anywhere.
+    var username: String?
+
+    var passwordChangeSuggested: Bool { user.metadata?.passwordChangeSuggested == true }
 }
 
 enum SchoolAPIError: LocalizedError {
     case missingConfig, invalidLogin, sessionExpired, notStudent, profileMissing, server
+    case rateLimited, weakPassword, emailNotConfirmed
+
     var errorDescription: String? {
         switch self {
         case .missingConfig: "اتصال به سرویس مدرسه هنوز تنظیم نشده است. برای دیدن محیط برنامه از حالت نمونه استفاده کنید."
@@ -19,6 +31,9 @@ enum SchoolAPIError: LocalizedError {
         case .notStudent: "این نسخهٔ آیفون فعلاً برای حساب دانش‌آموزی است."
         case .profileMissing: "پروفایل مدرسه پیدا نشد. با مدیر مدرسه تماس بگیرید."
         case .server: "دریافت اطلاعات انجام نشد. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید."
+        case .rateLimited: "تلاش‌های زیاد. کمی بعد دوباره امتحان کنید."
+        case .weakPassword: "رمز عبور ضعیف است. رمز طولانی‌تری انتخاب کنید."
+        case .emailNotConfirmed: "این حساب هنوز تأیید نشده است. با مدیر مدرسه تماس بگیرید."
         }
     }
 }
@@ -51,14 +66,28 @@ struct SchoolAPI {
         guard name.range(of: "^[a-z0-9_]{3,32}$", options: .regularExpression) != nil, !password.isEmpty else {
             throw SchoolAPIError.invalidLogin
         }
-        return try await request("auth/v1/token", query: ["grant_type": "password"],
-                                 body: ["email": "\(name)@students.hammadreseh.internal", "password": password],
-                                 unauthorized: .invalidLogin)
+        var session: SchoolSession = try await request("auth/v1/token", query: ["grant_type": "password"],
+                                                      body: ["email": "\(name)@students.hammadreseh.internal", "password": password],
+                                                      unauthorized: .invalidLogin)
+        session.username = name
+        return session
     }
 
     func refresh(_ session: SchoolSession) async throws -> SchoolSession {
-        try await request("auth/v1/token", query: ["grant_type": "refresh_token"],
-                          body: ["refresh_token": session.refreshToken], unauthorized: .sessionExpired)
+        var renewed: SchoolSession = try await request("auth/v1/token", query: ["grant_type": "refresh_token"],
+                                                      body: ["refresh_token": session.refreshToken], unauthorized: .sessionExpired)
+        renewed.username = session.username
+        return renewed
+    }
+
+    /// Sets a new password and clears the "change it" mark the school put on the account.
+    func changePassword(_ session: SchoolSession, to password: String) async throws -> SchoolSession {
+        let json = try JSONSerialization.data(withJSONObject: ["password": password,
+                                                               "data": ["password_change_suggested": false]])
+        var renewed: SchoolSession = try await send("auth/v1/user", token: session.accessToken,
+                                                    method: "PUT", json: json, unauthorized: .sessionExpired)
+        renewed.username = session.username
+        return renewed
     }
 
     func load(_ session: SchoolSession) async throws -> SchoolData {
@@ -75,6 +104,8 @@ struct SchoolAPI {
         async let grades: [Grade] = request("rest/v1/grades", query: ["select": "id,subject_id,score,max,title,given_on", "student_id": "eq.\(session.user.id)", "order": "given_on.desc"], token: token)
         async let attendance: [Attendance] = request("rest/v1/attendance", query: ["select": "id,on_date,period,kind,excused,note", "student_id": "eq.\(session.user.id)", "order": "on_date.desc,period.asc"], token: token)
         async let bulletins: [ContentRow<[Bulletin]>] = request("rest/v1/class_content", query: ["key": "eq.announcements", "select": "value"], token: token)
+        async let points: [PointRecord] = request("rest/v1/points", query: ["select": "id,delta,reason,subject_id,given_on", "student_id": "eq.\(session.user.id)", "order": "given_on.desc"], token: token)
+        async let exams: [ExamScheduleRow] = request("rest/v1/exam_schedules", query: ["select": "id,kind,kind_label,exam_items(exam_date,book)", "order": "created_at.desc"], token: token)
         let profileRows = try await profiles
         guard let profile = profileRows.first else { throw SchoolAPIError.profileMissing }
         let code = profile.classCode
@@ -83,13 +114,43 @@ struct SchoolAPI {
             let rows: [ContentRow<[[Period]]>] = try await request("rest/v1/class_content", query: ["key": "eq.timetable:\(code)", "select": "value"], token: token)
             schedule = rows.first?.value ?? []
         }
-        let (assignments, gradeRows, attendanceRows, bulletinRows) = try await (homework, grades, attendance, bulletins)
+        let (assignments, gradeRows, attendanceRows, bulletinRows, pointRows, examRows) = try await (homework, grades, attendance, bulletins, points, exams)
         let visible = (bulletinRows.first?.value ?? []).filter { item in
             guard let classes = item.classes, !classes.isEmpty else { return true }
             return code.map { classes.contains($0) } ?? false
         }
         return SchoolData(profile: profile, timetable: schedule, assignments: assignments,
-                          bulletins: visible, grades: gradeRows, attendance: attendanceRows)
+                          bulletins: visible, grades: gradeRows, attendance: attendanceRows,
+                          points: pointRows, exams: Self.exams(from: examRows), classmates: [])
+    }
+
+    private struct ExamScheduleRow: Decodable {
+        let id: String
+        let kind: String
+        let kindLabel: String
+        let items: [ExamItemRow]?
+
+        struct ExamItemRow: Decodable {
+            let examDate: String
+            let book: String
+        }
+    }
+
+    /// One row per exam day. The school's table carries the date, the book and the exam kind;
+    /// time, length and room stay empty until it publishes them, so the screen shows what it has.
+    private static func exams(from rows: [ExamScheduleRow]) -> [Exam] {
+        rows.flatMap { row -> [Exam] in
+            let kind = ExamKind(rawValue: row.kind) ?? .other
+            return (row.items ?? []).compactMap { item in
+                guard let day = SchoolCalendar.date(fromDay: item.examDate) else { return nil }
+                return Exam(id: "\(row.id)-\(item.examDate)-\(item.book)",
+                            kind: kind, kindLabel: row.kindLabel.isEmpty ? "" : row.kindLabel,
+                            title: item.book,
+                            subjectID: Subject.matching(item.book),
+                            date: SchoolCalendar.calendar.startOfDay(for: day),
+                            start: nil, minutes: nil, room: nil)
+            }
+        }
     }
 
     private struct ContentRow<Value: Decodable>: Decodable { let value: Value }
@@ -108,24 +169,32 @@ struct SchoolAPI {
 
     private func request<T: Decodable>(_ path: String, query: [String: String] = [:], token: String? = nil,
                                        body: [String: String]? = nil, unauthorized: SchoolAPIError = .sessionExpired) async throws -> T {
+        try await send(path, query: query, token: token,
+                       method: body == nil ? "GET" : "POST",
+                       json: body.flatMap { try? JSONEncoder().encode($0) },
+                       unauthorized: unauthorized)
+    }
+
+    private func send<T: Decodable>(_ path: String, query: [String: String] = [:], token: String? = nil,
+                                    method: String = "GET", json: Data? = nil,
+                                    unauthorized: SchoolAPIError = .sessionExpired) async throws -> T {
         guard var parts = URLComponents(url: base.appendingPathComponent(path), resolvingAgainstBaseURL: false) else {
             throw SchoolAPIError.missingConfig
         }
         if !query.isEmpty { parts.queryItems = query.sorted { $0.key < $1.key }.map { URLQueryItem(name: $0.key, value: $0.value) } }
         guard let url = parts.url else { throw SchoolAPIError.missingConfig }
         var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 20)
+        request.httpMethod = method
         request.setValue(key, forHTTPHeaderField: "apikey")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         if let token { request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
-        if let body {
-            request.httpMethod = "POST"
+        if let json {
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-            request.httpBody = try JSONEncoder().encode(body)
+            request.httpBody = json
         }
         let (data, response) = try await Self.transport.data(for: request)
         guard let status = (response as? HTTPURLResponse)?.statusCode else { throw SchoolAPIError.server }
-        if status == 401 || (status == 400 && path == "auth/v1/token") { throw unauthorized }
-        guard (200..<300).contains(status) else { throw SchoolAPIError.server }
+        if !(200..<300).contains(status) { throw Self.failure(status: status, data: data, unauthorized: unauthorized) }
         let decoder = JSONDecoder()
         decoder.keyDecodingStrategy = .convertFromSnakeCase
         decoder.dateDecodingStrategy = .custom { decoder in
@@ -139,6 +208,40 @@ struct SchoolAPI {
             throw DecodingError.dataCorruptedError(in: container, debugDescription: "Unrecognized timestamp")
         }
         return try decoder.decode(T.self, from: data)
+    }
+
+    /// The service's own error codes say more than the status alone (wrong password versus too many tries).
+    private static func failure(status: Int, data: Data, unauthorized: SchoolAPIError) -> SchoolAPIError {
+        let body = try? JSONDecoder().decode(AuthFailure.self, from: data)
+        switch body?.errorCode {
+        case "invalid_credentials", "invalid_grant": return .invalidLogin
+        case "email_not_confirmed": return .emailNotConfirmed
+        case "weak_password": return .weakPassword
+        case "over_request_rate_limit", "too_many_requests", "over_email_send_rate_limit": return .rateLimited
+        default: break
+        }
+        if status == 401 || status == 400 { return unauthorized }
+        return .server
+    }
+
+    private struct AuthFailure: Decodable {
+        let errorCode: String?
+        let code: Int?
+        let msg: String?
+        let message: String?
+
+        init(from decoder: Decoder) throws {
+            let container = try decoder.container(keyedBy: CodingKeys.self)
+            errorCode = try container.decodeIfPresent(String.self, forKey: .errorCode)
+            code = try container.decodeIfPresent(Int.self, forKey: .code)
+            msg = try container.decodeIfPresent(String.self, forKey: .msg)
+            message = try? container.decodeIfPresent(String.self, forKey: .message)
+        }
+
+        private enum CodingKeys: String, CodingKey {
+            case errorCode = "error_code"
+            case code, msg, message
+        }
     }
 }
 

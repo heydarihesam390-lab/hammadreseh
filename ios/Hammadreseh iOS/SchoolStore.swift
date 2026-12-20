@@ -11,10 +11,17 @@ final class SchoolStore {
     private(set) var steps: [String: Set<Int>] = [:]
     private(set) var read: Set<String> = []
     private(set) var study: [StudyEntry] = []
+    private(set) var plan: [StudyPlanItem] = []
+    private(set) var goal: Int?
+    private(set) var requests: [SchoolRequest] = []
+    private(set) var suggestPasswordChange = false
     var issue: String?
     private var session: SchoolSession?
+    private var suggestionDismissed = false
     private var scope: String? { demo ? "demo" : session?.user.id }
     var configured: Bool { SchoolAPI.configuration != nil }
+    /// The name typed at sign-in, shown on the account screen. Nil in the demo.
+    var username: String? { demo ? nil : session?.username }
 
     func restore() async {
         guard restoring else { return }
@@ -40,8 +47,30 @@ final class SchoolStore {
             SessionVault.save(candidate)
             loadLocalProgress()
             data = loaded
+            suggestPasswordChange = candidate.passwordChangeSuggested && !suggestionDismissed
         } catch {
             issue = message(error)
+        }
+    }
+
+    func dismissPasswordSuggestion() {
+        suggestionDismissed = true
+        suggestPasswordChange = false
+    }
+
+    /// Returns an error message, or nil when the password changed.
+    func changePassword(_ password: String) async -> String? {
+        guard let api = SchoolAPI.configuration, let current = session else {
+            return SchoolAPIError.missingConfig.localizedDescription
+        }
+        do {
+            let renewed = try await api.changePassword(current, to: password)
+            session = renewed
+            SessionVault.save(renewed)
+            suggestPasswordChange = false
+            return nil
+        } catch {
+            return message(error)
         }
     }
 
@@ -67,6 +96,7 @@ final class SchoolStore {
             guard self.session?.user.id == owner, !demo else { return }
             loadLocalProgress()
             data = loaded
+            suggestPasswordChange = current.passwordChangeSuggested && !suggestionDismissed
         } catch {
             guard self.session?.user.id == owner, !demo else { return }
             if let failure = error as? SchoolAPIError {
@@ -99,6 +129,10 @@ final class SchoolStore {
         steps = [:]
         read = []
         study = []
+        plan = []
+        goal = nil
+        requests = []
+        suggestPasswordChange = false
         issue = nil
     }
 
@@ -121,21 +155,72 @@ final class SchoolStore {
         if read.insert(id).inserted { saveLocalProgress() }
     }
 
-    func addStudy(subject: String, minutes: Int) {
-        study.insert(StudyEntry(subject: subject, minutes: minutes), at: 0)
+    /* ---------- Weekly study plan ---------- */
+
+    func sessions(on day: Int) -> [StudyPlanItem] {
+        plan.filter { $0.days.contains(day) }.sorted { $0.start < $1.start }
+    }
+
+    func isDone(_ item: StudyPlanItem, on date: Date) -> Bool {
+        study.contains { $0.planID == item.id && SchoolCalendar.calendar.isDate($0.date, inSameDayAs: date) }
+    }
+
+    /// Minutes logged for the day of `date`.
+    func minutes(on date: Date) -> Int {
+        study.filter { SchoolCalendar.calendar.isDate($0.date, inSameDayAs: date) }.reduce(0) { $0 + $1.minutes }
+    }
+
+    /// The session running now or coming up today, skipping the ones already ticked.
+    func nextSession(on date: Date = .now) -> StudyPlanItem? {
+        let minute = SchoolCalendar.minutes(date)
+        return sessions(on: SchoolCalendar.schoolDay(date)).first {
+            !isDone($0, on: date) && $0.start + $0.minutes > minute
+        }
+    }
+
+    func togglePlan(_ item: StudyPlanItem, on date: Date) {
+        let day = SchoolCalendar.calendar.startOfDay(for: date)
+        if let index = study.firstIndex(where: {
+            $0.planID == item.id && SchoolCalendar.calendar.isDate($0.date, inSameDayAs: day)
+        }) {
+            study.remove(at: index)
+        } else {
+            study.append(StudyEntry(subject: Subject.forID(item.subjectID).name, minutes: item.minutes,
+                                    date: day, subjectID: item.subjectID, planID: item.id))
+        }
         saveLocalProgress()
     }
 
-    func deleteStudy(_ id: UUID) {
-        study.removeAll { $0.id == id }
+    func savePlanItem(_ item: StudyPlanItem) {
+        if let index = plan.firstIndex(where: { $0.id == item.id }) {
+            plan[index] = item
+        } else {
+            plan.append(item)
+        }
+        saveLocalProgress()
+    }
+
+    func deletePlanItem(_ id: UUID) {
+        plan.removeAll { $0.id == id }
+        saveLocalProgress()
+    }
+
+    func setGoal(_ minutes: Int?) {
+        goal = minutes
+        saveLocalProgress()
+    }
+
+    /* ---------- School requests ---------- */
+
+    func addRequest(_ request: SchoolRequest) {
+        requests.insert(request, at: 0)
         saveLocalProgress()
     }
 
     func scheduleReminder(_ assignment: Assignment) async -> String {
         guard !demo, let owner = session?.user.id else { return "برای تنظیم یادآوری وارد حساب مدرسه شوید." }
-        guard let dayBefore = SchoolCalendar.calendar.date(byAdding: .day, value: -1, to: assignment.dueAt),
-              let date = SchoolCalendar.calendar.date(bySettingHour: 16, minute: 0, second: 0, of: dayBefore),
-              date > .now else { return "زمان یادآوری (ساعت ۱۶ روز پیش از مهلت) گذشته است." }
+        guard SchoolReminder.enabled else { return "یادآوری تکالیف در تنظیمات خاموش است." }
+        guard let date = SchoolReminder.date(for: assignment.dueAt) else { return "زمان یادآوری (یک روز پیش از مهلت) گذشته است." }
         do {
             let center = UNUserNotificationCenter.current()
             guard try await center.requestAuthorization(options: [.alert, .sound]) else {
@@ -144,19 +229,24 @@ final class SchoolStore {
             guard session?.user.id == owner, !demo, !completed.contains(assignment.id) else {
                 return "یادآوری تنظیم نشد."
             }
-            let content = UNMutableNotificationContent()
-            content.title = "یادآوری تکلیف"
-            content.body = "مهلت یکی از تکالیف نزدیک است. هم‌مدرسه را باز کنید."
-            content.sound = .default
-            var calendar = Calendar(identifier: .gregorian)
-            calendar.timeZone = SchoolCalendar.tehran
-            var components = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: date)
-            components.timeZone = SchoolCalendar.tehran
-            try await center.add(UNNotificationRequest(identifier: assignment.id, content: content,
-                                                       trigger: UNCalendarNotificationTrigger(dateMatching: components, repeats: false)))
+            try await center.add(SchoolReminder.request(identifier: assignment.id, date: date))
             return "یادآوری برای \(SchoolCalendar.label(date, time: true)) تنظیم شد."
         } catch {
             return "یادآوری تنظیم نشد. دوباره تلاش کنید."
+        }
+    }
+
+    /// Applies a changed reminder time (or switch) to the reminders already scheduled.
+    func refreshReminders() async {
+        guard !demo, let data else { return }
+        let center = UNUserNotificationCenter.current()
+        center.removeAllPendingNotificationRequests()
+        guard SchoolReminder.enabled else { return }
+        let settings = await center.notificationSettings()
+        guard settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional else { return }
+        for item in data.assignments where !completed.contains(item.id) {
+            guard let date = SchoolReminder.date(for: item.dueAt) else { continue }
+            try? await center.add(SchoolReminder.request(identifier: item.id, date: date))
         }
     }
 
@@ -172,11 +262,15 @@ final class SchoolStore {
         steps = value.steps
         read = value.read
         study = value.study
+        plan = value.plan
+        goal = value.goal
+        requests = value.requests
     }
 
     private func saveLocalProgress() {
-        guard let scope,
-              let data = try? JSONEncoder().encode(LocalProgress(completed: completed, steps: steps, read: read, study: study)) else { return }
+        let value = LocalProgress(completed: completed, steps: steps, read: read, study: study,
+                                  plan: plan, goal: goal, requests: requests)
+        guard let scope, let data = try? JSONEncoder().encode(value) else { return }
         UserDefaults.standard.set(data, forKey: "school-progress.\(scope)")
     }
 }
@@ -185,11 +279,63 @@ private func toggle<T: Hashable>(_ value: T, in set: inout Set<T>) {
     if !set.insert(value).inserted { set.remove(value) }
 }
 
+enum SchoolReminder {
+    static let enabledKey = "school-reminder-on"
+    static let minuteKey = "school-reminder-minute"
+
+    static var enabled: Bool {
+        UserDefaults.standard.object(forKey: enabledKey) as? Bool ?? true
+    }
+
+    /// Minutes from midnight, the time a reminder is shown the day before a due date.
+    static var minuteOfDay: Int {
+        let stored = UserDefaults.standard.object(forKey: minuteKey) as? Int ?? 16 * 60
+        return min(max(stored, 0), 23 * 60 + 59)
+    }
+
+    /// The day before the due date, at the chosen time, or nil when that moment has passed.
+    static func date(for due: Date) -> Date? {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = SchoolCalendar.tehran
+        guard let dayBefore = calendar.date(byAdding: .day, value: -1, to: due),
+              let date = calendar.date(bySettingHour: minuteOfDay / 60, minute: minuteOfDay % 60, second: 0, of: dayBefore),
+              date > .now else { return nil }
+        return date
+    }
+
+    static func request(identifier: String, date: Date) -> UNNotificationRequest {
+        let content = UNMutableNotificationContent()
+        content.title = "یادآوری تکلیف"
+        content.body = "مهلت یکی از تکالیف نزدیک است. هم‌مدرسه را باز کنید."
+        content.sound = .default
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = SchoolCalendar.tehran
+        var components = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: date)
+        components.timeZone = SchoolCalendar.tehran
+        return UNNotificationRequest(identifier: identifier, content: content,
+                                     trigger: UNCalendarNotificationTrigger(dateMatching: components, repeats: false))
+    }
+}
+
 struct StudyEntry: Codable, Identifiable {
     var id = UUID()
     let subject: String
     let minutes: Int
     var date = Date.now
+    var subjectID: String?
+    var planID: UUID?
+}
+
+/// One weekly study session: a subject, the weekdays it repeats on, a start time and a length.
+struct StudyPlanItem: Codable, Identifiable, Hashable {
+    var id = UUID()
+    var subjectID: String
+    var days: [Int]
+    /// Minutes from midnight.
+    var start: Int
+    var minutes: Int
+
+    var time: String { "\(SchoolCalendar.time(start)) تا \(SchoolCalendar.time(start + minutes))" }
 }
 
 private struct LocalProgress: Codable {
@@ -197,4 +343,31 @@ private struct LocalProgress: Codable {
     var steps: [String: Set<Int>] = [:]
     var read: Set<String> = []
     var study: [StudyEntry] = []
+    var plan: [StudyPlanItem] = []
+    var goal: Int?
+    var requests: [SchoolRequest] = []
+
+    /// Written by hand so saved progress from earlier versions, without a plan or a goal, still loads.
+    init(completed: Set<String> = [], steps: [String: Set<Int>] = [:], read: Set<String> = [],
+         study: [StudyEntry] = [], plan: [StudyPlanItem] = [], goal: Int? = nil,
+         requests: [SchoolRequest] = []) {
+        self.completed = completed
+        self.steps = steps
+        self.read = read
+        self.study = study
+        self.plan = plan
+        self.goal = goal
+        self.requests = requests
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        completed = try container.decodeIfPresent(Set<String>.self, forKey: .completed) ?? []
+        steps = try container.decodeIfPresent([String: Set<Int>].self, forKey: .steps) ?? [:]
+        read = try container.decodeIfPresent(Set<String>.self, forKey: .read) ?? []
+        study = try container.decodeIfPresent([StudyEntry].self, forKey: .study) ?? []
+        plan = try container.decodeIfPresent([StudyPlanItem].self, forKey: .plan) ?? []
+        goal = try container.decodeIfPresent(Int.self, forKey: .goal)
+        requests = try container.decodeIfPresent([SchoolRequest].self, forKey: .requests) ?? []
+    }
 }
