@@ -1,6 +1,6 @@
 import { Switch as FluentSwitch, Tab as FluentTab, TabList as FluentTabList, Tooltip } from '@fluentui/react-components';
 import { cloneElement, forwardRef, isValidElement, useEffect, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode, type ButtonHTMLAttributes } from 'react';
-import { Button as GlisseButton } from 'glisse';
+import { Button as GlisseButton, Progress as GlisseProgress, SegmentedControl } from 'glisse';
 import { Check, Ellipsis, EllipsisVertical } from '../ds/icons';
 import type { LucideIcon } from 'lucide-react';
 import { subject, subjectVars } from '../data/subjects';
@@ -189,6 +189,16 @@ export function Avatar({ initials, color, size }: { initials: string; color: str
 export function FilterChip({ selected, onClick, children, count }: { selected: boolean; onClick: () => void; children: ReactNode; count?: number }) {
   // Windows 11 toggle buttons show the checked state through the filled style alone; the check glyph is a Material filter-chip convention.
   const win11 = useDesignSystem() === 'windows-11';
+  const { family } = useDsMeta();
+  // iPhone: Glisse Button. The selected chip is filled; the others are glass.
+  if (family === 'apple') {
+    return (
+      <GlisseButton variant={selected ? 'filled' : 'glass'} aria-pressed={selected} onClick={onClick}>
+        {children}
+        {count !== undefined && <span className="chip-count num">{fa(count)}</span>}
+      </GlisseButton>
+    );
+  }
   return (
     <button type="button" className={`chip ripple ${selected ? 'selected' : ''}`} aria-pressed={selected} onClick={onClick}>
       {selected && !win11 && <Check aria-hidden strokeWidth={2.5} />}
@@ -217,6 +227,23 @@ export function ButtonGroup<T extends string>({
   const checkOnSelect = family === 'material';
   const showIcon = family !== 'apple';
   const pill = iosPillGlassProps(!!glass && family === 'apple');
+  if (family === 'apple') {
+    // iPhone: Glisse SegmentedControl. Glisse lays segments out LTR, so the options are reversed to keep the
+    // first option on the right, as in the RTL app, and the control sits in an LTR wrapper.
+    return (
+      <div dir="ltr" className="btn-group ios-glisse-group">
+        <SegmentedControl
+          aria-label={label}
+          items={[...options].reverse().map((o) => ({ value: o.value, label: o.label }))}
+          value={value}
+          onValueChange={(v) => {
+            if (v !== value) haptic(5);
+            onChange(v as T);
+          }}
+        />
+      </div>
+    );
+  }
   return (
     <div className={`btn-group ${compact ? 'compact' : ''}`} role="radiogroup" aria-label={label}>
       {options.map((o) => {
@@ -249,6 +276,21 @@ export function ButtonGroup<T extends string>({
 
 export function Tabs<T extends string>({ value, onChange, tabs, label }: { value: T; onChange: (v: T) => void; tabs: { value: T; label: string; badge?: number }[]; label: string }) {
   const ds = useDesignSystem();
+  const { family } = useDsMeta();
+  if (family === 'apple') {
+    // iPhone: Glisse SegmentedControl in an LTR wrapper, items reversed so the first tab stays on the right.
+    // A segmented control sizes itself to the label, so long tab names are not cut off (TabBar has fixed-width tabs).
+    return (
+      <div dir="ltr" className="ios-glisse-tabs">
+        <SegmentedControl
+          aria-label={label}
+          items={[...tabs].reverse().map((t) => ({ value: t.value, label: t.badge ? `${t.label} ${fa(t.badge)}` : t.label }))}
+          value={value}
+          onValueChange={(v) => onChange(v as T)}
+        />
+      </div>
+    );
+  }
   if (ds === 'windows-11') {
     return (
       <FluentTabList aria-label={label} selectedValue={value} onTabSelect={(_, d) => onChange(d.value as T)}>
@@ -300,6 +342,11 @@ function TabsDefault<T extends string>({ value, onChange, tabs, label }: { value
 
 export function LinearProgress({ value, label, color, track }: { value: number; label: string; color?: string; track?: string }) {
   const v = Math.max(0, Math.min(1, value));
+  const { family } = useDsMeta();
+  if (family === 'apple') {
+    // iPhone: Glisse Progress. Its value runs 0 to max (1 here); it fills from the right in RTL, as Glisse does.
+    return <GlisseProgress value={v} max={1} aria-label={label} className="ios-lin-progress" />;
+  }
   return (
     <div
       className="lin-progress"
