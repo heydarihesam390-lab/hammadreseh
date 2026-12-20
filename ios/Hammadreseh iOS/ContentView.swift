@@ -77,6 +77,13 @@ private struct SchoolTabs: View {
             }
         }
         .tabViewStyle(.tabBarOnly)
+        .safeAreaInset(edge: .top, spacing: 0) {
+            if store.usingCache, let updated = store.cacheDate {
+                OfflineBanner(date: updated)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+            }
+        }
+        .animation(.snappy, value: store.usingCache)
         .alert("هم‌مدرسه", isPresented: Binding(get: { store.issue != nil }, set: { if !$0 { store.issue = nil } })) {
             Button("باشه", role: .cancel) {}
         } message: {
