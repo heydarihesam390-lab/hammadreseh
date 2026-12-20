@@ -51,6 +51,13 @@ struct SchoolAPI {
         return SchoolAPI(base: base, key: key)
     }
 
+    /// Why the school service is unusable, for the sign-in screen. Nil once it is configured.
+    static var configurationProblem: String? {
+        if configuration != nil { return nil }
+        if let problem = ApiKeyManager.shared.problem { return problem }
+        return "نشانی یا کلید سرویس مدرسه معتبر نیست."
+    }
+
     private static func isLegacyAnonKey(_ key: String) -> Bool {
         let pieces = key.split(separator: ".")
         guard pieces.count == 3 else { return false }
@@ -249,14 +256,28 @@ enum SessionVault {
     private static let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword,
                                                kSecAttrService as String: "ir.hammadreseh.school-session",
                                                kSecAttrAccount as String: "current-user"]
+
+    /// A protected file in the app's own container, used when the Keychain is not writable
+    /// (an unsigned simulator build has no keychain access group).
+    private static var file: URL? {
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?
+            .appendingPathComponent("school-session.json")
+    }
+
     static func read() -> SchoolSession? {
         var request = query
         request[kSecReturnData as String] = true
         request[kSecMatchLimit as String] = kSecMatchLimitOne
         var value: CFTypeRef?
-        guard SecItemCopyMatching(request as CFDictionary, &value) == errSecSuccess, let data = value as? Data else { return nil }
+        if SecItemCopyMatching(request as CFDictionary, &value) == errSecSuccess,
+           let data = value as? Data,
+           let session = try? JSONDecoder().decode(SchoolSession.self, from: data) {
+            return session
+        }
+        guard let file, let data = try? Data(contentsOf: file) else { return nil }
         return try? JSONDecoder().decode(SchoolSession.self, from: data)
     }
+
     static func save(_ session: SchoolSession) {
         guard let data = try? JSONEncoder().encode(session) else { return }
         let update = [kSecValueData as String: data]
@@ -266,6 +287,14 @@ enum SessionVault {
             item[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
             SecItemAdd(item as CFDictionary, nil)
         }
+        guard let file else { return }
+        try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(),
+                                                 withIntermediateDirectories: true)
+        try? data.write(to: file, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
     }
-    static func clear() { SecItemDelete(query as CFDictionary) }
+
+    static func clear() {
+        SecItemDelete(query as CFDictionary)
+        if let file { try? FileManager.default.removeItem(at: file) }
+    }
 }

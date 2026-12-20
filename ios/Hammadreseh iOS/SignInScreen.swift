@@ -95,8 +95,17 @@ struct SignInScreen: View {
                         }
                     }.schoolCard()
                 } else {
-                    Label("اتصال به حساب مدرسه هنوز تنظیم نشده است.", systemImage: "info.circle")
-                        .foregroundStyle(.secondary).schoolCard()
+                    VStack(alignment: .leading, spacing: 8) {
+                        Label("ورود به حساب مدرسه در دسترس نیست", systemImage: "exclamationmark.triangle")
+                            .font(.headline)
+                        Text(SchoolAPI.configurationProblem ?? "اتصال به سرویس مدرسه تنظیم نشده است.")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                        Text("تا رفع این مشکل می‌توانید نسخهٔ نمونه را ببینید.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                    .schoolCard()
                 }
                 Button { store.openDemo() } label: {
                     Label("مشاهدهٔ نسخهٔ نمونه", systemImage: "sparkles")
