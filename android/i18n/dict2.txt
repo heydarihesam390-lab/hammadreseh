@@ -1,0 +1,6 @@
+ (جمع @@ (total 
+ از ۲۰)@@ out of 20)
+ساعت)@@hours)
+ ثبت نشده@@ not recorded
+ ساعت)@@ hours)
+ثبت نشده@@not recorded

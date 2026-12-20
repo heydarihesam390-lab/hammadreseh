@@ -1,0 +1,757 @@
+میزان مطالعهٔ این هفته: @@Study time this week: 
+ ساعت@@ hours
+- ثبت مطالعه برای این هفته وجود ندارد.@@- No study has been logged for this week.
+نمرات ثبت‌شده:@@Recorded grades:
+: میانگین @@: average 
+ از ۲۰ (@@ out of 20 (
+ نمره)@@ grades)
+مجموع امتیازها: @@Total points: 
+اطلاعیهٔ تازه@@New announcement
+اطلاعیه‌ها@@Announcements
+ورود انجام نشد. اتصال اینترنت را بررسی کنید.@@Sign-in failed. Check your internet connection.
+یادآور شروع کلاس@@Class start reminder
+اول@@1st
+دوم@@2nd
+سوم@@3rd
+چهارم@@4th
+شروع کلاس: @@Class starts: 
+ دقیقه دیگر • @@ min left • 
+ زنگ@@ period
+نمره کلاسی@@Class grade
+فعالیت کلاسی@@Class activity
+پرسش@@Question
+امتحان@@Exam
+آزمون ماهانه@@Monthly test
+آزمون میان ترم@@Midterm exam
+آزمون ترم اول@@First-term exam
+آزمون ترم دوم@@Second-term exam
+زنگ تفریح@@Break
+نیم‌زنگ اول@@First half-period
+نیم‌زنگ دوم@@Second half-period
+زنگ @@Period 
+پنجم@@5th
+ششم@@6th
+هفتم@@7th
+هشتم@@8th
+نهم@@9th
+دهم@@10th
+فروردین@@Farvardin
+اردیبهشت@@Ordibehesht
+خرداد@@Khordad
+تیر@@Tir
+مرداد@@Mordad
+شهریور@@Shahrivar
+مهر@@Mehr
+آبان@@Aban
+آذر@@Azar
+دی@@Dey
+بهمن@@Bahman
+اسفند@@Esfand
+شنبه@@Saturday
+یکشنبه@@Sunday
+دوشنبه@@Monday
+سه‌شنبه@@Tuesday
+چهارشنبه@@Wednesday
+پنجشنبه@@Thursday
+جمعه@@Friday
+یازدهم@@11th
+دوازدهم@@12th
+هفتهٔ @@Week 
+امروز@@Today
+فردا@@Tomorrow
+دیروز@@Yesterday
+پس‌فردا@@The day after tomorrow
+ روز پیش@@ days ago
+مهلت تکلیف: @@Homework due: 
+یادآور تکلیف@@Homework reminder
+یادآور شخصی که خودتان روی این دستگاه ساخته‌اید. این مورد برای معلم ارسال نمی‌شود.@@Personal reminder you created on this device. It is not sent to the teacher.
+ و نیم ساعت@@ and a half hours
+ادبیات فارسی@@Persian Literature
+تمدنی@@Civilization
+ادبیات@@Literature
+ریاضیات@@Mathematics
+آقاسی‌پور@@Aghasipour
+ریاضی@@Math
+قرآن@@Quran
+اباذری@@Abazari
+آمادگی دفاعی@@Defense Readiness
+نانواکناری@@Nanvakenari
+دفاعی@@Defense
+از من تا خدا@@From Me to God
+علوم تجربی@@Experimental Sciences
+مریجی@@Merjei
+علوم@@Science
+نگارش@@Writing
+اسدی@@Asadi
+مطالعات اجتماعی@@Social Studies
+حسینی@@Hosseini
+مطالعات@@Studies
+زبان انگلیسی@@English Language
+پورمرادی@@Pourmoradi
+زبان@@Language
+هنر@@Art
+ورزش@@Sports
+ادبی@@Literary
+کار و فناوری@@Work and Technology
+سروش@@Soroush
+زبان عربی@@Arabic Language
+رضاپور@@Rezapour
+عربی@@Arabic
+املا فارسی@@Persian Dictation
+املا@@Dictation
+دبیر @@Teacher 
+خطا در دریافت اطلاعات. اتصال اینترنت را بررسی کنید.@@Failed to load data. Check your internet connection.
+ذخیره انجام نشد. اتصال اینترنت را بررسی کنید.@@Save failed. Check your internet connection.
+ایمیل یا رمز عبور درست نیست.@@Incorrect email or password.
+نشست شما منقضی شده است. دوباره وارد شوید.@@Your session has expired. Please sign in again.
+برای استفاده از مشاور، اجازهٔ دسترسی لازم است.@@The advisor needs your permission to be used.
+سرویس مشاور پاسخ نداد (کد @@The advisor service did not respond (code 
+پیشنهاد دریافت نشد (کد @@Could not get a suggestion (code 
+پیشنهادی دریافت نشد.@@No suggestion received.
+ثبت گزارش انجام نشد. دوباره امتحان کنید.@@Report submission failed. Try again.
+اطلاعیه@@Announcement
+مدیر مدرسه@@School principal
+این کد ملی قبلاً برای دانش‌آموز دیگری ثبت شده است.@@This national ID is already registered for another student.
+ذخیرهٔ کد ملی انجام نشد.@@Could not save the national ID.
+ثبت دانش‌آموز انجام نشد. دوباره امتحان کنید.@@Could not add the student. Try again.
+پاسخ سرور نامعتبر بود.@@Invalid server response.
+این کد ملی قبلاً ثبت شده است.@@This national ID is already registered.
+فیلدهای الزامی را کامل کنید.@@Fill in the required fields.
+کد ملی باید ۱۰ رقم باشد.@@The national ID must be 10 digits.
+تاریخ تولد معتبر نیست.@@Invalid date of birth.
+این کار فقط برای مدیر و معاون است.@@This action is for the principal and deputy only.
+ورود دوباره لازم است.@@Please sign in again.
+آموزشی@@Academic
+انضباطی@@Discipline
+امکانات@@Facilities
+سلامت@@Health
+سایر@@Other
+ثبت‌شده@@Recorded
+در حال بررسی@@Under review
+پاسخ داده شد@@Answered
+بسته شد@@Closed
+آبی نیلی@@Indigo blue
+آبی آسمانی@@Sky blue
+فیروزه‌ای@@Turquoise
+سبزآبی@@Teal
+سبز@@Green
+سبز زیتونی@@Olive green
+کهربایی@@Amber
+نارنجی@@Orange
+قهوه‌ای@@Brown
+رز@@Rose
+ارغوانی@@Magenta
+بنفش@@Purple
+خاکستری@@Grey
+هم‌مدرسه یک وب‌اپ پیش‌رونده برای دانش‌آموز، معلم، معاون و مدیر است. اطلاعات مدرسه را خودتان وارد یا مشاهده می‌کنید و داده‌ها در حافظهٔ همین مرورگر می‌مانند.@@HamMadreseh is a progressive web app for students, teachers, deputies and principals. You enter or view school information yourself, and data stays in this browser's memory.
+ساخته‌شده توسط حسام حیدری@@Made by Hesam Heydari
+هم‌مدرسه@@HamMadreseh
+© 2026 Hesam Heydari. All rights reserved. حقوق مالکیت فکری قابل حمایت این اثر محفوظ است.@@© 2026 Hesam Heydari. All rights reserved. The intellectual property rights protecting this work are reserved.
+Apple و iPhone@@Apple and iPhone
+علامت‌های تجاری Apple Inc.@@Apple Inc. trademarks.
+علامت تجاری Microsoft Corporation.@@Microsoft Corporation trademark.
+Android و Material Design@@Android and Material Design
+علامت‌های تجاری Google LLC.@@Google LLC trademarks.
+نرم‌افزار HamMadreseh و کلیه حقوق مالکیت فکری قابل حمایت مرتبط با آن، به‌صورت انحصاری متعلق به صاحب حقوق این اثر است.@@The HamMadreseh software and all related intellectual property rights belong exclusively to the rights holder of this work.
+این اثر تحت حمایت قوانین و مقررات مربوط به مالکیت فکری و حقوق پدیدآورندگان قرار دارد. هیچ‌گونه مجوز، امتیاز یا حق بهره‌برداری از طریق دسترسی، مشاهده، دریافت، بررسی یا تعامل با این اثر به اشخاص ثالث اعطا نمی‌شود.@@This work is protected by intellectual property and copyright laws. No license, permission or right of use is granted to third parties through access, viewing, downloading, review or interaction with this work.
+هرگونه استفاده، نسخه‌برداری، بازتولید، اقتباس، بازنشر، انتشار، توزیع، انتقال، بهره‌برداری یا ایجاد آثار مشتق‌شده، تماماً یا جزئاً، بدون مجوز کتبی و قبلی صاحب حقوق، ممنوع است.@@Any use, copying, reproduction, adaptation, republication, publication, distribution, transfer, exploitation or creation of derivative works, in whole or in part, without prior written permission of the rights holder is prohibited.
+هرگونه اقدام ناقض حقوق قانونی صاحب اثر، حسب مورد، می‌تواند موجب پیگیری حقوقی و مطالبه جبران خسارات از طریق مراجع ذی‌صلاح شود.@@Any action that violates the legal rights of the rights holder may, as applicable, lead to legal action and claims for damages through the competent authorities.
+عدم درج نام صاحب اثر، تغییر قالب یا ساختار، ایجاد تغییرات ظاهری یا فنی و استفاده از روش‌های غیرمستقیم، به‌خودی‌خود موجب رفع مسئولیت ناشی از نقض حقوق قانونی نخواهد بود.@@Omitting the rights holder's name, changing the format or structure, making cosmetic or technical changes, or using indirect methods does not by itself remove liability for violating legal rights.
+کلیه حقوقی که صراحتاً و به‌صورت معتبر واگذار نشده‌اند، محفوظ باقی می‌مانند.@@All rights not expressly and validly transferred remain reserved.
+؟@@?
+بررسی نشد@@Not checked
+هنوز تصمیم نگرفته‌اید@@Not decided yet
+فعال است@@Enabled
+غیرفعال است@@Disabled
+حساب کاربری@@Account
+نام ثبت نشده@@Name not set
+کلاس @@Class 
+نقش: @@Role: 
+خروج از حساب@@Sign out
+وضعیت من@@My status
+انضباطی و تحصیلی خودم@@My discipline and academic record
+نمایش وضعیت من@@Show my status
+ظاهر@@Appearance
+زبان / Language@@Language
+فارسی@@فارسی
+پوستهٔ برنامه@@App theme
+همیشه تیره@@Always dark
+همیشه روشن@@Always light
+هماهنگ با تنظیمات دستگاه@@Follows the device setting
+سیستم@@System
+روشن@@Light
+تیره@@Dark
+رنگ اصلی@@Accent color
+اندازهٔ متن@@Text size
+کوچک@@Small
+معمولی@@Normal
+درشت@@Large
+کاهش جلوه‌های حرکتی@@Reduce motion
+انیمیشن‌ها کوتاه و ساده می‌شوند@@Animations become shorter and simpler
+اعلان‌ها@@Notifications
+تکالیف و مهلت‌ها@@Homework and due dates
+یادآوری عصرِ روز پیش از مهلت@@Reminder on the evening before a due date
+اطلاعیه‌های مدرسه@@School announcements
+یادآوری شروع کلاس@@Class start reminder
+۱۰ دقیقه پیش از هر زنگ@@10 minutes before each period
+ساعت سکوت@@Quiet hours
+از ۲۲ تا ۷ صبح هیچ اعلانی نمایش داده نشود@@No notifications from 22:00 to 07:00
+تجربهٔ برنامه@@App experience
+بازخورد لمسی@@Haptic feedback
+لرزش کوتاه هنگام انجام کارها@@Short vibration when you complete actions
+برنامه@@App
+مشاور هم‌مدرسه@@HamMadreseh advisor
+دربارهٔ هم‌مدرسه@@About HamMadreseh
+نسخهٔ @@Version 
+ • نسخهٔ آزمایشی@@ • Test version
+کپی‌رایت‌ها@@Copyright
+مجوزها، کتابخانه‌ها، نمادها و علامت‌های تجاری@@Licenses, libraries, icons and trademarks
+از حساب خارج می‌شوید؟@@Sign out of your account?
+برای ورود دوباره باید نام کاربری و رمز خود را وارد کنید.@@You will need to enter your username and password to sign in again.
+خروج@@Sign out
+انصراف@@Cancel
+متوجه شدم@@Got it
+اعلامیهٔ مالکیت فکری@@Intellectual property notice
+علامت‌های تجاری@@Trademarks
+پیشنهاد مطالعه برای این هفته@@Study suggestion for this week
+برای این هفته پیشنهاد مطالعه بده. بگو هر درس چند ساعت و در کدام روزها.@@Suggest a study plan for this week. Say how many hours for each subject and on which days.
+بررسی نمرات من@@Review my grades
+نمرات مرا بررسی کن و بگو روی کدام درس بیشتر کار کنم.@@Review my grades and tell me which subject I should work on more.
+کارهای دارای امتیاز مثبت@@Actions that earn positive points
+چه کارهایی در مدرسه می‌توانم انجام بدهم تا امتیاز مثبت بگیرم؟@@What can I do at school to earn positive points?
+خطا در دریافت تنظیمات مشاور.@@Failed to load advisor settings.
+ذخیره انجام نشد.@@Save failed.
+اتصال به مشاور برقرار نشد.@@Could not connect to the advisor.
+بازگشت@@Back
+تنظیمات مشاور@@Advisor settings
+سلام، @@Hello, 
+چه کمکی از من بر می‌آید؟@@How can I help?
+آیا اجازه می‌دهید مشاور، خلاصهٔ ناشناس مطالعه، نمرات و امتیازهای شما را ببیند؟ نام و کد دانش‌آموزی فرستاده نمی‌شود.@@Do you allow the advisor to see an anonymous summary of your study, grades and points? Your name and student code are not sent.
+اجازه می‌دهم@@Allow
+اجازه نمی‌دهم@@Don't allow
+پیوست (به‌زودی)@@Attachment (coming soon)
+از مشاور بپرسید@@Ask the advisor
+برای گفتگو، اجازه را تنظیم کنید@@Set permission to start a chat
+ورودی صوتی (به‌زودی)@@Voice input (coming soon)
+ارسال@@Send
+دسترسی مشاور به داده‌ها@@Advisor access to data
+نام و کد دانش‌آموزی فرستاده نمی‌شود.@@Your name and student code are not sent.
+پاک کردن گفتگو@@Clear chat
+بستن@@Close
+خطا در دریافت اطلاعیه‌ها.@@Failed to load announcements.
+تازه‌ها (@@New (
+تازه‌ها@@New
+علامت همه به‌عنوان خوانده‌شده@@Mark all as read
+تلاش دوباره@@Try again
+اطلاعیه‌ای نیست.@@No announcements.
+اطلاعیهٔ تازه‌ای نیست.@@No new announcements.
+تازه  • @@New  • 
+  • سنجاق‌شده@@  • Pinned
+ارسال: @@Posted: 
+زمان: @@Time: 
+خطا در دریافت اطلاعات.@@Failed to load data.
+حضور و غیاب@@Attendance
+تأخیر@@Late
+غیبت موجه@@Excused absence
+غیبت غیرموجه@@Unexcused absence
+تأخیر یا غیبتی ثبت نشده است.@@No lateness or absence recorded.
+کل روز@@Full day
+گزارش کلاس@@Class report
+معدل دانش‌آموزان@@Student averages
+اطلاعات بارگذاری نشد.@@Data failed to load.
+در حال بارگذاری…@@Loading…
+تغییر کلاس@@Change class
+معدل کلاس @@Class average 
+ دانش‌آموز@@ students
+معدل از میانگین نمره‌ها در مقیاس ۲۰ محاسبه شده است.@@Averages are calculated from grades on a 20-point scale.
+دانش‌آموزی در این کلاس ثبت نشده است.@@No students are registered in this class.
+امتحان ماهانه@@Monthly exam
+امتحان ترم اول@@First-term exam
+امتحان ترم دوم@@Second-term exam
+امتحان تستی@@Multiple-choice test
+خطا در دریافت برنامهٔ امتحانی.@@Failed to load the exam schedule.
+برنامهٔ امتحانی@@Exam schedule
+برنامهٔ امتحانی‌ای ثبت نشده است.@@No exam schedule has been added.
+برای همهٔ کلاس‌ها@@For all classes
+کلاس: @@Classes: 
+جدول امتحان هنوز کامل نیست.@@The exam table is not complete yet.
+درس @@Lesson 
+ تا @@ to 
+نمره‌ها@@Grades
+امتیازها@@Points
+تکالیف@@Homework
+برنامهٔ هفتگی@@Weekly schedule
+درخواست‌ها@@Requests
+گزارش مطالعه@@Study report
+ثبت نمره@@Add grade
+ثبت امتیاز@@Add points
+ثبت حضور و غیاب@@Record attendance
+مشخصات دانش‌آموزان@@Student profiles
+دانش‌آموز@@Student
+معلم@@Teacher
+معاون@@Deputy
+مدیر@@Principal
+مدیریت تکلیف@@Homework management
+نمره‌دهی@@Grading
+مشاهدهٔ نمره‌ها@@View grades
+همهٔ دانش‌آموزان@@All students
+درس من@@My lesson
+امتیازدهی@@Points
+ثبت امتیاز انضباطی@@Add discipline points
+غیبت‌ها@@Absences
+کاربر@@User
+ • کلاس @@ • Class 
+برای امنیت بیشتر، رمز عبور خود را از بخش حساب کاربری تغییر دهید.@@For better security, change your password in the Account section.
+بخش‌ها@@Sections
+به‌زودی@@Coming soon
+باز کنید@@Open
+اطلاعات کامل و افزودن@@Full details and add
+بررسی و پاسخ@@Review and reply
+ثبت و مشاهدهٔ برنامه@@Add and view schedule
+نوشتن و ویرایش@@Write and edit
+ثبت و ویرایش@@Add and edit
+ثبت تاخیر و غیبت@@Record lateness and absence
+ویرایش@@Edit
+چاپ معدل کلاس@@Print class average
+بر حسب کلاس و روز@@By class and day
+ثبت و ویرایش درس من@@Add and edit my lesson
+در انتظار@@Pending
+فوری و امروز@@Urgent and today
+انجام‌شده@@Done
+همه@@All
+بر اساس مهلت@@By due date
+بر اساس اولویت@@By priority
+بر اساس درس@@By subject
+عقب‌افتاده@@Overdue
+این هفته@@This week
+بعداً@@Later
+هفتهٔ بعد@@Next week
+مهلت گذشته • @@Past due • 
+مهلت: @@Due: 
+ • ساعت @@ • at 
+فوری@@Urgent
+کم‌اهمیت@@Low priority
+خطا در دریافت تکالیف.@@Failed to load homework.
+ تکلیف در انتظار • @@ homework pending • 
+ انجام‌شده@@ done
+همهٔ تکالیف انجام شده‌اند@@All homework is done
+مرتب‌سازی تکالیف@@Sort homework
+تکلیفی در این بخش نیست.@@No homework in this section.
+نمایش@@Show
+یادآور شخصی@@Personal reminder
+شخصی@@Personal
+انجام شد@@Done
+پیوست دارد@@Has attachment
+ مرحله@@ steps
+» انجام‌شده علامت خورد.@@» marked as done.
+واگرد@@Undo
+جزئیات تکلیف@@Homework details
+✓ انجام شد@@✓ Done
+مهلت گذشته@@Past due
+مهلت تحویل@@Due date
+تاریخ ارائه@@Assigned on
+دبیر@@Teacher
+شرح تکلیف@@Description
+مراحل انجام@@Steps
+پیوست@@Attachment
+در این نسخه فایل واقعی پیوست وجود ندارد؛ پیش‌نمایش آن فقط نمونه است.@@This version has no real attachment file; the preview is only a sample.
+یادداشت (برای معلم هم دیده می‌شود)@@Note (visible to the teacher too)
+سؤال‌هایی که باید از معلم بپرسم…@@Questions to ask the teacher…
+ذخیرهٔ یادداشت@@Save note
+انجام‌شده علامت خورد@@Marked as done
+برگرداندن@@Restore
+علامت‌گذاری به‌عنوان انجام‌شده@@Mark as done
+حذف یادآور@@Delete reminder
+یادآور حذف شود؟@@Delete this reminder?
+» از این دستگاه حذف می‌شود.@@» will be removed from this device.
+حذف@@Delete
+عنوان یادآور@@Reminder title
+مثلاً مرور فصل ۱ علوم@@For example, review chapter 1 of science
+فقط روی همین دستگاه ذخیره می‌شود و برای معلم ارسال نمی‌شود.@@Saved only on this device and not sent to the teacher.
+درس@@Subject
+مهلت@@Due
+ذخیره@@Save
+انتخاب تاریخ@@Choose date
+ماه قبل@@Previous month
+ماه بعد@@Next month
+تأیید@@OK
+ دقیقه@@ min
+موضوع این جلسه ثبت نشده است@@No topic recorded for this session
+موضوع این جلسه@@Session topic
+تکالیف این درس@@Homework for this subject
+یادآوری پیش از کلاس@@Reminder before class
+۱۰ دقیقه قبل • در نسخهٔ آزمایشی اعلان واقعی ارسال نمی‌شود@@10 minutes before • In the test version, real notifications are not sent
+با نام کاربری و رمز عبور خود وارد شوید.@@Sign in with your username and password.
+نام کاربری@@Username
+رمز عبور@@Password
+پنهان کردن رمز@@Hide password
+نمایش رمز@@Show password
+ورود@@Sign in
+خانه@@Home
+زنگ اول@@1st period
+زنگ دوم@@2nd period
+زنگ سوم@@3rd period
+زنگ چهارم@@4th period
+تحصیلی@@Academic
+امتیازات@@Points
+مثبت@@Positive
+منفی@@Negative
+امتیاز کل@@Total points
+تاخیرها@@Lateness
+موجه@@Excused
+ناموجه@@Unexcused
+ریز تاخیر و غیبت@@Lateness and absence details
+تاخیر@@Late
+غیبت ناموجه@@Unexcused absence
+معدل کل@@Overall average
+ از ۲۰@@ out of 20
+هنوز نمره‌ای ثبت نشده است.@@No grades recorded yet.
+نمایش نمره‌ها@@Show grades
+نمره‌ای ثبت نشده است.@@No grades recorded.
+بدون نوع@@No type
+, gradeTo20(g)).fa()} از ۲۰)@@, gradeTo20(g)).fa()} out of 20)
+ از @@ of 
+از ۲۰ • @@out of 20 • 
+ نمره@@ grades
+نمره@@Grade
+مجموع امتیاز@@Total points
+مثبت @@Positive 
+ • منفی @@ • Negative 
+هنوز امتیازی ثبت نشده است.@@No points recorded yet.
+امتیاز@@Points
+خطا در دریافت درخواست‌ها.@@Failed to load requests.
+ثبت انجام نشد. دوباره امتحان کنید.@@Submission failed. Try again.
+درخواست جدید@@New request
+متن درخواست را بنویسید@@Write your request
+در حال ثبت…@@Submitting…
+درخواست شما ثبت شد.@@Your request was submitted.
+هنوز درخواستی ثبت نکرده‌اید.@@You have not submitted any requests yet.
+پاسخ مدرسه@@School reply
+برنامه بارگذاری نشد.@@Schedule failed to load.
+برنامه ذخیره شد.@@Schedule saved.
+برنامه ذخیره نشد. اتصال یا دسترسی را بررسی کنید.@@Schedule not saved. Check your connection or access.
+ویرایش برنامهٔ @@Edit schedule of 
+ابتدا کلاس را انتخاب کنید. برنامهٔ هر کلاس جداگانه ویرایش می‌شود.@@Choose a class first. Each class schedule is edited separately.
+پایهٔ @@Grade 
+برای این روز زنگی ثبت نشده است.@@No periods recorded for this day.
+دو نیم‌زنگ: @@Two half-periods: 
+ و @@ and 
+ (در این ویرایشگر تغییر نمی‌کند)@@ (not changed in this editor)
+موضوع@@Topic
+موضوع درس (اختیاری)@@Lesson topic (optional)
+دبیر این کلاس@@Teacher of this class
+یادداشت@@Note
+یادداشت (اختیاری)@@Note (optional)
+حذف زنگ@@Remove period
+افزودن زنگ@@Add period
+در حال ذخیره…@@Saving…
+ذخیرهٔ برنامه@@Save schedule
+درس: @@Subject: 
+زنگ ۱@@Period 1
+زنگ ۲@@Period 2
+زنگ ۳@@Period 3
+زنگ ۴@@Period 4
+خطا در دریافت برنامه.@@Failed to load the schedule.
+کلاس شما هنوز ثبت نشده است. با مدرسه تماس بگیرید.@@Your class is not registered yet. Contact the school.
+برنامهٔ این کلاس هنوز ثبت نشده است.@@This class's schedule has not been added yet.
+زنگ @@Period 
+عنوان و متن اطلاعیه را وارد کنید.@@Enter the announcement title and text.
+حداقل یک کلاس را انتخاب کنید.@@Select at least one class.
+اطلاعیه منتشر شد@@Announcement published
+انتشار انجام نشد. دوباره امتحان کنید.@@Publishing failed. Try again.
+اطلاعیه حذف شد@@Announcement deleted
+حذف انجام نشد. دوباره امتحان کنید.@@Deletion failed. Try again.
+نوشتن اطلاعیه@@Write announcement
+اطلاعیه‌های ثبت‌شده@@Published announcements
+ویرایش اطلاعیه@@Edit announcement
+نوشتن@@Write
+ثبت‌شده‌ها@@Recorded
+عنوان@@Title
+برای کدام کلاس‌ها؟@@For which classes?
+همهٔ کلاس‌ها@@All classes
+متن (هر خط یک پاراگراف)@@Text (one paragraph per line)
+در حال انتشار…@@Publishing…
+انتشار@@Publish
+اطلاعیه‌ها بارگذاری نشد.@@Announcements failed to load.
+هنوز اطلاعیه‌ای ثبت نشده است.@@No announcements have been added yet.
+، @@, 
+حذف اطلاعیه@@Delete announcement
+» حذف شود؟@@» be deleted?
+ثبت و مدیریت کلاس‌ها@@Record and manage classes
+ثبت حضور@@Record attendance
+مدیریت@@Manage
+ابتدا کلاس را انتخاب کنید.@@Choose a class first.
+بدون کلاس (@@No class (
+ مورد ذخیره نشد.@@ item(s) not saved.
+حضور و غیاب ذخیره شد.@@Attendance saved.
+بدون کلاس@@No class
+تاریخ@@Date
+زنگ@@Period
+هنوز دانش‌آموزی در این کلاس ثبت نشده است.@@No students are registered in this class yet.
+حاضر@@Present
+غایب@@Absent
+لغو تغییرات@@Discard changes
+ذخیرهٔ حضور و غیاب@@Save attendance
+ویرایش شد.@@Edited.
+ویرایش انجام نشد.@@Edit failed.
+حذف شد.@@Deleted.
+حذف انجام نشد.@@Deletion failed.
+ثبت شد.@@Saved.
+ثبت انجام نشد.@@Save failed.
+کلاس تغییر کرد.@@Class changed.
+تغییر کلاس انجام نشد.@@Class change failed.
+دانش‌آموزی در این کلاس نیست.@@No student is in this class.
+موردی ثبت نشده است.@@Nothing recorded.
+افزودن مورد جدید@@Add new item
+افزودن@@Add
+نوع برنامه را بنویسید.@@Enter the schedule type.
+تاریخ و کتاب هر روز را کامل کنید.@@Complete the date and book for each day.
+شمارهٔ درس‌ها را درست وارد کنید (از ۱ و بزرگ‌تر یا برابر «از»).@@Enter the lesson numbers correctly (from 1, and greater than or equal to "from").
+تغییرات ذخیره شد@@Changes saved
+برنامهٔ امتحانی ثبت شد@@Exam schedule saved
+ذخیرهٔ برنامه انجام نشد.@@Schedule save failed.
+برنامه حذف شد@@Schedule deleted
+برنامه امتحانی@@Exam schedule
+ویرایش برنامه@@Edit schedule
+ثبت برنامه جدید@@Add new schedule
+برنامه‌های ثبت‌شده@@Recorded schedules
+نوع برنامه@@Schedule type
+کلاس‌ها (بدون انتخاب، برای همه)@@Classes (none selected = all)
+روزهای امتحان@@Exam days
+حذف روز@@Delete day
+کتاب / درس@@Book / lesson
+درس از@@Lessons from
+تا درس@@to lesson
+افزودن روز@@Add day
+ذخیرهٔ تغییرات@@Save changes
+ثبت برنامه@@Add schedule
+بارگذاری برنامه‌ها انجام نشد.@@Failed to load schedules.
+برنامهٔ امتحانی ثبت نشده است.@@No exam schedule has been added.
+همه کلاس‌ها@@All classes
+ — درس @@ — lesson 
+حذف برنامه@@Delete schedule
+مهم@@Important
+۲۳:۵۹@@23:59
+درس، عنوان و تاریخ تحویل را وارد کنید.@@Enter the subject, title and due date.
+ساعت تحویل درست نیست.@@The due time is not valid.
+تکلیف ویرایش شد@@Homework updated
+تکلیف ثبت شد@@Homework added
+تکلیف حذف شد@@Homework deleted
+این بخش فقط برای مدیر و معلمان است.@@This section is only for the principal and teachers.
+مدیریت تکالیف@@Homework management
+همهٔ درس‌ها@@All subjects
+ویرایش تکلیف@@Edit homework
+ثبت تکلیف جدید@@Add new homework
+توضیح@@Description
+مراحل (هر خط یک مرحله)@@Steps (one per line)
+تاریخ تحویل: @@Due date: 
+ساعت@@Time
+اولویت@@Priority
+ثبت تکلیف@@Add homework
+تکالیف ثبت‌شده@@Recorded homework
+تکالیف بارگذاری نشد.@@Homework failed to load.
+هنوز تکلیفی ثبت نشده.@@No homework has been added yet.
+حذف تکلیف@@Delete homework
+تکلیف «@@Homework "
+کلاسی@@Class
+امتحانی@@Exam
+نوع نمره را انتخاب کنید.@@Choose the grade type.
+نمره یا سقف نمره درست نیست.@@The grade or maximum grade is not valid.
+نمره ثبت شد@@Grade saved
+نمره‌ها بارگذاری نشد.@@Grades failed to load.
+نمره‌های ثبت‌شده@@Recorded grades
+فقط مشاهده@@View only
+هنوز نمره‌ای ثبت نشده.@@No grades have been added yet.
+از@@From
+سقف@@Maximum
+عنوان (اختیاری)@@Title (optional)
+نوع نمره@@Grade type
+مدرسه (بدون درس)@@School (no subject)
+نمره اصلاح شد@@Grade updated
+حذف نمره@@Delete grade
+این نمره حذف شود؟@@Delete this grade?
+نمره حذف شد@@Grade deleted
+امتیاز (عدد غیرصفر) و دلیل را وارد کنید.@@Enter the points (non-zero number) and a reason.
+امتیاز ثبت شد@@Points saved
+امتیازها بارگذاری نشد.@@Points failed to load.
+امتیازهای ثبت‌شده@@Recorded points
+مقدار امتیاز (مثلاً ۲ یا -۱)@@Points value (e.g. 2 or -1)
+دلیل@@Reason
+هنوز امتیازی ثبت نشده.@@No points have been recorded yet.
+حذف امتیاز@@Delete points
+این امتیاز حذف شود؟@@Delete these points?
+امتیاز حذف شد@@Points deleted
+درخواست‌ها بارگذاری نشد.@@Requests failed to load.
+درخواستی برای نمایش نیست.@@No requests to show.
+وضعیت@@Status
+پاسخ به دانش‌آموز@@Reply to student
+وضعیت ذخیره شد@@Status saved
+تاریخ تولد@@Date of birth
+جنسیت@@Gender
+آدرس منزل@@Home address
+تلفن ثابت منزل@@Home phone
+تلفن دانش‌آموز@@Student phone
+نام پدر@@Father's name
+کد ملی پدر@@Father's national ID
+شغل پدر@@Father's job
+تلفن همراه پدر@@Father's mobile
+تلفن محل کار پدر@@Father's work phone
+نام مادر@@Mother's name
+کد ملی مادر@@Mother's national ID
+شغل مادر@@Mother's job
+تلفن همراه مادر@@Mother's mobile
+تلفن محل کار مادر@@Mother's work phone
+بیمه@@Insurance
+بیماری خاص@@Chronic illness
+کد ملی@@National ID
+پایه@@Grade
+کلاس@@Class
+ثبت اولیه@@Initial entry
+ویرایش: @@Edit: 
+این بخش فقط برای مدیر و معاونان است.@@This section is only for the principal and deputies.
+افزودن دانش‌آموز@@Add student
+مشخصات کامل@@Full details
+در این کلاس هنوز دانش‌آموزی ثبت نشده است.@@No students are registered in this class yet.
+دانش‌آموز ثبت شد@@Student added
+نام کاربری: @@Username: 
+رمز موقت: @@Temporary password: 
+این رمز فقط همین یک بار نمایش داده می‌شود.@@This password is shown only once.
+باشد@@OK
+مشخصات دانش‌آموز بارگذاری نشد.@@Student profile failed to load.
+دوباره@@Again
+در حال بارگذاری مشخصات…@@Loading profile…
+ • فیلدهای ستاره‌دار الزامی‌اند.@@ • Starred fields are required.
+اطلاعات ذخیره شد.@@Information saved.
+ذخیرهٔ اطلاعات انجام نشد.@@Information save failed.
+کد ملی: @@National ID: 
+دانش‌آموز و تماس@@Student and contact
+پدر@@Father
+مادر@@Mother
+بستن اطلاعات بیشتر@@Hide details
+اطلاعات بیشتر@@More details
+یادداشت کادر@@Staff note
+تاریخچهٔ ویرایش@@Edit history
+هنوز تغییری ثبت نشده است.@@No changes recorded yet.
+ثبت دانش‌آموز انجام نشد.@@Student save failed.
+ثبت دانش‌آموز@@Add student
+پسر@@Boy
+دختر@@Girl
+نام و نام خانوادگی@@Full name
+کد ملی (کد دانش‌آموزی)@@National ID (student code)
+تاریخ تولد (میلادی)@@Date of birth (Gregorian)
+» را وارد کنید.@@» is required.
+» باید @@» must have 
+ رقم باشد.@@ digits.
+» معتبر نیست.@@» is not valid.
+» را به شکل 2011-07-03 وارد کنید.@@» must be entered as 2011-07-03.
+شب بخیر@@Good night
+صبح بخیر@@Good morning
+روز بخیر@@Good day
+عصر بخیر@@Good evening
+سالن ورزش@@Gym
+امروز کلاسی ندارید@@No classes today
+کلاس‌های امروز تمام شد@@Today's classes are over
+ کلاس امروز@@ classes today
+ تکلیف تا امشب@@ homework due tonight
+در حال برگزاری • @@In session • 
+ دقیقه تا کلاس بعد@@ min until the next class
+کلاس اول @@First class in 
+ دقیقه دیگر@@ min
+کلاس‌های امروز تمام شد • @@Today's classes are over • 
+آخر هفته • کلاس بعدی @@Weekend • next class on 
+ دقیقه مانده@@ min left
+آخرین کلاس امروز@@Last class today
+بعدی@@Next
+برنامهٔ @@Schedule for 
+برنامهٔ هفته@@Week schedule
+برنامه‌ای ثبت نشده است.@@No schedule has been added.
+کارنامه@@Report card
+برنامهٔ مطالعه@@Study plan
+تکالیف نزدیک@@Upcoming homework
+همهٔ تکالیف@@All homework
+همهٔ تکالیف انجام شده@@All homework is done
+آفرین! تکلیف تازه‌ای که اضافه شود اینجا نمایش داده می‌شود.@@Well done! New homework will appear here.
+انجام شد: @@Done: 
+ • یادآور شخصی@@ • Personal reminder
+ نمرهٔ ثبت‌شده • کارنامه هنوز ثبت نشده@@ recorded grades • report card not added yet
+حضور در کلاس@@Class attendance
+٪@@%
+ تأخیر@@ late
+ غیبت موجه@@ excused absences
+ روز@@ days
+مطالعهٔ امروز@@Today's study
+از @@of 
+دقیقه@@min
+بعدی: @@Next: 
+هدف امروز کامل شد@@Today's goal is complete
+ دقیقه تا هدف روزانه@@ min to daily goal
+برنامهٔ مطالعه‌تان را بچینید@@Set up your study plan
+برای امروز جلسه‌ای نمانده@@No sessions left for today
+گزارش مطالعهٔ امروز را ارسال کنید@@Submit today's study report
+امتیاز این نیمسال@@Points this semester
+ ثبت@@ recorded
+اطلاعیهٔ مدرسه@@School announcement
+تازه@@New
+این بخش فقط برای مدیر و معاون آموزشی است.@@This section is only for the principal and academic deputy.
+ابتدا کلاس را انتخاب کنید@@Choose a class first
+هفتهٔ قبل@@Previous week
+هفته از شنبه تا جمعه است (@@The week runs from Saturday to Friday (
+ روز).@@ days).
+گزارش @@Report 
+گزارش مطالعه در دسترس نیست. اتصال را بررسی کنید.@@Study report is unavailable. Check your connection.
+).fa()} ساعت@@).fa()} hours
+ارسال شد@@Sent
+ارسال نشد@@Not sent
+گزارشی برای این روز ارسال نشده است.@@No report was sent for this day.
+امروز مطالعه نداشته است.@@No study today.
+)} (جمع @@)} (total 
+).fa()} ساعت)@@).fa()} hours)
+ ساعت و @@ hours and 
+ش@@Sa
+ی@@Su
+د@@Mo
+س@@Tu
+چ@@We
+پ@@Th
+ج@@Fr
+هدف روزانه: @@Daily goal: 
+هدف روزانه تعیین نشده است@@No daily goal set
+تعیین هدف@@Set goal
+تغییر هدف@@Change goal
+ جلسه • @@ sessions • 
+برای @@For 
+ برنامه‌ای نچیده‌اید@@ you have not planned any sessions
+زمان و مدت هر جلسهٔ مطالعه را خودتان تعیین کنید. هر جلسه می‌تواند هر هفته در چند روز تکرار شود.@@Set the time and length of each study session yourself. Each session can repeat on several days every week.
+، ساعت @@, at 
+ روز در هفته@@ days a week
+پیش رو@@Upcoming
+برنامه هر هفته تکرار می‌شود. با تیک‌زدن یک جلسه، مدت آن در «گزارش» ثبت می‌شود. همه‌چیز فقط روی همین دستگاه ذخیره می‌شود.@@The plan repeats every week. Ticking a session records its time in the report. Everything is saved only on this device.
+جلسهٔ تازه@@New session
+جلسهٔ مطالعهٔ تازه@@New study session
+ویرایش جلسهٔ مطالعه@@Edit study session
+روزهای هفته@@Days of the week
+دست‌کم یک روز را انتخاب کنید.@@Select at least one day.
+ساعت شروع@@Start time
+پایان جلسه: ساعت @@Session ends at 
+مدت@@Duration
+۰@@0
+هدف مطالعهٔ روزانه@@Daily study goal
+چند دقیقه در روز می‌خواهید درس بخوانید؟ این عدد فقط برای مقایسه در نمودار و صفحهٔ خانه استفاده می‌شود.@@How many minutes a day do you want to study? This number is only used for comparison in the chart and on the home page.
+دقیقه در روز@@minutes a day
+برداشتن هدف@@Remove goal
+خطا در دریافت گزارش‌ها.@@Failed to load reports.
+یک درس انتخاب کنید، یا گزینهٔ «امروز مطالعه‌ای نداشتم» را بزنید.@@Choose a subject, or tap "I did not study today".
+برای هر درس، هم درس و هم ساعت را انتخاب کنید.@@For each subject, choose both the subject and the time.
+هر درس فقط یک بار می‌تواند در گزارش باشد.@@Each subject can appear only once in the report.
+گزارش امروز ثبت شد.@@Today's report saved.
+ثبت گزارش انجام نشد.@@Report submission failed.
+گزارش امروز (@@Today's report (
+) تا ساعت @@) open until 
+ صبح روز بعد باز است.@@ AM the next day.
+هنوز نرسیده@@Not yet
+باز است@@Open
+گزارش امروز@@Today's report
+امروز مطالعه‌ای نداشتم@@I did not study today
+حذف این درس@@Remove this subject
+افزودن درس@@Add subject
+ثبت گزارش@@Submit report
