@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Window colours match the app's light and dark schemes, so the launch frame does not flash white in dark mode. -->
+    <style name="Theme.HamMadreseh" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/ham_background_light</item>
+        <item name="android:statusBarColor">@color/ham_background_light</item>
+        <item name="android:navigationBarColor">@color/ham_background_light</item>
+    </style>
+</resources>
