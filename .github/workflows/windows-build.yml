@@ -1,0 +1,44 @@
+name: Windows native build
+
+on:
+  push:
+    paths:
+      - "windows/**"
+      - ".github/workflows/windows-build.yml"
+  pull_request:
+    paths:
+      - "windows/**"
+      - ".github/workflows/windows-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build WinUI 3 (x64)
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Restore
+        run: dotnet restore windows/HamMadreseh/HamMadreseh.csproj
+
+      - name: Build
+        run: dotnet build windows/HamMadreseh/HamMadreseh.csproj -c Release -p:Platform=x64 --no-restore
+
+      - name: Publish self-contained x64 app
+        run: dotnet publish windows/HamMadreseh/HamMadreseh.csproj -c Release -r win-x64 --self-contained true -p:Platform=x64 -o "${{ runner.temp }}\HamMadreseh-Windows-x64"
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: HamMadreseh-Windows-x64
+          path: "${{ runner.temp }}\HamMadreseh-Windows-x64"
+          if-no-files-found: error
