@@ -1,0 +1,34 @@
+diff --git a/node_modules/glisse/dist/index.js b/node_modules/glisse/dist/index.js
+index 712cbef..98c71fe 100644
+--- a/node_modules/glisse/dist/index.js
++++ b/node_modules/glisse/dist/index.js
+@@ -86,13 +86,16 @@ function tick$2(time) {
+ function prefersReducedMotion() {
+ 	return matchMedia("(prefers-reduced-motion: reduce)").matches;
+ }
++/* hammadreseh: Glisse's springs run about 1.6x faster than the app wants. Scaling stiffness by T^2 and damping by T
++   keeps the same curve and slows it by 1/T. Change T here (and in the patch) to tune the whole library. */
++const GLISSE_TEMPO = 0.6;
+ function createSpring(value, stiffness, damping, paint) {
+ 	const s = {
+ 		value,
+ 		target: value,
+ 		velocity: 0,
+-		stiffness,
+-		damping,
++		stiffness: stiffness * GLISSE_TEMPO * GLISSE_TEMPO,
++		damping: damping * GLISSE_TEMPO,
+ 		paint
+ 	};
+ 	return {
+@@ -115,8 +118,8 @@ function createSpring(value, stiffness, damping, paint) {
+ 			}
+ 		},
+ 		tune(nextStiffness, nextDamping) {
+-			s.stiffness = nextStiffness;
+-			s.damping = nextDamping;
++			s.stiffness = nextStiffness * GLISSE_TEMPO * GLISSE_TEMPO;
++			s.damping = nextDamping * GLISSE_TEMPO;
+ 		},
+ 		stop: () => {
+ 			moving.delete(s);
