@@ -57,6 +57,7 @@ export function IosRange({
       <>
         <Slider
           ref={input}
+          dir="ltr"
           className={className}
           style={style}
           min={min}
