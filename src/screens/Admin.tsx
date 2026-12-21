@@ -14,6 +14,7 @@ import { GRADE_KIND_LABEL, isGradeKind, type GradeKind } from '../lib/gradeKinds
 import { useFullAccess, useRole, useTeacherSubject } from '../lib/role';
 import type { Route } from '../lib/router';
 import { IosBtn } from '../components/ui';
+import { IosSelect } from '../components/IosSelect';
 
 /**
  * Staff panel. The admin sees every student and every subject. A teacher sees every student but can only
@@ -143,12 +144,12 @@ function SubjectField({ id, value, options, onChange, allowEmpty }: { id: string
   return (
     <>
       <label className="sr-only" htmlFor={id}>درس</label>
-      <select id={id} className="lg-input" value={value} onChange={(e) => onChange(e.target.value)}>
+      <IosSelect id={id} className="lg-input" value={value} onChange={(e) => onChange(e.target.value)}>
         {allowEmpty && <option value="">مدرسه (بدون درس)</option>}
         {options.map((o) => (
           <option key={o} value={o}>{subjectName(o)}</option>
         ))}
-      </select>
+      </IosSelect>
     </>
   );
 }

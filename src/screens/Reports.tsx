@@ -20,6 +20,7 @@ import type { Route } from '../lib/router';
 import { useDesignSystem, useDsMeta } from '../ds';
 import { useMotionProfile } from '../ds/motion';
 import { IosBtn } from '../components/ui';
+import { IosSelect } from '../components/IosSelect';
 
 type Tab = 'plan' | 'log';
 
@@ -291,20 +292,20 @@ function PlanSheet({ open, onClose, edit, defaultDay }: { open: boolean; onClose
       <div className="time-pick" dir="ltr">
         <div className="field" dir="rtl">
           <label htmlFor="plan-hour">ساعت</label>
-          <select id="plan-hour" value={start.slice(0, 2)} onChange={(e) => setStart(`${e.target.value}:${start.slice(3)}`)}>
+          <IosSelect id="plan-hour" value={start.slice(0, 2)} onChange={(e) => setStart(`${e.target.value}:${start.slice(3)}`)}>
             {Array.from({ length: 24 }, (_, h) => String(h).padStart(2, '0')).map((h) => (
               <option key={h} value={h}>{fa(h)}</option>
             ))}
-          </select>
+          </IosSelect>
         </div>
         <span className="time-colon" aria-hidden>:</span>
         <div className="field" dir="rtl">
           <label htmlFor="plan-min">دقیقه</label>
-          <select id="plan-min" value={start.slice(3)} onChange={(e) => setStart(`${start.slice(0, 2)}:${e.target.value}`)}>
+          <IosSelect id="plan-min" value={start.slice(3)} onChange={(e) => setStart(`${start.slice(0, 2)}:${e.target.value}`)}>
             {Array.from({ length: 12 }, (_, i) => String(i * 5).padStart(2, '0')).map((mm) => (
               <option key={mm} value={mm}>{fa(mm)}</option>
             ))}
-          </select>
+          </IosSelect>
         </div>
       </div>
       <p className="field-hint">پایان جلسه: ساعت <span className="num">{faTime(endOf(start, min))}</span></p>

@@ -18,6 +18,7 @@ import type { Route } from '../lib/router';
 import '../styles/admin.css';
 import '../styles/staff-forms.css';
 import { IosBtn } from '../components/ui';
+import { IosSelect } from '../components/IosSelect';
 
 const WEEKDAYS = ['یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه', 'شنبه'];
 
@@ -166,11 +167,11 @@ export default function ExamsStaff(_: { route: Route }) {
             <div className="staff-grid2">
               <label className="staff-field">
                 <span>نوع برنامه</span>
-                <select className="lg-input" value={kind} onChange={(e) => setKind(e.target.value as ExamKind)}>
+                <IosSelect className="lg-input" value={kind} onChange={(e) => setKind(e.target.value as ExamKind)}>
                   {(Object.keys(EXAM_KIND_LABEL) as ExamKind[]).map((k) => (
                     <option key={k} value={k}>{EXAM_KIND_LABEL[k]}</option>
                   ))}
-                </select>
+                </IosSelect>
               </label>
               {kind === 'other' && (
                 <label className="staff-field">

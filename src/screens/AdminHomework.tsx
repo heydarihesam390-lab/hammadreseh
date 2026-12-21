@@ -9,6 +9,7 @@ import { deleteHomework, dueParts, fetchHomeworkRows, saveHomework, type Homewor
 import { useRole, useTeacherSubject } from '../lib/role';
 import type { Route } from '../lib/router';
 import { IosBtn } from '../components/ui';
+import { IosSelect } from '../components/IosSelect';
 
 /**
  * Homework editor for staff. The admin can post, edit and delete homework in every subject.
@@ -114,11 +115,11 @@ export default function AdminHomework(_: { route: Route }) {
             <div>
               <label htmlFor="hw-subject">درس</label>
               {allowed.length > 1 ? (
-                <select id="hw-subject" className="lg-input" value={form.subjectId} onChange={(e) => setForm({ ...form, subjectId: e.target.value })}>
+                <IosSelect id="hw-subject" className="lg-input" value={form.subjectId} onChange={(e) => setForm({ ...form, subjectId: e.target.value })}>
                   {allowed.map((id) => (
                     <option key={id} value={id}>{SUBJECTS[id]?.name ?? id}</option>
                   ))}
-                </select>
+                </IosSelect>
               ) : (
                 <span className="admin-subject-fixed">{SUBJECTS[allowed[0] ?? '']?.name ?? '—'}</span>
               )}
@@ -146,11 +147,11 @@ export default function AdminHomework(_: { route: Route }) {
               </div>
               <div>
                 <label htmlFor="hw-priority">اولویت</label>
-                <select id="hw-priority" className="lg-input" value={form.priority} onChange={(e) => setForm({ ...form, priority: e.target.value as HomeworkInput['priority'] })}>
+                <IosSelect id="hw-priority" className="lg-input" value={form.priority} onChange={(e) => setForm({ ...form, priority: e.target.value as HomeworkInput['priority'] })}>
                   <option value="high">مهم</option>
                   <option value="medium">معمولی</option>
                   <option value="low">کم‌اهمیت</option>
-                </select>
+                </IosSelect>
               </div>
             </div>
             <div className="admin-row">

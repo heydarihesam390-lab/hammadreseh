@@ -26,6 +26,7 @@ import { PERIOD_NAMES } from '../data/mock';
 import type { Route } from '../lib/router';
 import { CtxLi } from '../components/winContext';
 import { IosBtn } from '../components/ui';
+import { IosSelect } from '../components/IosSelect';
 
 /**
  * Deputy panel.
@@ -198,19 +199,19 @@ function AttendancePanel({ studentId }: { studentId: string }) {
         </label>
         <label className="admin-field">
           <span>زنگ</span>
-          <select className="lg-input" value={draft.period} onChange={(e) => setDraft({ ...draft, period: Number(e.target.value) })}>
+          <IosSelect className="lg-input" value={draft.period} onChange={(e) => setDraft({ ...draft, period: Number(e.target.value) })}>
             {[1, 2, 3, 4].map((p) => (
               <option key={p} value={p}>{PERIOD_NAMES[p]}</option>
             ))}
-          </select>
+          </IosSelect>
         </label>
         <label className="admin-field">
           <span>نوع</span>
-          <select className="lg-input" value={draft.kind} onChange={(e) => setDraft({ ...draft, kind: e.target.value as AttKind })}>
+          <IosSelect className="lg-input" value={draft.kind} onChange={(e) => setDraft({ ...draft, kind: e.target.value as AttKind })}>
             {(Object.keys(ATT_LABEL) as AttKind[]).map((k) => (
               <option key={k} value={k}>{ATT_LABEL[k]}</option>
             ))}
-          </select>
+          </IosSelect>
         </label>
         <IosBtn type="button" className="btn btn-filled ripple" onClick={add}>ثبت</IosBtn>
       </div>
@@ -236,11 +237,11 @@ function AttendancePanel({ studentId }: { studentId: string }) {
               ]}
             >
               <span>{r.onDate} • {PERIOD_NAMES[r.period] ?? ''}</span>
-              <select className="lg-input att-kind" value={attKindOf(r)} aria-label={`نوع ${r.onDate} ${PERIOD_NAMES[r.period] ?? ''}`} onChange={(e) => change(r, e.target.value as AttKind)}>
+              <IosSelect className="lg-input att-kind" value={attKindOf(r)} aria-label={`نوع ${r.onDate} ${PERIOD_NAMES[r.period] ?? ''}`} onChange={(e) => change(r, e.target.value as AttKind)}>
                 {(Object.keys(ATT_LABEL) as AttKind[]).map((k) => (
                   <option key={k} value={k}>{ATT_LABEL[k]}</option>
                 ))}
-              </select>
+              </IosSelect>
               <IosBtn type="button" className="btn btn-sm" onClick={() => remove(r)}>حذف</IosBtn>
             </CtxLi>
           ))}
@@ -290,12 +291,12 @@ function PointsPanel({ studentId }: { studentId: string }) {
         </label>
         <label className="admin-field">
           <span>درس</span>
-          <select className="lg-input" value={draft.subject} onChange={(e) => setDraft({ ...draft, subject: e.target.value })}>
+          <IosSelect className="lg-input" value={draft.subject} onChange={(e) => setDraft({ ...draft, subject: e.target.value })}>
             <option value="">مدرسه (انضباطی)</option>
             {Object.values(SUBJECTS).map((sub) => (
               <option key={sub.id} value={sub.id}>{sub.name}</option>
             ))}
-          </select>
+          </IosSelect>
         </label>
         <label className="admin-field">
           <span>دلیل</span>

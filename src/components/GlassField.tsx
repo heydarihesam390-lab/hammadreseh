@@ -1,4 +1,4 @@
-import { forwardRef, useRef, useImperativeHandle, type InputHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import { forwardRef, useRef, useImperativeHandle, type ChangeEvent, type InputHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import { useGlassOver } from '../ds/glassPane';
 import { Input as FluentInput, Textarea as FluentTextarea } from '@fluentui/react-components';
 import { useIsWin11 } from '../ds/fluent';
@@ -25,9 +25,18 @@ export const GlassInput = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLI
   if (win11) return <FluentInput ref={ref} className={className.replace(/\blg-input\b/g, '').trim() || undefined} appearance="outline" {...(rest as object)} />;
   // iPhone: Glisse Input, only for controlled fields (a `value` prop). Glisse's own state would block typing
   // in an uncontrolled field, so those keep the CSS glass.
-  if (ios && rest.value !== undefined) {
-    const glisseRest = rest as unknown as Parameters<typeof GlisseInput>[0];
-    return <GlisseInput ref={ref} className={className.replace(/\blg-input\b/g, '').trim() || undefined} {...glisseRest} />;
+  // Glisse's Input owns its value and spreads props after its own onChange, so a passed onChange would break typing.
+  // The native onChange is therefore turned into onValueChange, and an uncontrolled field passes defaultValue.
+  const textLike = !rest.type || ['text', 'search', 'email', 'tel', 'url', 'password', 'number', 'date', 'time'].includes(rest.type);
+  if (ios && textLike) {
+    const { onChange, value, defaultValue, ...others } = rest;
+    const glisseProps = {
+      ...others,
+      value: value === null ? undefined : (value as string | undefined),
+      defaultValue: defaultValue as string | undefined,
+      onValueChange: (next: string) => onChange?.({ target: { value: next }, currentTarget: { value: next } } as unknown as ChangeEvent<HTMLInputElement>),
+    } as unknown as Parameters<typeof GlisseInput>[0];
+    return <GlisseInput ref={ref} className={className.replace(/\blg-input\b/g, '').trim() || undefined} {...glisseProps} />;
   }
   return <input ref={ref} className={`lg-input ${live ? 'lg-live' : ''} ${className}`.trim()} {...rest} />;
 });

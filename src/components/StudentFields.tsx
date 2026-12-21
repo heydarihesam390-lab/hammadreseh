@@ -3,6 +3,7 @@ import { GlassInput, GlassTextarea } from './GlassField';
 import { CLASS_CODES, classLabel } from '../lib/classes';
 import { GRADES } from '../lib/staffStudents';
 import '../styles/staff-forms.css';
+import { IosSelect } from './IosSelect';
 
 /**
  * The student form fields, shared by «افزودن دانش‌آموز» and the edit mode of the profile.
@@ -164,21 +165,21 @@ function Field({ def, value, onChange, disabled }: { def: FieldDef; value: strin
     );
   } else if (def.kind === 'grade') {
     control = (
-      <select {...common} className="lg-input" onChange={(e) => onChange(e.target.value)}>
+      <IosSelect {...common} className="lg-input" onChange={(e) => onChange(e.target.value)}>
         <option value="">انتخاب کنید</option>
         {GRADES.map((g) => (
           <option key={g} value={g}>{g}</option>
         ))}
-      </select>
+      </IosSelect>
     );
   } else if (def.kind === 'class') {
     control = (
-      <select {...common} className="lg-input" onChange={(e) => onChange(e.target.value)}>
+      <IosSelect {...common} className="lg-input" onChange={(e) => onChange(e.target.value)}>
         <option value="">انتخاب کنید</option>
         {CLASS_CODES.map((c) => (
           <option key={c} value={c}>{classLabel(c)}</option>
         ))}
-      </select>
+      </IosSelect>
     );
   } else {
     control = (

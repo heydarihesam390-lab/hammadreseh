@@ -17,6 +17,7 @@ import type { Route } from '../lib/router';
 import '../styles/admin.css';
 import '../styles/staff-forms.css';
 import { IosBtn } from '../components/ui';
+import { IosSelect } from '../components/IosSelect';
 
 const STATUSES: RequestStatus[] = ['new', 'in_progress', 'answered', 'closed'];
 const CATEGORIES = Object.keys(CATEGORY_LABEL) as RequestCategory[];
@@ -53,9 +54,9 @@ export default function StudentRequests(_: { route: Route }) {
           <h2 className="staff-title">درخواست جدید</h2>
           <label className="staff-field">
             <span>موضوع</span>
-            <select className="lg-input" value={category} onChange={(e) => setCategory(e.target.value as RequestCategory)}>
+            <IosSelect className="lg-input" value={category} onChange={(e) => setCategory(e.target.value as RequestCategory)}>
               {CATEGORIES.map((c) => <option key={c} value={c}>{CATEGORY_LABEL[c]}</option>)}
-            </select>
+            </IosSelect>
           </label>
           <label className="staff-field">
             <span>متن درخواست</span>
@@ -142,9 +143,9 @@ export function StaffRequests(_: { route: Route }) {
                   <p style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{r.body}</p>
                   <label className="staff-field">
                     <span>وضعیت</span>
-                    <select className="lg-input" value={d.status} onChange={(e) => setDraft(r, { status: e.target.value as RequestStatus })}>
+                    <IosSelect className="lg-input" value={d.status} onChange={(e) => setDraft(r, { status: e.target.value as RequestStatus })}>
                       {STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
-                    </select>
+                    </IosSelect>
                   </label>
                   <label className="staff-field">
                     <span>پاسخ به دانش‌آموز</span>

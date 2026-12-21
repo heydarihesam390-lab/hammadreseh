@@ -9,6 +9,7 @@ import { useDeputyKind, useRole } from '../lib/role';
 import type { Route } from '../lib/router';
 import '../styles/admin.css';
 import { IosBtn } from '../components/ui';
+import { IosSelect } from '../components/IosSelect';
 
 /**
  * Weekly schedule editor (admin and education deputy). Each class has its own timetable: the user
@@ -153,7 +154,7 @@ export default function ScheduleEditorPage(_: { route: Route }) {
                     </div>
                   ) : (
                     <div className="schedule-edit-fields">
-                      <select
+                      <IosSelect
                         className="lg-input"
                         aria-label="درس"
                         value={p.subjectId}
@@ -162,7 +163,7 @@ export default function ScheduleEditorPage(_: { route: Route }) {
                         {subjectIds.map((id) => (
                           <option key={id} value={id}>{SUBJECTS[id].name}</option>
                         ))}
-                      </select>
+                      </IosSelect>
                       <input
                         className="lg-input"
                         aria-label="موضوع"

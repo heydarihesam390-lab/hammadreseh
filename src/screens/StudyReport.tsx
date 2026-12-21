@@ -15,6 +15,7 @@ import {
 } from '../lib/studyReports';
 import '../styles/study-report.css';
 import { IosBtn } from '../components/ui';
+import { IosSelect } from '../components/IosSelect';
 
 /** Subjects a student reports on (physical education is not reported). */
 export const REPORT_SUBJECTS = () => Object.values(SUBJECTS).filter((s) => s.id !== 'pe');
@@ -190,7 +191,7 @@ export default function StudyReportView() {
                   const taken = rows.filter((x) => x.key !== r.key).map((x) => x.subject);
                   return (
                     <li key={r.key} className="study-row">
-                      <select
+                      <IosSelect
                         className="study-select"
                         aria-label={`درس ${fa(i + 1)}`}
                         value={r.subject}
@@ -202,8 +203,8 @@ export default function StudyReportView() {
                           .map((s) => (
                             <option key={s.id} value={s.id}>{s.name}</option>
                           ))}
-                      </select>
-                      <select
+                      </IosSelect>
+                      <IosSelect
                         className="study-select study-select-hours"
                         aria-label={`ساعت مطالعهٔ ${fa(i + 1)}`}
                         value={r.hours}
@@ -213,7 +214,7 @@ export default function StudyReportView() {
                         {HOUR_OPTIONS.map((h) => (
                           <option key={h} value={String(h)}>{hourLabel(h)}</option>
                         ))}
-                      </select>
+                      </IosSelect>
                       <IosBtn
                         type="button"
                         className="btn btn-text study-remove"
