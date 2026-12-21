@@ -1567,3 +1567,10 @@ html[data-ds='iphone'] .home-avatar-ios { width: 40px; height: 40px; border: 0; 
 
 /* Textarea on iPhone: no resize grip (it drew a stray mark in the glass). */
 html[data-ds='iphone'] .ios-textarea-glass textarea, html[data-ds='iphone'] textarea.lg-input { resize: none; }
+
+/* Glass tint slider (Settings → "شفاف … رنگی"): drives the fill of every Glisse glass surface, the dock included.
+   --glass-amt 0 = clear glass (almost no fill); 1 = blue-tinted glass. App.tsx sets --glass-amt from the pref. */
+html[data-ds='iphone'] {
+  --lg-glass: color-mix(in srgb, #0a84ff calc(var(--glass-amt, 0.5) * 42%), rgb(var(--glass-tint) / calc(0.04 + (1 - var(--glass-amt, 0.5)) * 0.18)));
+  --lg-glass-active: color-mix(in srgb, #0a84ff calc(var(--glass-amt, 0.5) * 50%), rgb(var(--glass-tint) / 0.5));
+}

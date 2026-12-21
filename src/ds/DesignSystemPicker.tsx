@@ -14,6 +14,8 @@ import { IosBtn } from '../components/ui';
 export function DesignSystemPicker() {
   const current = useDesignSystem();
   const ios = current === 'iphone';
+  // Once a phone design is chosen, only phone designs are offered; the desktop design is not shown.
+  const visibleDs = DS_META[current].device === 'mobile' ? ALL_DS.filter((id) => DS_META[id].device === 'mobile') : ALL_DS;
   const chosen = useStore((s) => s.prefs.designSystem);
   const [det, setDet] = useState<Detection | null>(null);
   const groupRef = useRef<HTMLDivElement>(null);
@@ -33,16 +35,16 @@ export function DesignSystemPicker() {
   const onKey = (e: KeyboardEvent) => {
     if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) return;
     e.preventDefault();
-    const i = ALL_DS.indexOf(current);
+    const i = visibleDs.indexOf(current);
     let next: number;
     if (e.key === 'Home') next = 0;
-    else if (e.key === 'End') next = ALL_DS.length - 1;
+    else if (e.key === 'End') next = visibleDs.length - 1;
     else {
       // RTL: the visual "forward" direction is ArrowLeft.
       const fwd = e.key === 'ArrowLeft' || e.key === 'ArrowDown';
-      next = (i + (fwd ? 1 : ALL_DS.length - 1)) % ALL_DS.length;
+      next = (i + (fwd ? 1 : visibleDs.length - 1)) % visibleDs.length;
     }
-    const ds = ALL_DS[next];
+    const ds = visibleDs[next];
     pick(ds);
     requestAnimationFrame(() => groupRef.current?.querySelector<HTMLElement>(`[data-ds-option="${ds}"]`)?.focus());
   };
@@ -52,7 +54,7 @@ export function DesignSystemPicker() {
   return (
     <div className="ds-picker">
       <div ref={groupRef} className="ds-picker-grid" role="radiogroup" aria-label="سبک ظاهری" onKeyDown={onKey}>
-        {ALL_DS.map((id) => {
+        {visibleDs.map((id) => {
           const meta = DS_META[id];
           const on = id === current;
           return (

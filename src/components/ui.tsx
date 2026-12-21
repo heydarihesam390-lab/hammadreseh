@@ -21,12 +21,12 @@ interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   label: string;
   variant?: 'standard' | 'filled' | 'tonal' | 'outlined';
   badge?: number | boolean;
-  /** iPhone top bar only: draw the button as a Glisse glass Button. Other designs ignore it. */
+  /** iPhone: a Glisse glass Button (the default). Pass false for a plain icon in a group that has its own glass. Other designs ignore it. */
   glass?: boolean;
 }
 
 export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(
-  { icon, label, variant = 'standard', badge, glass = false, className = '', ...rest },
+  { icon, label, variant = 'standard', badge, glass = true, className = '', ...rest },
   ref,
 ) {
   const Icon = usePlatformIcon(icon);
@@ -255,8 +255,10 @@ export function GlisseSegments<T extends string>({ label, items, value, onChange
     return () => ro.disconnect();
   }, [count]);
   return (
-    <div ref={ref} dir="ltr" className={wrapClass} style={tab ? ({ '--lg-tab-width': `${tab}px` } as CSSProperties) : undefined}>
+    <div ref={ref} dir="ltr" className={wrapClass}>
+      {/* --lg-tab-width is set on the control itself: Glisse declares it there, which would override an inherited value. */}
       <SegmentedControl
+        style={tab ? ({ '--lg-tab-width': `${tab}px` } as CSSProperties) : undefined}
         aria-label={label}
         items={[...items].reverse().map((o) => ({ value: o.value, label: o.label }))}
         value={value}

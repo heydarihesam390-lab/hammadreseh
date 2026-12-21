@@ -19,6 +19,7 @@ import '../styles/staff-forms.css';
 import { IosBtn } from '../components/ui';
 import { IosSelect } from '../components/IosSelect';
 import { Combobox } from 'glisse';
+import { isSafari } from '../lib/browser';
 import { useDesignSystem } from '../ds';
 
 const STATUSES: RequestStatus[] = ['new', 'in_progress', 'answered', 'closed'];
@@ -57,7 +58,7 @@ export default function StudentRequests(_: { route: Route }) {
           <h2 className="staff-title">درخواست جدید</h2>
           <label className="staff-field">
             <span>موضوع</span>
-            {ios ? (
+            {ios && !isSafari() ? (
               <Combobox
                 items={CATEGORIES.map((c) => ({ value: c, label: CATEGORY_LABEL[c] }))}
                 value={category}
