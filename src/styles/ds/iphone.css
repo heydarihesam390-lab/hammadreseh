@@ -1572,7 +1572,6 @@ html[data-ds='iphone'] .ios-textarea-glass textarea, html[data-ds='iphone'] text
 html[data-ds='iphone'] .ds-picker-grid { grid-template-columns: 1fr !important; }
 
 /* Dock on scroll (Glisse TabBar): the dock shrinks to a small pill while the page scrolls down and returns when it stops. */
-html[data-ds='iphone'] .ios-tabbar .lg-tab-bar { transform-origin: 50% 100%; transition: transform 260ms cubic-bezier(.2,.8,.2,1); }
 
 /* Segmented controls on iPhone: the Glisse track is the whole background (no grey box behind it), at one height. */
 html[data-ds='iphone'] .ios-glisse-group, html[data-ds='iphone'] .ios-glisse-tabs { background: none; border: 0; padding: 0; box-shadow: none; }

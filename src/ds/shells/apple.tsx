@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { ChevronRight, PanelRight } from '../icons';
 import { useRouter, type TabId, type TabRestore } from '../../lib/router';
 
@@ -136,55 +136,6 @@ function useIosTabSelect() {
  * horizontal scrollers (chip rows); typing (software keyboard) doesn't change the state.
  * The dock is never removed or reduced to one item — see `.ios-tabbar[data-compact]` in iphone.css.
  */
-const DOCK_TOP = 40; // px from the top where the dock is always expanded
-const DOCK_STEP = 8; // ignore jitter smaller than this
-function useDockCompact(resetKey: string) {
-  const [compact, setCompact] = useState(false);
-  useEffect(() => {
-    setCompact(false);
-    const last = new WeakMap<Element, number>();
-    const page = document.scrollingElement ?? document.documentElement;
-    last.set(page, page.scrollTop);
-    // Returning to a tab restores its saved scroll position. That restore is not a user scroll, so for a short
-    // settle window after each route change the position only becomes the new baseline and never sets the dock state.
-    const settleUntil = performance.now() + DOCK_SETTLE_MS;
-    const onScroll = (e: Event) => {
-      const t = e.target;
-      const el = t === document || t === window ? page : t instanceof Element ? t : null;
-      if (!el) return;
-      if (el !== page) {
-        if (el.closest('.sheet, .menu, [role="dialog"], [role="alertdialog"], .ios-tabbar')) return;
-        if (el.clientHeight < window.innerHeight * 0.5 || el.scrollHeight - el.clientHeight < DOCK_TOP) return;
-      }
-      if (document.documentElement.dataset.kb === 'open') return;
-      const y = el.scrollTop;
-      if (performance.now() < settleUntil) {
-        last.set(el, y);
-        return;
-      }
-      const prev = last.get(el);
-      if (prev === undefined) {
-        last.set(el, y); // first event from this scroller: record a baseline
-        if (y < DOCK_TOP) setCompact(false);
-        return;
-      }
-      if (y < DOCK_TOP) {
-        setCompact(false);
-        last.set(el, y);
-        return;
-      }
-      if (Math.abs(y - prev) < DOCK_STEP) return;
-      setCompact(y > prev);
-      last.set(el, y);
-    };
-    document.addEventListener('scroll', onScroll, { capture: true, passive: true });
-    return () => document.removeEventListener('scroll', onScroll, { capture: true });
-  }, [resetKey]);
-  return compact;
-}
-
-/** Window after a route change in which scroll events only set the baseline (saved-position restore). */
-const DOCK_SETTLE_MS = 800;
 
 function IosTabBar({ hidden }: { hidden: boolean }) {
   const role = useRole();
@@ -193,18 +144,15 @@ function IosTabBar({ hidden }: { hidden: boolean }) {
   const { route } = useRouter();
   const selectTab = useIosTabSelect();
   const badges = useBadges();
-  const routeKey = `${route.tab}/${route.name}`;
-  const compactOnScroll = useDockCompact(routeKey);
-  // Staff dock stays full size: it is a fixed two-item pill, nothing to collapse.
-  const compact = staff ? false : compactOnScroll;
+  // The dock always shows its full form (icons and names).
+  const compact = false;
   // Glisse TabBar is laid out with physical left/right, so it is drawn LTR. Its items are reversed so the
   // first destination (خانه) still sits on the right, as in the RTL app. Labels keep Persian text.
   const items = [...visibleDests].reverse().map((d) => {
     const Icon = d.icon;
     return {
       value: d.id,
-      // Compact dock: the tab names go and the icons take the space (no label).
-      label: compact ? null : d.label,
+      label: d.label,
       icon: (
         <span className="ios-tab-icon">
           <Icon aria-hidden />
