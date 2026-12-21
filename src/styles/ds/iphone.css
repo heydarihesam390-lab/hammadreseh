@@ -1490,3 +1490,6 @@ html[data-ds='iphone'] .ds-glass-pill:active { filter: brightness(0.92); }
 
 /* Glisse Button replacing the class-based .btn: full-width variant (btn-block). */
 .ios-btn-block { width: 100%; justify-content: center; }
+
+/* Floating search on iPhone: the Glisse SearchField is the glass, so the capsule wrapper adds no surface of its own. */
+.ios-float-search { background: none; border: 0; box-shadow: none; padding: 0; }

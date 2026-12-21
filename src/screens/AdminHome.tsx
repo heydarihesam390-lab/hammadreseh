@@ -10,6 +10,7 @@ import { BookOpen, BookOpenCheck, CalendarDays, ChartColumn, ClipboardCheck, Gra
 import { useRouter } from '../lib/router';
 import { useDeputyKind, useFullAccess, type Role } from '../lib/role';
 import { IosBtn } from '../components/ui';
+import { IosCheckbox } from '../components/IosCheckbox';
 
 /** Home screen tools for staff. Admin: everything. Teacher: only their own subject's students and homework. */
 export function AdminHome({ role }: { role: Role }) {
@@ -147,7 +148,7 @@ export function AnnounceForm({ onDone, author = 'مدیر مدرسه', initial =
         <fieldset className="ann-classes">
           <legend>برای کدام کلاس‌ها؟</legend>
           <label className="ann-check">
-            <input type="checkbox" checked={allClasses} onChange={(e) => setAllClasses(e.target.checked)} />
+            <IosCheckbox checked={allClasses} onChange={(e) => setAllClasses(e.target.checked)} />
             <span>همهٔ کلاس‌ها</span>
           </label>
           {!allClasses && CLASS_GROUPS.map((g) => (
@@ -155,7 +156,7 @@ export function AnnounceForm({ onDone, author = 'مدیر مدرسه', initial =
               <span className="muted">پایهٔ {g.grade}</span>
               {g.codes.map((code) => (
                 <label key={code} className="ann-check">
-                  <input type="checkbox" checked={picked.includes(code)} onChange={() => toggleClass(code)} />
+                  <IosCheckbox checked={picked.includes(code)} onChange={() => toggleClass(code)} />
                   <span>کلاس {code}</span>
                 </label>
               ))}

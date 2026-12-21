@@ -19,6 +19,7 @@ import '../styles/admin.css';
 import '../styles/staff-forms.css';
 import { IosBtn } from '../components/ui';
 import { IosSelect } from '../components/IosSelect';
+import { IosCheckbox } from '../components/IosCheckbox';
 
 const WEEKDAYS = ['یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه', 'شنبه'];
 
@@ -188,7 +189,7 @@ export default function ExamsStaff(_: { route: Route }) {
                   <span className="staff-group-label">پایهٔ {g.grade}</span>
                   {g.codes.map((c) => (
                     <label key={c} className="staff-chip">
-                      <input type="checkbox" checked={classes.includes(c)} onChange={() => toggleClass(c)} />
+                      <IosCheckbox checked={classes.includes(c)} onChange={() => toggleClass(c)} />
                       {classLabel(c)}
                     </label>
                   ))}
