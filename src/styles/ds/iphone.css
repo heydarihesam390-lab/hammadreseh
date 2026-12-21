@@ -32,7 +32,7 @@
 }
 
 html[data-ds='iphone'] {
-  --font-sans: 'HM Persian', -apple-system, BlinkMacSystemFont, 'Vazirmatn Variable', 'Vazirmatn', system-ui, sans-serif;
+  --font-sans: 'SF Arabic', 'HM Persian', -apple-system, BlinkMacSystemFont, 'Vazirmatn Variable', 'Vazirmatn', system-ui, sans-serif;
   --ios-tab-h: 56px;
   --ios-tab-inset: 14px;
   --nav-bar-h: calc(var(--ios-tab-h) + var(--ios-tab-inset));
