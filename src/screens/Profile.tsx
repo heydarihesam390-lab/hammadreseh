@@ -24,6 +24,7 @@ import type { Route } from '../lib/router';
 import { useDesignSystem, useDsMeta } from '../ds';
 import { DesignSystemPicker } from '../ds/DesignSystemPicker';
 import { GlassTintSlider } from '../ds/GlassTintSlider';
+import { IosBtn } from '../components/ui';
 
 const ACCENTS: { id: Accent; label: string; color: string }[] = [
   { id: 'indigo', label: 'آبی نیلی', color: '#7f8ff0' },
@@ -120,9 +121,9 @@ export function ProfileScreen(_: { route: Route }) {
           <section className="card status-entry" aria-label="وضعیت من">
             <h2 className="t-title-m">وضعیت من</h2>
             <p className="muted">انضباطی و تحصیلی خودم</p>
-            <button type="button" className="btn btn-filled ripple" onClick={() => navigate('/status')}>
+            <IosBtn type="button" className="btn btn-filled ripple" onClick={() => navigate('/status')}>
               نمایش وضعیت من
-            </button>
+            </IosBtn>
           </section>
         )}
         <AvatarPicker open={avatarOpen} onClose={() => setAvatarOpen(false)} />
@@ -304,8 +305,8 @@ export function ProfileScreen(_: { route: Route }) {
         title="داده‌های نمایشی بازنشانی شود؟"
         actions={
           <>
-            <button type="button" className="btn btn-text ripple" onClick={() => setReset(false)}>انصراف</button>
-            <button
+            <IosBtn type="button" className="btn btn-text ripple" onClick={() => setReset(false)}>انصراف</IosBtn>
+            <IosBtn
               type="button"
               className="btn btn-text ripple"
               onClick={() => {
@@ -315,7 +316,7 @@ export function ProfileScreen(_: { route: Route }) {
               }}
             >
               بازنشانی
-            </button>
+            </IosBtn>
           </>
         }
       >

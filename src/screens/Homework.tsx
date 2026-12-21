@@ -16,6 +16,7 @@ import { haptic, setData } from '../lib/store';
 import { useRouter, type Route } from '../lib/router';
 import { useDesignSystem, useDsMeta } from '../ds';
 import { useMotionProfile } from '../ds/motion';
+import { IosBtn } from '../components/ui';
 
 type Filter = 'all' | 'pending' | 'done' | 'urgent';
 type Sort = 'due' | 'priority' | 'subject';
@@ -97,10 +98,10 @@ export function HomeworkScreen(_: { route: Route }) {
             <AdvisorTopButton />
             <IconButton icon={ArrowDownUp} label="مرتب‌سازی" ref={sortBtn} aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu(true)} />
             {win11 && (
-              <button type="button" className="btn btn-filled win-command-create" aria-label="افزودن یادآور شخصی" onClick={() => setCreate(true)}>
+              <IosBtn type="button" className="btn btn-filled win-command-create" aria-label="افزودن یادآور شخصی" onClick={() => setCreate(true)}>
                 <Plus aria-hidden />
                 <span>یادآور شخصی</span>
-              </button>
+              </IosBtn>
             )}
           </>
         }
@@ -342,8 +343,8 @@ function CreateTaskSheet({ open, onClose }: { open: boolean; onClose: () => void
       onDiscard={() => setTitle('')}
       footer={(requestClose) => (
         <div className="sheet-footer">
-          <button type="button" className="btn btn-text ripple" onClick={requestClose}>انصراف</button>
-          <button type="button" className="btn btn-filled ripple" disabled={!title.trim()} onClick={save}>ذخیره</button>
+          <IosBtn type="button" className="btn btn-text ripple" onClick={requestClose}>انصراف</IosBtn>
+          <IosBtn type="button" className="btn btn-filled ripple" disabled={!title.trim()} onClick={save}>ذخیره</IosBtn>
         </div>
       )}
     >

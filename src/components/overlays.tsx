@@ -16,6 +16,7 @@ import { useMotionProfile } from '../ds/motion';
 import { useDesignSystem, useDsMeta } from '../ds';
 import { WinTip } from './ui';
 import { GlisseDialog, GlisseSheet } from '../ds/glisseOverlays';
+import { IosBtn } from './ui';
 
 /* Keyboard-initiated actions do not animate (emil: keyboard users repeat them often).
    Tracks the last input device; pointer input re-enables motion. */
@@ -435,10 +436,10 @@ function Win11SidePanel({ open, onClose, title, children, headAction, footer, di
         title="تغییرات ذخیره‌نشده"
         actions={
           <>
-            <button type="button" className="btn btn-text" data-safe onClick={() => setConfirming(false)}>
+            <IosBtn type="button" className="btn btn-text" data-safe onClick={() => setConfirming(false)}>
               ادامهٔ ویرایش
-            </button>
-            <button
+            </IosBtn>
+            <IosBtn
               type="button"
               className="btn btn-filled"
               onClick={() => {
@@ -448,7 +449,7 @@ function Win11SidePanel({ open, onClose, title, children, headAction, footer, di
               }}
             >
               دورریختن تغییرات
-            </button>
+            </IosBtn>
           </>
         }
       >
@@ -745,7 +746,7 @@ export function SnackbarHost() {
           >
             <p>{snack.message}</p>
             {snack.action && (
-              <button
+              <IosBtn
                 type="button"
                 className="btn btn-text ripple"
                 onClick={() => {
@@ -754,7 +755,7 @@ export function SnackbarHost() {
                 }}
               >
                 {snack.action.label}
-              </button>
+              </IosBtn>
             )}
             {!snack.action && (
               <WinTip label={'بستن'}><button type="button" className="icon-btn ripple" aria-label="بستن" onClick={() => snackbar.dismiss()}>

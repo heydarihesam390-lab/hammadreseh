@@ -13,6 +13,7 @@ import { haptic, setData, useStore } from '../lib/store';
 import { useRouter, type Route } from '../lib/router';
 import { PRIORITY_LABEL } from './Homework';
 import { useMotionProfile } from '../ds/motion';
+import { IosBtn } from '../components/ui';
 
 export default function HomeworkDetail({ route }: { route: Route }) {
   const mp = useMotionProfile();
@@ -31,7 +32,7 @@ export default function HomeworkDetail({ route }: { route: Route }) {
     return (
       <div className="screen">
         <TopAppBar back title="تکلیف" />
-        <EmptyState icon={SearchX} title="این تکلیف پیدا نشد" body="ممکن است حذف شده باشد یا نشانی آن اشتباه باشد." action={<button className="btn btn-tonal ripple" onClick={back}>بازگشت</button>} />
+        <EmptyState icon={SearchX} title="این تکلیف پیدا نشد" body="ممکن است حذف شده باشد یا نشانی آن اشتباه باشد." action={<IosBtn className="btn btn-tonal ripple" onClick={back}>بازگشت</IosBtn>} />
       </div>
     );
   }
@@ -210,17 +211,17 @@ export default function HomeworkDetail({ route }: { route: Route }) {
                     <span className="t-body-s muted">فقط روی همین دستگاه • تحویل طبق روال کلاس</span>
                   </span>
                 </span>
-                <button type="button" className="btn btn-outlined ripple" onClick={() => setDone(false)}>
+                <IosBtn type="button" className="btn btn-outlined ripple" onClick={() => setDone(false)}>
                   <Undo2 aria-hidden />
                   برگرداندن
-                </button>
+                </IosBtn>
               </m.div>
             ) : (
               <m.div key="todo" className="hwd-todo" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.18 }}>
-                <button type="button" className="btn btn-filled btn-lg btn-block ripple" onClick={() => setDone(true)}>
+                <IosBtn type="button" className="btn btn-filled btn-lg btn-block ripple" onClick={() => setDone(true)}>
                   <Check aria-hidden />
                   علامت‌گذاری به‌عنوان انجام‌شده
-                </button>
+                </IosBtn>
                 <p className="t-body-s muted">وضعیت فقط روی این دستگاه ذخیره می‌شود و چیزی برای معلم ارسال نمی‌شود.</p>
               </m.div>
             )}
@@ -237,8 +238,8 @@ export default function HomeworkDetail({ route }: { route: Route }) {
         title="یادآور حذف شود؟"
         actions={
           <>
-            <button type="button" className="btn btn-text ripple" onClick={() => setConfirmDelete(false)}>انصراف</button>
-            <button
+            <IosBtn type="button" className="btn btn-text ripple" onClick={() => setConfirmDelete(false)}>انصراف</IosBtn>
+            <IosBtn
               type="button"
               className="btn btn-text ripple"
               onClick={() => {
@@ -249,7 +250,7 @@ export default function HomeworkDetail({ route }: { route: Route }) {
               }}
             >
               حذف
-            </button>
+            </IosBtn>
           </>
         }
       >
@@ -278,10 +279,10 @@ function AttachmentPreview({ open, onClose, a, subjectId, title }: { open: boole
       footer={
         <div className="sheet-footer">
           <p className="t-body-s muted sheet-footer-note">نمونهٔ نمایشی • فایل واقعی در این نسخه وجود ندارد.</p>
-          <button type="button" className="btn btn-tonal ripple" disabled>
+          <IosBtn type="button" className="btn btn-tonal ripple" disabled>
             <Download aria-hidden />
             دریافت
-          </button>
+          </IosBtn>
         </div>
       }
     >

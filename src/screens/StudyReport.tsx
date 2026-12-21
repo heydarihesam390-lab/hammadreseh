@@ -14,6 +14,7 @@ import {
   type DayHours, type StudyWeek,
 } from '../lib/studyReports';
 import '../styles/study-report.css';
+import { IosBtn } from '../components/ui';
 
 /** Subjects a student reports on (physical education is not reported). */
 export const REPORT_SUBJECTS = () => Object.values(SUBJECTS).filter((s) => s.id !== 'pe');
@@ -213,7 +214,7 @@ export default function StudyReportView() {
                           <option key={h} value={String(h)}>{hourLabel(h)}</option>
                         ))}
                       </select>
-                      <button
+                      <IosBtn
                         type="button"
                         className="btn btn-text study-remove"
                         onClick={() => removeRow(r.key)}
@@ -221,7 +222,7 @@ export default function StudyReportView() {
                         disabled={busy}
                       >
                         ✕
-                      </button>
+                      </IosBtn>
                     </li>
                   );
                 })}
@@ -230,9 +231,9 @@ export default function StudyReportView() {
 
             <div className="study-choices">
               {!noStudy && (
-                <button type="button" className="btn btn-tonal" onClick={addRow} disabled={busy}>
+                <IosBtn type="button" className="btn btn-tonal" onClick={addRow} disabled={busy}>
                   + اضافه کردن درسی دیگر
-                </button>
+                </IosBtn>
               )}
               <button
                 type="button"
@@ -249,9 +250,9 @@ export default function StudyReportView() {
               <span className="study-note">
                 {todays?.submitted ? 'گزارش امروز ثبت شده است.' : 'هنوز ارسال نشده.'}
               </span>
-              <button type="button" className="btn btn-filled" onClick={submit} disabled={busy}>
+              <IosBtn type="button" className="btn btn-filled" onClick={submit} disabled={busy}>
                 {todays?.submitted ? 'به‌روزرسانی و ارسال' : 'ارسال'}
-              </button>
+              </IosBtn>
             </div>
             <p className="study-note">{deadlineNote}</p>
           </>

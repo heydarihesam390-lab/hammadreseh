@@ -25,6 +25,7 @@ import { useDeputyKind } from '../lib/role';
 import { PERIOD_NAMES } from '../data/mock';
 import type { Route } from '../lib/router';
 import { CtxLi } from '../components/winContext';
+import { IosBtn } from '../components/ui';
 
 /**
  * Deputy panel.
@@ -102,9 +103,9 @@ function DeputyStudent({ student, kind, only, onBack }: { student: StudentListIt
 
   return (
     <Page title={student.fullName} subtitle={kindLabel(kind)}>
-      <button type="button" className="btn btn-sm" onClick={onBack} style={{ marginBottom: 8 }}>
+      <IosBtn type="button" className="btn btn-sm" onClick={onBack} style={{ marginBottom: 8 }}>
         بازگشت به فهرست
-      </button>
+      </IosBtn>
       <div className="admin-tabs" role="tablist" aria-label="بخش‌ها">
         {tabs.map((t) => (
           <button
@@ -211,7 +212,7 @@ function AttendancePanel({ studentId }: { studentId: string }) {
             ))}
           </select>
         </label>
-        <button type="button" className="btn btn-filled ripple" onClick={add}>ثبت</button>
+        <IosBtn type="button" className="btn btn-filled ripple" onClick={add}>ثبت</IosBtn>
       </div>
 
       <h3 className="admin-subject-title">سابقه</h3>
@@ -240,7 +241,7 @@ function AttendancePanel({ studentId }: { studentId: string }) {
                   <option key={k} value={k}>{ATT_LABEL[k]}</option>
                 ))}
               </select>
-              <button type="button" className="btn btn-sm" onClick={() => remove(r)}>حذف</button>
+              <IosBtn type="button" className="btn btn-sm" onClick={() => remove(r)}>حذف</IosBtn>
             </CtxLi>
           ))}
         </ul>
@@ -304,7 +305,7 @@ function PointsPanel({ studentId }: { studentId: string }) {
           <span>تاریخ</span>
           <input type="date" className="lg-input" value={draft.givenOn} onChange={(e) => setDraft({ ...draft, givenOn: e.target.value })} />
         </label>
-        <button type="button" className="btn btn-filled ripple" onClick={add}>ثبت</button>
+        <IosBtn type="button" className="btn btn-filled ripple" onClick={add}>ثبت</IosBtn>
       </div>
 
       <h3 className="admin-subject-title">سابقه</h3>
@@ -316,7 +317,7 @@ function PointsPanel({ studentId }: { studentId: string }) {
             <li key={r.id} className="admin-row">
               <span>{r.reason}</span>
               <span className="muted">{r.delta > 0 ? `+${r.delta}` : r.delta} • {r.givenOn}</span>
-              <button type="button" className="btn btn-sm" onClick={() => remove(r)}>حذف</button>
+              <IosBtn type="button" className="btn btn-sm" onClick={() => remove(r)}>حذف</IosBtn>
             </li>
           ))}
         </ul>

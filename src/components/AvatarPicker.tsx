@@ -3,6 +3,7 @@ import { LiquidPillTarget } from '../ds/LiquidPillTarget';
 import { Dialog, snackbar } from './overlays';
 import { AVATAR_PRESETS, imageFileToAvatar } from '../lib/avatar';
 import { setData, useData, type Avatar } from '../lib/store';
+import { IosBtn } from './ui';
 
 /** Choose the profile picture: a preset emoji or an image from the gallery. Saved with the student's data. */
 export function AvatarPicker({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -35,7 +36,7 @@ export function AvatarPicker({ open, onClose }: { open: boolean; onClose: () => 
       open={open}
       onClose={onClose}
       title="انتخاب آواتار"
-      actions={<button type="button" className="btn btn-text ripple" onClick={onClose}>بستن</button>}
+      actions={<IosBtn type="button" className="btn btn-text ripple" onClick={onClose}>بستن</IosBtn>}
     >
       <div className="avatar-picker">
         <div className="avatar-grid" aria-label="آواتارهای آماده">
@@ -63,9 +64,9 @@ export function AvatarPicker({ open, onClose }: { open: boolean; onClose: () => 
             انتخاب از گالری
           </label>
           {current && (
-            <button type="button" className="btn btn-text" onClick={() => choose(null)}>
+            <IosBtn type="button" className="btn btn-text" onClick={() => choose(null)}>
               حذف آواتار
-            </button>
+            </IosBtn>
           )}
         </div>
       </div>

@@ -8,6 +8,7 @@ import { SUBJECTS } from '../data/subjects';
 import { deleteHomework, dueParts, fetchHomeworkRows, saveHomework, type HomeworkInput, type HomeworkRecord } from '../lib/records';
 import { useRole, useTeacherSubject } from '../lib/role';
 import type { Route } from '../lib/router';
+import { IosBtn } from '../components/ui';
 
 /**
  * Homework editor for staff. The admin can post, edit and delete homework in every subject.
@@ -153,10 +154,10 @@ export default function AdminHomework(_: { route: Route }) {
               </div>
             </div>
             <div className="admin-row">
-              <button type="button" className="btn btn-filled ripple admin-save" disabled={busy} onClick={submit}>
+              <IosBtn type="button" className="btn btn-filled ripple admin-save" disabled={busy} onClick={submit}>
                 {busy ? 'در حال ذخیره…' : editingId ? 'ذخیرهٔ تغییرات' : 'ثبت تکلیف'}
-              </button>
-              {editingId && <button type="button" className="btn btn-text" onClick={reset}>انصراف</button>}
+              </IosBtn>
+              {editingId && <IosBtn type="button" className="btn btn-text" onClick={reset}>انصراف</IosBtn>}
             </div>
           </div>
         </section>
@@ -177,7 +178,7 @@ export default function AdminHomework(_: { route: Route }) {
                 <span className="admin-date">{PRIORITY_LABEL[r.priority]}</span>
                 {canEdit(r) && (
                   <>
-                    <button type="button" className="btn btn-text" onClick={() => startEdit(r)}>ویرایش</button>
+                    <IosBtn type="button" className="btn btn-text" onClick={() => startEdit(r)}>ویرایش</IosBtn>
                     <button type="button" className="admin-remove" onClick={() => remove(r)}>حذف</button>
                   </>
                 )}

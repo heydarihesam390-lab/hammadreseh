@@ -184,6 +184,30 @@ export function Avatar({ initials, color, size }: { initials: string; color: str
   );
 }
 
+/* ---------------- Button (class-based .btn markup) ----------------
+ * iPhone: Glisse Button. The btn-* classes become Glisse props: btn-filled is filled, btn-sm and btn-lg set the size,
+ * btn-text-danger is destructive, and btn-block spans the width. Other designs get the original <button> unchanged. */
+export const IosBtn = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLButtonElement>>(function IosBtn({ className = '', ...rest }, ref) {
+  const { family } = useDsMeta();
+  if (family !== 'apple') return <button ref={ref} className={className} {...rest} />;
+  const tokens = className.split(/\s+/).filter(Boolean);
+  const has = (t: string) => tokens.includes(t);
+  const keep = tokens.filter((t) => !(t === 'btn' || t.startsWith('btn-')));
+  if (has('btn-block')) keep.push('ios-btn-block');
+  const variant = has('btn-filled') ? 'filled' : 'glass';
+  const size = has('btn-sm') ? 'sm' : has('btn-lg') ? 'lg' : undefined;
+  return (
+    <GlisseButton
+      ref={ref}
+      variant={variant}
+      size={size}
+      destructive={has('btn-text-danger') || undefined}
+      className={keep.join(' ') || undefined}
+      {...rest}
+    />
+  );
+});
+
 /* ---------------- Filter chip ---------------- */
 
 export function FilterChip({ selected, onClick, children, count }: { selected: boolean; onClick: () => void; children: ReactNode; count?: number }) {

@@ -3,6 +3,7 @@ import '../styles/admin.css';
 import { FloatingSearch } from './FloatingSearch';
 import { CLASS_CODES, CLASS_GROUPS, classLabel, normalizeClass } from '../lib/classes';
 import { fa } from '../lib/format';
+import { IosBtn } from './ui';
 
 /**
  * Students grouped by class, for staff screens (admin, teachers, deputies).
@@ -101,9 +102,9 @@ export function ClassBrowser<T extends BrowsableStudent>({ students, searchId, o
   return (
     <>
       <div className="admin-class-head">
-        <button type="button" className="btn btn-text" onClick={() => setClassCode(null)}>
+        <IosBtn type="button" className="btn btn-text" onClick={() => setClassCode(null)}>
           همهٔ کلاس‌ها
-        </button>
+        </IosBtn>
         <h3 className="admin-subject-title">
           {title} • {fa(items.length)} دانش‌آموز
         </h3>

@@ -21,6 +21,7 @@ import {
 import { useFullAccess } from '../lib/role';
 import type { Route } from '../lib/router';
 import type { AttendanceRow } from '../lib/studentStatus';
+import { IosBtn } from '../components/ui';
 
 /**
  * Attendance for staff. Every screen starts with the class list, then the students of that class.
@@ -144,7 +145,7 @@ function TakeAttendance() {
   return (
     <>
       <div className="admin-class-head">
-        <button type="button" className="btn btn-text" onClick={() => setCls(null)}>همهٔ کلاس‌ها</button>
+        <IosBtn type="button" className="btn btn-text" onClick={() => setCls(null)}>همهٔ کلاس‌ها</IosBtn>
         <h3 className="admin-subject-title">{cls === NO_CLASS ? 'بدون کلاس' : classLabel(cls)}</h3>
       </div>
       <div className="lg-form admin-form" style={{ marginBottom: 12 }}>
@@ -213,12 +214,12 @@ function TakeAttendance() {
         ))}
       </ul>
       <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 12 }}>
-        <button type="button" className="btn btn-text" disabled={changed.length === 0 || busy} onClick={() => setDraft(initial)}>
+        <IosBtn type="button" className="btn btn-text" disabled={changed.length === 0 || busy} onClick={() => setDraft(initial)}>
           لغو تغییرات
-        </button>
-        <button type="button" className="btn btn-filled ripple" disabled={changed.length === 0 || busy} onClick={save}>
+        </IosBtn>
+        <IosBtn type="button" className="btn btn-filled ripple" disabled={changed.length === 0 || busy} onClick={save}>
           ذخیرهٔ حضور و غیاب
-        </button>
+        </IosBtn>
       </div>
     </>
   );
@@ -306,7 +307,7 @@ function ManageAttendance() {
   return (
     <>
       <div className="admin-class-head">
-        <button type="button" className="btn btn-text" onClick={() => { setCls(null); setStudentId(null); }}>همهٔ کلاس‌ها</button>
+        <IosBtn type="button" className="btn btn-text" onClick={() => { setCls(null); setStudentId(null); }}>همهٔ کلاس‌ها</IosBtn>
         <h3 className="admin-subject-title">{cls === NO_CLASS ? 'بدون کلاس' : classLabel(cls)}</h3>
       </div>
 
@@ -342,7 +343,7 @@ function ManageAttendance() {
                 <select className="lg-input att-kind" value={kindOf(r)} aria-label={`نوع ${dateFa(r.onDate)} ${PERIOD_NAMES[r.period] ?? ''}`} onChange={(e) => changeKind(r, e.target.value as Kind)}>
                   {KINDS.map((k) => <option key={k} value={k}>{KIND_LABEL[k]}</option>)}
                 </select>
-                <button type="button" className="btn btn-text" onClick={() => remove(r)} aria-label={`حذف ${dateFa(r.onDate)} ${PERIOD_NAMES[r.period] ?? ''}`}>حذف</button>
+                <IosBtn type="button" className="btn btn-text" onClick={() => remove(r)} aria-label={`حذف ${dateFa(r.onDate)} ${PERIOD_NAMES[r.period] ?? ''}`}>حذف</IosBtn>
               </li>
             ))}
           </ul>
@@ -355,7 +356,7 @@ function ManageAttendance() {
             <select className="lg-input att-kind" value={newKind} onChange={(e) => setNewKind(e.target.value as Kind)} aria-label="نوع">
               {KINDS.map((k) => <option key={k} value={k}>{KIND_LABEL[k]}</option>)}
             </select>
-            <button type="submit" className="btn btn-filled ripple">افزودن</button>
+            <IosBtn type="submit" className="btn btn-filled ripple">افزودن</IosBtn>
           </form>
         </section>
       )}

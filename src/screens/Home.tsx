@@ -25,6 +25,7 @@ import { promptInstall, useInstallState } from '../lib/pwa';
 import type { Route } from '../lib/router';
 import { useMotionProfile } from '../ds/motion';
 import { useDesignSystem } from '../ds';
+import { IosBtn } from '../components/ui';
 
 const ORDINALS = ['اول', 'دوم', 'سوم', 'چهارم', 'پنجم', 'ششم', 'هفتم', 'هشتم', 'نهم', 'دهم', 'یازدهم', 'دوازدهم'];
 
@@ -484,7 +485,7 @@ function InstallCard() {
         <p className="t-title-m">هم‌مدرسه را نصب کنید</p>
         <p className="t-body-m muted">اجرای سریع‌تر از صفحهٔ اصلی گوشی، تمام‌صفحه و حتی بدون اینترنت.</p>
         <div className="install-actions">
-          <button
+          <IosBtn
             type="button"
             className="btn btn-filled ripple"
             onClick={async () => {
@@ -494,10 +495,10 @@ function InstallCard() {
           >
             <Download aria-hidden />
             نصب
-          </button>
-          <button type="button" className="btn btn-text ripple" onClick={() => setPrefs({ installDismissed: true })}>
+          </IosBtn>
+          <IosBtn type="button" className="btn btn-text ripple" onClick={() => setPrefs({ installDismissed: true })}>
             بعداً
-          </button>
+          </IosBtn>
         </div>
       </div>
       <IconButton icon={X} label="بستن پیشنهاد نصب" onClick={() => setPrefs({ installDismissed: true })} className="install-close" />

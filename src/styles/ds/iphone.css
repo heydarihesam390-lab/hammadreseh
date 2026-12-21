@@ -1487,3 +1487,6 @@ html[data-ds='iphone'] .ds-glass-pill:active { filter: brightness(0.92); }
   min-width: 0;
 }
 .ios-tabbar[data-staff='true'][data-compact='true'] .ios-tabbar-glass { width: auto; }
+
+/* Glisse Button replacing the class-based .btn: full-width variant (btn-block). */
+.ios-btn-block { width: 100%; justify-content: center; }

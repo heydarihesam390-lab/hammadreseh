@@ -14,6 +14,7 @@ import { ArrowRight, ArrowUp, BookOpen, GraduationCap, Mic, Plus, Settings, Star
 import { LiquidPillTarget } from '../ds/LiquidPillTarget';
 import { useRouter, type Route } from '../lib/router';
 import '../styles/advisor.css';
+import { IosBtn } from '../components/ui';
 
 /**
  * «مشاور هم‌مدرسه»: a chat with the student's own advisor. The app builds an anonymous summary
@@ -272,9 +273,9 @@ export default function AdvisorScreen(_: { route: Route }) {
               disabled={!allowed || busy}
               onChange={(e) => setDraft(e.target.value)}
             />
-            <button type="submit" className="btn btn-filled ripple" disabled={!allowed || busy || draft.trim() === ''}>
+            <IosBtn type="submit" className="btn btn-filled ripple" disabled={!allowed || busy || draft.trim() === ''}>
               ارسال
-            </button>
+            </IosBtn>
           </form>
         </div>
       </div>

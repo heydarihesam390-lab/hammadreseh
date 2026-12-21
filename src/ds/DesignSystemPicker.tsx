@@ -5,6 +5,7 @@ import { ALL_DS, DS_META, chooseDesignSystem, deviceChooser, useDesignSystem, ty
 import { detectPlatform, type Detection } from './detect';
 import { MiniPreview } from './MiniPreview';
 import { useStore } from '../lib/store';
+import { IosBtn } from '../components/ui';
 
 /**
  * Settings control for the design language. Switching is instant and in place
@@ -86,10 +87,10 @@ export function DesignSystemPicker() {
           </>
         )}
       </p>
-      <button type="button" className="btn btn-filled ripple ds-picker-reopen ds-glass-pill" onClick={() => deviceChooser.open()}>
+      <IosBtn type="button" className="btn btn-filled ripple ds-picker-reopen ds-glass-pill" onClick={() => deviceChooser.open()}>
         <LiquidPillTarget />
         نمایش دوبارهٔ صفحهٔ انتخاب دستگاه
-      </button>
+      </IosBtn>
     </div>
   );
 }

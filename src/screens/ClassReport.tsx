@@ -6,6 +6,7 @@ import { classLabel, normalizeClass } from '../lib/classes';
 import { fa, faDateFull } from '../lib/format';
 import type { Route } from '../lib/router';
 import '../styles/class-report.css';
+import { IosBtn } from '../components/ui';
 
 /** Average on a 20-point scale: each grade is scaled to 20, then averaged over all grades of the student. */
 export function averageOf(grades: GradeRecord[]): number | null {
@@ -63,10 +64,10 @@ export default function ClassReport(_: { route: Route }) {
         {!loading && code && (
           <>
             <div className="class-report-bar no-print">
-              <button type="button" className="btn btn-sm" onClick={() => setCode(null)}>تغییر کلاس</button>
-              <button type="button" className="btn btn-filled" onClick={() => window.print()} disabled={rows.length === 0}>
+              <IosBtn type="button" className="btn btn-sm" onClick={() => setCode(null)}>تغییر کلاس</IosBtn>
+              <IosBtn type="button" className="btn btn-filled" onClick={() => window.print()} disabled={rows.length === 0}>
                 چاپ گزارش
-              </button>
+              </IosBtn>
             </div>
             <article className="print-sheet" aria-label="گزارش کلاس برای چاپ">
               <header className="print-head">

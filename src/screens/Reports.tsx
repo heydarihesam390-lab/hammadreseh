@@ -19,6 +19,7 @@ import { getState, haptic, setData, type StudyPlanItem } from '../lib/store';
 import type { Route } from '../lib/router';
 import { useDesignSystem, useDsMeta } from '../ds';
 import { useMotionProfile } from '../ds/motion';
+import { IosBtn } from '../components/ui';
 
 type Tab = 'plan' | 'log';
 
@@ -55,7 +56,7 @@ export default function Study(_: { route: Route }) {
             <AdvisorTopButton />
             <IconButton icon={Target} label="هدف روزانه" onClick={() => setGoalSheet(true)} />
             {win11 && (
-              <button
+              <IosBtn
                 type="button"
                 className="btn btn-filled win-command-create"
                 aria-label={tab === 'plan' ? 'افزودن جلسهٔ مطالعه به برنامه' : 'گزارش مطالعهٔ امروز'}
@@ -63,7 +64,7 @@ export default function Study(_: { route: Route }) {
               >
                 <Plus aria-hidden />
                 <span>{tab === 'plan' ? 'جلسهٔ تازه' : 'گزارش امروز'}</span>
-              </button>
+              </IosBtn>
             )}
           </>
         }
@@ -83,7 +84,7 @@ export default function Study(_: { route: Route }) {
           <div className="goal-banner">
             <Target aria-hidden size={20} />
             <p className="t-body-m">هنوز هدف روزانه‌ای تعیین نکرده‌اید. مقدارش کاملاً به انتخاب خودتان است.</p>
-            <button type="button" className="btn btn-tonal btn-sm ripple" onClick={() => setGoalSheet(true)}>تعیین هدف</button>
+            <IosBtn type="button" className="btn btn-tonal btn-sm ripple" onClick={() => setGoalSheet(true)}>تعیین هدف</IosBtn>
           </div>
         )}
         <AnimatePresence mode="wait" initial={false}>
@@ -261,13 +262,13 @@ function PlanSheet({ open, onClose, edit, defaultDay }: { open: boolean; onClose
       footer={(requestClose) => (
         <div className="sheet-footer">
           {edit && (
-            <button type="button" className="btn btn-text btn-text-danger ripple sheet-footer-start" onClick={remove}>
+            <IosBtn type="button" className="btn btn-text btn-text-danger ripple sheet-footer-start" onClick={remove}>
               <Trash2 aria-hidden />
               حذف
-            </button>
+            </IosBtn>
           )}
-          <button type="button" className="btn btn-text ripple" onClick={requestClose}>انصراف</button>
-          <button type="button" className="btn btn-filled ripple" onClick={save} disabled={!valid}>ذخیره</button>
+          <IosBtn type="button" className="btn btn-text ripple" onClick={requestClose}>انصراف</IosBtn>
+          <IosBtn type="button" className="btn btn-filled ripple" onClick={save} disabled={!valid}>ذخیره</IosBtn>
         </div>
       )}
     >
@@ -348,10 +349,10 @@ function GoalSheet({ open, goal, onClose }: { open: boolean; goal: number | null
       footer={
         <div className="sheet-footer">
           {goal !== null && (
-            <button type="button" className="btn btn-text btn-text-danger ripple sheet-footer-start" onClick={clear}>برداشتن هدف</button>
+            <IosBtn type="button" className="btn btn-text btn-text-danger ripple sheet-footer-start" onClick={clear}>برداشتن هدف</IosBtn>
           )}
-          <button type="button" className="btn btn-text ripple" onClick={onClose}>انصراف</button>
-          <button type="button" className="btn btn-filled ripple" onClick={save}>ذخیره</button>
+          <IosBtn type="button" className="btn btn-text ripple" onClick={onClose}>انصراف</IosBtn>
+          <IosBtn type="button" className="btn btn-filled ripple" onClick={save}>ذخیره</IosBtn>
         </div>
       }
     >

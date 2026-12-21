@@ -13,6 +13,7 @@ import { GradeKindPicker } from '../components/GradeKindPicker';
 import { GRADE_KIND_LABEL, isGradeKind, type GradeKind } from '../lib/gradeKinds';
 import { useFullAccess, useRole, useTeacherSubject } from '../lib/role';
 import type { Route } from '../lib/router';
+import { IosBtn } from '../components/ui';
 
 /**
  * Staff panel. The admin sees every student and every subject. A teacher sees every student but can only
@@ -128,7 +129,7 @@ function StudentEditor({ student, isAdmin, teacherSubject, only, onBack }: { stu
         {tab === 'grades' && <GradesPanel studentId={student.id} isAdmin={isAdmin} allowed={allowed} />}
         {tab === 'points' && <PointsPanel studentId={student.id} isAdmin={isAdmin} allowed={allowed} />}
         <div className="admin-footer">
-          <button type="button" className="btn btn-text" onClick={onBack}>بازگشت به فهرست</button>
+          <IosBtn type="button" className="btn btn-text" onClick={onBack}>بازگشت به فهرست</IosBtn>
         </div>
       </div>
     </div>
@@ -224,7 +225,7 @@ function GradesPanel({ studentId, isAdmin, allowed }: { studentId: string; isAdm
           <GlassInput id="ng-date" className="lg-input" type="date" dir="ltr" value={draft.givenOn} onChange={(e) => setDraft({ ...draft, givenOn: e.target.value })} />
         </div>
         <div className="admin-row">
-          <button type="button" className="btn btn-filled ripple admin-add-wide" onClick={add}>افزودن</button>
+          <IosBtn type="button" className="btn btn-filled ripple admin-add-wide" onClick={add}>افزودن</IosBtn>
         </div>
       </div>
       </>
@@ -280,7 +281,7 @@ function GradeRowItem({ row, isAdmin, allowed, onChanged }: { row: GradeRecord; 
         <span className="admin-reason">{subjectName(row.subjectId)} • {row.kind ? GRADE_KIND_LABEL[row.kind] : 'بدون نوع'}{row.title ? ` • ${row.title}` : ''}</span>
         <span className="admin-delta" dir="ltr">{row.score} / {row.max}</span>
         <span className="admin-date" dir="ltr">{row.givenOn}</span>
-        <button type="button" className="btn btn-text" disabled={busy} onClick={() => setEditing(true)}>ویرایش</button>
+        <IosBtn type="button" className="btn btn-text" disabled={busy} onClick={() => setEditing(true)}>ویرایش</IosBtn>
         <button type="button" className="admin-remove" disabled={busy} onClick={remove}>حذف</button>
       </div>
       {cm.menu}
@@ -306,8 +307,8 @@ function GradeRowItem({ row, isAdmin, allowed, onChanged }: { row: GradeRecord; 
         <GlassInput className="lg-input" type="date" dir="ltr" aria-label="تاریخ" value={v.givenOn} onChange={(e) => setV({ ...v, givenOn: e.target.value })} />
       </div>
       <div className="admin-row">
-        <button type="button" className="btn btn-filled ripple admin-add-wide" disabled={busy} onClick={save}>ذخیره</button>
-        <button type="button" className="btn btn-text" disabled={busy} onClick={() => setEditing(false)}>انصراف</button>
+        <IosBtn type="button" className="btn btn-filled ripple admin-add-wide" disabled={busy} onClick={save}>ذخیره</IosBtn>
+        <IosBtn type="button" className="btn btn-text" disabled={busy} onClick={() => setEditing(false)}>انصراف</IosBtn>
       </div>
     </div>
   );
@@ -429,7 +430,7 @@ function PointRowItem({ row, isAdmin, allowed, onChanged }: { row: PointRecord; 
         <span className="admin-delta">{row.delta > 0 ? `+${row.delta}` : row.delta}</span>
         <span className="admin-reason">{row.reason}{row.subjectId ? ` • ${subjectName(row.subjectId)}` : ''}</span>
         <span className="admin-date" dir="ltr">{row.givenOn}</span>
-        <button type="button" className="btn btn-text" disabled={busy} onClick={() => setEditing(true)}>ویرایش</button>
+        <IosBtn type="button" className="btn btn-text" disabled={busy} onClick={() => setEditing(true)}>ویرایش</IosBtn>
         <button type="button" className="admin-remove" disabled={busy} onClick={remove}>حذف</button>
       </div>
       {cm.menu}
@@ -453,7 +454,7 @@ function PointRowItem({ row, isAdmin, allowed, onChanged }: { row: PointRecord; 
         <GlassInput className="lg-input" type="text" aria-label="دلیل" value={v.reason} onChange={(e) => setV({ ...v, reason: e.target.value })} />
         <GlassInput className="lg-input" type="date" dir="ltr" aria-label="تاریخ" value={v.givenOn} onChange={(e) => setV({ ...v, givenOn: e.target.value })} />
         <button type="button" className="admin-add" disabled={busy} onClick={save}>ذخیره</button>
-        <button type="button" className="btn btn-text" disabled={busy} onClick={() => setEditing(false)}>انصراف</button>
+        <IosBtn type="button" className="btn btn-text" disabled={busy} onClick={() => setEditing(false)}>انصراف</IosBtn>
       </div>
     </div>
   );

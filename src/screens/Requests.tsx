@@ -16,6 +16,7 @@ import {
 import type { Route } from '../lib/router';
 import '../styles/admin.css';
 import '../styles/staff-forms.css';
+import { IosBtn } from '../components/ui';
 
 const STATUSES: RequestStatus[] = ['new', 'in_progress', 'answered', 'closed'];
 const CATEGORIES = Object.keys(CATEGORY_LABEL) as RequestCategory[];
@@ -61,7 +62,7 @@ export default function StudentRequests(_: { route: Route }) {
             <textarea className="lg-input" rows={4} maxLength={2000} value={body} onChange={(e) => setBody(e.target.value)} />
           </label>
           <div className="staff-actions">
-            <button type="button" className="btn btn-filled" disabled={busy} onClick={send}>ارسال درخواست</button>
+            <IosBtn type="button" className="btn btn-filled" disabled={busy} onClick={send}>ارسال درخواست</IosBtn>
           </div>
         </section>
 
@@ -150,7 +151,7 @@ export function StaffRequests(_: { route: Route }) {
                     <textarea className="lg-input" rows={2} maxLength={2000} value={d.reply} onChange={(e) => setDraft(r, { reply: e.target.value })} />
                   </label>
                   <div className="staff-actions">
-                    <button type="button" className="btn btn-sm" onClick={() => save(r)}>ذخیره</button>
+                    <IosBtn type="button" className="btn btn-sm" onClick={() => save(r)}>ذخیره</IosBtn>
                   </div>
                 </li>
               );

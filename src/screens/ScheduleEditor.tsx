@@ -8,6 +8,7 @@ import { WEEKDAYS } from '../lib/format';
 import { useDeputyKind, useRole } from '../lib/role';
 import type { Route } from '../lib/router';
 import '../styles/admin.css';
+import { IosBtn } from '../components/ui';
 
 /**
  * Weekly schedule editor (admin and education deputy). Each class has its own timetable: the user
@@ -136,9 +137,9 @@ export default function ScheduleEditorPage(_: { route: Route }) {
     <div className="screen">
       <TopAppBar back title={`ویرایش برنامهٔ ${classLabel(classCode)}`} />
       <div className="content narrow admin-page float-space schedule-editor">
-        <button type="button" className="btn btn-sm" onClick={leaveClass}>
+        <IosBtn type="button" className="btn btn-sm" onClick={leaveClass}>
           تغییر کلاس
-        </button>
+        </IosBtn>
         {draft.map((day, d) => (
           <section key={d} aria-label={WEEKDAYS[d]} className="schedule-edit-day">
             <h3 className="admin-subject-title">{WEEKDAYS[d]}</h3>
@@ -185,22 +186,22 @@ export default function ScheduleEditorPage(_: { route: Route }) {
                       />
                     </div>
                   )}
-                  <button type="button" className="btn btn-text" onClick={() => removeAt(d, i)}>
+                  <IosBtn type="button" className="btn btn-text" onClick={() => removeAt(d, i)}>
                     حذف زنگ
-                  </button>
+                  </IosBtn>
                 </div>
               ))}
             </div>
-            <button type="button" className="btn btn-sm" onClick={() => addAt(d)}>
+            <IosBtn type="button" className="btn btn-sm" onClick={() => addAt(d)}>
               افزودن زنگ
-            </button>
+            </IosBtn>
           </section>
         ))}
 
         <div className="schedule-edit-save">
-          <button type="button" className="btn btn-filled" onClick={save} disabled={!dirty || status === 'saving'}>
+          <IosBtn type="button" className="btn btn-filled" onClick={save} disabled={!dirty || status === 'saving'}>
             {status === 'saving' ? 'در حال ذخیره…' : 'ذخیرهٔ برنامه'}
-          </button>
+          </IosBtn>
           {status === 'saved' && <p className="muted" role="status">برنامه ذخیره شد.</p>}
           {status === 'error' && <p role="alert">برنامه ذخیره نشد. اتصال یا دسترسی را بررسی کنید.</p>}
         </div>

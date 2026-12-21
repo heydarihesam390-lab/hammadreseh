@@ -9,6 +9,7 @@ import { fa } from '../lib/format';
 import type { Route } from '../lib/router';
 import '../styles/admin.css';
 import '../styles/staff-forms.css';
+import { IosBtn } from '../components/ui';
 
 /** One section for announcements: write a new one, or review and edit the recorded ones. Admin and upbringing deputy. */
 export default function AdminAnnouncements(_: { route: Route }) {
@@ -71,8 +72,8 @@ export default function AdminAnnouncements(_: { route: Route }) {
                   <span className="staff-meta">{a.author} • {scope(a)} • {a.daysAgo === 0 ? 'امروز' : `${fa(a.daysAgo)} روز پیش`}</span>
                   <span className="staff-meta" style={{ whiteSpace: 'pre-wrap' }}>{a.summary}</span>
                   <div className="staff-actions">
-                    <button type="button" className="btn btn-sm" disabled={busy} onClick={() => startEdit(a)}>ویرایش</button>
-                    <button type="button" className="btn btn-sm" disabled={busy} onClick={() => remove(a)}>حذف</button>
+                    <IosBtn type="button" className="btn btn-sm" disabled={busy} onClick={() => startEdit(a)}>ویرایش</IosBtn>
+                    <IosBtn type="button" className="btn btn-sm" disabled={busy} onClick={() => remove(a)}>حذف</IosBtn>
                   </div>
                 </li>
               ))}
