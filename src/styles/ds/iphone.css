@@ -1582,8 +1582,3 @@ html[data-ds='iphone'] :is(button.qa, button.bento-tile, button.dp-day, button.p
 }
 
 
-/* A Combobox field grows as one unit when its toggle is pressed (Glisse's own press is on the field, not the small toggle). */
-html[data-ds='iphone'] .lg-combobox:has(.lg-combobox-toggle:active:not([disabled])) {
-  transform: scale(1.02);
-  transition: transform 240ms cubic-bezier(.2, .8, .2, 1);
-}
