@@ -217,7 +217,7 @@ export function FilterChip({ selected, onClick, children, count }: { selected: b
   // iPhone: Glisse Button. The selected chip is filled; the others are glass.
   if (family === 'apple') {
     return (
-      <GlisseButton variant={selected ? 'filled' : 'glass'} aria-pressed={selected} onClick={onClick}>
+      <GlisseButton variant={selected ? 'filled' : 'glass'} aria-pressed={selected} onClick={onClick} className="ios-filter-chip">
         {children}
         {count !== undefined && <span className="chip-count num">{fa(count)}</span>}
       </GlisseButton>
