@@ -1,4 +1,4 @@
-import { Button as GlisseButton, Glass } from 'glisse';
+import { Glass } from 'glisse';
 import { useAttendanceEvents } from '../lib/attendanceData';
 import { useMemo, useState } from 'react';
 import { AdminHome } from './AdminHome';
@@ -84,9 +84,9 @@ export function HomeScreen(_: { route: Route }) {
             <span className="t-title-m">هم‌مدرسه</span>
           </div>
           {ios ? (
-            <Glass className="top-bar-actions ios-glass-group">
-            <IconButton icon={Bell} label={unreadAnn ? `اطلاعیه‌ها، ${fa(unreadAnn)} مورد تازه` : 'اطلاعیه‌ها'} badge={unreadAnn || undefined} onClick={() => navigate('/announcements')} glass />
-            <GlisseButton variant="glass" aria-label="حساب کاربری" className="home-avatar-ios" onClick={() => navigate('/profile')} icon={<span className="avatar">{STUDENT.initials}</span>} />
+            <Glass interactive className="top-bar-actions ios-glass-group">
+            <IconButton glass={false} icon={Bell} label={unreadAnn ? `اطلاعیه‌ها، ${fa(unreadAnn)} مورد تازه` : 'اطلاعیه‌ها'} badge={unreadAnn || undefined} onClick={() => navigate('/announcements')} />
+            <button type="button" className="home-avatar-ios" aria-label="حساب کاربری" onClick={() => navigate('/profile')}><span className="avatar">{STUDENT.initials}</span></button>
             </Glass>
           ) : (
             <div className="top-bar-actions">

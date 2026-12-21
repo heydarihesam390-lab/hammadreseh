@@ -1529,7 +1529,7 @@ html[data-ds='iphone'] .ds-glass-pill:active { filter: brightness(0.92); }
 [data-ds='iphone'] .lg-input[data-focus-ring] { outline: none; }
 
 /* Segmented controls keep their natural segment widths (Glisse places the thumb from them) and sit at the row's start (right in RTL). */
-[data-ds='iphone'] .ios-glisse-group, [data-ds='iphone'] .ios-glisse-tabs { display: flex; justify-content: flex-end; width: 100%; }
+[data-ds='iphone'] .ios-glisse-group, [data-ds='iphone'] .ios-glisse-tabs { display: block; width: 100%; }
 
 /* The avatar in the home bar is a Glisse Button: it fills the same glass group as the bell. */
 [data-ds='iphone'] .home-avatar-ios .avatar { width: 30px; height: 30px; font-size: 0.75rem; display: grid; place-items: center; border-radius: 50%; }
@@ -1540,3 +1540,30 @@ html[data-ds='iphone'] .ds-glass-pill:active { filter: brightness(0.92); }
 }
 [data-ds='iphone'] .top-bar-actions .lg-button::before, [data-ds='iphone'] .top-bar-actions .lg-button::after,
 [data-ds='iphone'] .top-bar-actions .ios-glass-btn::before, [data-ds='iphone'] .top-bar-actions .ios-glass-btn::after { display: none; }
+
+/* Back buttons are circles on iPhone (the Glisse Button is 40x44 by default, which stretched them). */
+html[data-ds='iphone'] .top-bar .top-bar-back.ios-glass-btn,
+html[data-ds='iphone'] .top-bar-back.lg-button {
+  width: 44px !important; min-width: 44px !important; height: 44px !important; padding: 0 !important; aspect-ratio: 1 / 1; flex: none;
+}
+
+/* No focus line or ring anywhere on iPhone: Glisse's field outline, and the browser's focus outline on controls. */
+html[data-ds='iphone'] .lg-input[data-focus-ring],
+html[data-ds='iphone'] .lg-input:focus-within,
+html[data-ds='iphone'] .lg-input input:focus,
+html[data-ds='iphone'] input:focus, html[data-ds='iphone'] textarea:focus, html[data-ds='iphone'] select:focus,
+html[data-ds='iphone'] button:focus, html[data-ds='iphone'] button:focus-visible, html[data-ds='iphone'] [role='button']:focus-visible,
+html[data-ds='iphone'] a:focus-visible, html[data-ds='iphone'] [tabindex]:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+html[data-ds='iphone'] .lg-input[data-focus-ring] { --lg-ring: transparent; }
+
+/* Top-bar capsule: the whole glass responds as one; its contents have no glass of their own. */
+html[data-ds='iphone'] .top-bar-actions.ios-glass-group { display: inline-flex; align-items: center; gap: 0; padding: 4px; border-radius: 999px; }
+html[data-ds='iphone'] .top-bar-actions.ios-glass-group .icon-btn,
+html[data-ds='iphone'] .top-bar-actions.ios-glass-group .home-avatar-ios { background: transparent; box-shadow: none; }
+html[data-ds='iphone'] .home-avatar-ios { width: 40px; height: 40px; border: 0; padding: 0; border-radius: 50%; display: grid; place-items: center; background: transparent; cursor: pointer; }
+
+/* Textarea on iPhone: no resize grip (it drew a stray mark in the glass). */
+html[data-ds='iphone'] .ios-textarea-glass textarea, html[data-ds='iphone'] textarea.lg-input { resize: none; }

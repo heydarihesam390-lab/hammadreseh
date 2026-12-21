@@ -1,5 +1,5 @@
 import { Switch as FluentSwitch, Tab as FluentTab, TabList as FluentTabList, Tooltip } from '@fluentui/react-components';
-import { cloneElement, forwardRef, isValidElement, useEffect, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode, type ButtonHTMLAttributes } from 'react';
+import { cloneElement, forwardRef, isValidElement, useEffect, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode, type ButtonHTMLAttributes, type CSSProperties } from 'react';
 import { Button as GlisseButton, Glass, Progress as GlisseProgress, SegmentedControl } from 'glisse';
 import { Check, Ellipsis, EllipsisVertical } from '../ds/icons';
 import type { LucideIcon } from 'lucide-react';
@@ -233,6 +233,39 @@ export function FilterChip({ selected, onClick, children, count }: { selected: b
 
 /* ---------------- Connected button group (single select) ---------------- */
 
+
+/**
+ * iPhone segmented control. Glisse sizes each tab from `--lg-tab-width` (84px by default), so a row of
+ * tabs can be wider or narrower than the glass it sits in. This measures the row and gives every tab an
+ * equal share of it, so the glass, the thumb and the labels all line up.
+ */
+export function GlisseSegments<T extends string>({ label, items, value, onChange, wrapClass }: {
+  label: string; items: { value: T; label: string }[]; value: T; onChange: (v: T) => void; wrapClass: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [tab, setTab] = useState(0);
+  const count = items.length;
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const update = () => setTab(Math.max(40, Math.floor(el.clientWidth / Math.max(1, count))));
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [count]);
+  return (
+    <div ref={ref} dir="ltr" className={wrapClass} style={tab ? ({ '--lg-tab-width': `${tab}px` } as CSSProperties) : undefined}>
+      <SegmentedControl
+        aria-label={label}
+        items={[...items].reverse().map((o) => ({ value: o.value, label: o.label }))}
+        value={value}
+        onValueChange={(v) => onChange(v as T)}
+      />
+    </div>
+  );
+}
+
 export function ButtonGroup<T extends string>({
   value, onChange, options, label, compact,
 }: {
@@ -253,17 +286,13 @@ export function ButtonGroup<T extends string>({
     // iPhone: Glisse SegmentedControl. Glisse lays segments out LTR, so the options are reversed to keep the
     // first option on the right, as in the RTL app, and the control sits in an LTR wrapper.
     return (
-      <div dir="ltr" className="btn-group ios-glisse-group">
-        <SegmentedControl
-          aria-label={label}
-          items={[...options].reverse().map((o) => ({ value: o.value, label: o.label }))}
-          value={value}
-          onValueChange={(v) => {
-            if (v !== value) haptic(5);
-            onChange(v as T);
-          }}
-        />
-      </div>
+      <GlisseSegments
+        label={label}
+        wrapClass="btn-group ios-glisse-group"
+        items={options.map((o) => ({ value: o.value, label: o.label }))}
+        value={value}
+        onChange={onChange}
+      />
     );
   }
   return (
@@ -301,14 +330,13 @@ export function Tabs<T extends string>({ value, onChange, tabs, label }: { value
     // iPhone: Glisse SegmentedControl in an LTR wrapper, items reversed so the first tab stays on the right.
     // A segmented control sizes itself to the label, so long tab names are not cut off (TabBar has fixed-width tabs).
     return (
-      <div dir="ltr" className="ios-glisse-tabs">
-        <SegmentedControl
-          aria-label={label}
-          items={[...tabs].reverse().map((t) => ({ value: t.value, label: t.badge ? `${t.label} ${fa(t.badge)}` : t.label }))}
-          value={value}
-          onValueChange={(v) => onChange(v as T)}
-        />
-      </div>
+      <GlisseSegments
+        label={label}
+        wrapClass="ios-glisse-tabs"
+        items={tabs.map((t) => ({ value: t.value, label: t.badge ? `${t.label} ${fa(t.badge)}` : t.label }))}
+        value={value}
+        onChange={onChange}
+      />
     );
   }
   if (ds === 'windows-11') {

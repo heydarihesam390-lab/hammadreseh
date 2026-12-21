@@ -18,6 +18,8 @@ import '../styles/admin.css';
 import '../styles/staff-forms.css';
 import { IosBtn } from '../components/ui';
 import { IosSelect } from '../components/IosSelect';
+import { Combobox } from 'glisse';
+import { useDesignSystem } from '../ds';
 
 const STATUSES: RequestStatus[] = ['new', 'in_progress', 'answered', 'closed'];
 const CATEGORIES = Object.keys(CATEGORY_LABEL) as RequestCategory[];
@@ -25,6 +27,7 @@ const dateOf = (iso: string) => faDateFull(new Date(iso));
 
 /** Student: submit a request and follow its status. */
 export default function StudentRequests(_: { route: Route }) {
+  const ios = useDesignSystem() === 'iphone';
   const [list, setList] = useState<SupportRequest[] | null>(null);
   const [category, setCategory] = useState<RequestCategory>('education');
   const [body, setBody] = useState('');
@@ -54,9 +57,18 @@ export default function StudentRequests(_: { route: Route }) {
           <h2 className="staff-title">درخواست جدید</h2>
           <label className="staff-field">
             <span>موضوع</span>
-            <IosSelect className="lg-input" value={category} onChange={(e) => setCategory(e.target.value as RequestCategory)}>
-              {CATEGORIES.map((c) => <option key={c} value={c}>{CATEGORY_LABEL[c]}</option>)}
-            </IosSelect>
+            {ios ? (
+              <Combobox
+                items={CATEGORIES.map((c) => ({ value: c, label: CATEGORY_LABEL[c] }))}
+                value={category}
+                onValueChange={(v) => v && setCategory(v as RequestCategory)}
+                aria-label="موضوع"
+              />
+            ) : (
+              <IosSelect className="lg-input" value={category} onChange={(e) => setCategory(e.target.value as RequestCategory)}>
+                {CATEGORIES.map((c) => <option key={c} value={c}>{CATEGORY_LABEL[c]}</option>)}
+              </IosSelect>
+            )}
           </label>
           <label className="staff-field">
             <span>متن درخواست</span>
