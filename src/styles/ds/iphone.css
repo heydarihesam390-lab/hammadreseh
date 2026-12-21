@@ -1608,3 +1608,13 @@ html[data-ds='iphone'] :is(.ios-glass-group, .ios-glisse-group):has(button:activ
 html[data-ds='iphone'] :is(.ios-glass-group, .ios-glisse-group) {
   transition: transform 240ms cubic-bezier(.2, .8, .2, 1);
 }
+
+/* Dock tabs (Glisse TabBar): a press moves the whole tab (icon and label together). */
+html[data-ds='iphone'] .ios-tabbar .lg-tab,
+html[data-ds='iphone'] .lg-tab-bar .lg-tab {
+  transition: transform 220ms cubic-bezier(.2, .8, .2, 1);
+}
+html[data-ds='iphone'] .ios-tabbar .lg-tab:active,
+html[data-ds='iphone'] .lg-tab-bar .lg-tab:active {
+  transform: scale(0.92);
+}
