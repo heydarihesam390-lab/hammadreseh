@@ -243,8 +243,8 @@ export function IosNavBar({ title, subtitle, back, actions, primary, variant = '
             {title}
           </h1>
           <div className="ios-nav-side end">
-            {actions && <Glass className="ios-glass-group top-bar-actions">{actions}</Glass>}
-            {primary && <Glass className="ios-glass-group ios-glass-primary top-bar-actions">{primary}</Glass>}
+            {actions && <Glass interactive className="ios-glass-group top-bar-actions">{actions}</Glass>}
+            {primary && <Glass interactive className="ios-glass-group ios-glass-primary top-bar-actions">{primary}</Glass>}
           </div>
         </div>
       </header>
