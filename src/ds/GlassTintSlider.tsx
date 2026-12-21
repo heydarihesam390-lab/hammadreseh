@@ -19,7 +19,7 @@ export function GlassTintSlider() {
       <h2 className="settings-title" id="glass-title">شیشهٔ مایع</h2>
       <div className="list-group">
         <div className="list-item ios-glass-amount">
-          <span className="ios-range-end" aria-hidden>شفاف</span>
+          <span className="ios-range-end" aria-hidden>رنگی</span>
           <span className="ios-range-wrap" style={{ ['--v' as string]: v }}>
             <IosRange
               className="ios-range"
@@ -39,7 +39,7 @@ export function GlassTintSlider() {
               </span>
             </IosRange>
           </span>
-          <span className="ios-range-end" aria-hidden>رنگی</span>
+          <span className="ios-range-end" aria-hidden>شفاف</span>
         </div>
       </div>
       <p className="settings-note t-body-s" id="glass-note">

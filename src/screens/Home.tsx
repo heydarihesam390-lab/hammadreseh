@@ -1,3 +1,4 @@
+import { Button as GlisseButton, Glass } from 'glisse';
 import { useAttendanceEvents } from '../lib/attendanceData';
 import { useMemo, useState } from 'react';
 import { AdminHome } from './AdminHome';
@@ -39,6 +40,7 @@ function schoolWeek(now: Date) {
 /* ------------------------------------------------------------------ */
 
 export function HomeScreen(_: { route: Route }) {
+  const ios = useDesignSystem() === 'iphone';
   const now = useNow();
   const { navigate } = useRouter();
   const scrolled = useScrolled(8);
@@ -81,12 +83,19 @@ export function HomeScreen(_: { route: Route }) {
             <BrandMark size={36} />
             <span className="t-title-m">هم‌مدرسه</span>
           </div>
-          <div className="top-bar-actions">
+          {ios ? (
+            <Glass className="top-bar-actions ios-glass-group">
+            <IconButton icon={Bell} label={unreadAnn ? `اطلاعیه‌ها، ${fa(unreadAnn)} مورد تازه` : 'اطلاعیه‌ها'} badge={unreadAnn || undefined} onClick={() => navigate('/announcements')} glass />
+            <GlisseButton variant="glass" aria-label="حساب کاربری" className="home-avatar-ios" onClick={() => navigate('/profile')} icon={<span className="avatar">{STUDENT.initials}</span>} />
+            </Glass>
+          ) : (
+            <div className="top-bar-actions">
             <IconButton icon={Bell} label={unreadAnn ? `اطلاعیه‌ها، ${fa(unreadAnn)} مورد تازه` : 'اطلاعیه‌ها'} badge={unreadAnn || undefined} onClick={() => navigate('/announcements')} glass />
             <button type="button" className="home-avatar ripple" aria-label="حساب کاربری" onClick={() => navigate('/profile')}>
               <span className="avatar">{STUDENT.initials}</span>
             </button>
-          </div>
+            </div>
+          )}
         </div>
       </header>
 

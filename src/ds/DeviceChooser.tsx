@@ -130,7 +130,7 @@ export function DeviceChooser({ firstRun = false }: { firstRun?: boolean }) {
               </h1>
               <p className="chooser-lead">ظاهر و رفتار برنامه با دستگاه شما هماهنگ می‌شود. همهٔ امکانات و داده‌ها در هر حالت یکسان‌اند.</p>
               <div className="device-grid">
-                <DeviceCard kind="desktop" icon={<Laptop aria-hidden />} title="کامپیوتر و لپ‌تاپ" sub="Windows 11 یا Windows 10" suggested={det?.device === 'desktop'} selected={device === 'desktop'} onClick={() => goDevice('desktop')} />
+                <DeviceCard kind="desktop" icon={<Laptop aria-hidden />} title="کامپیوتر و لپ‌تاپ" sub="Windows 11" suggested={det?.device === 'desktop'} selected={device === 'desktop'} onClick={() => goDevice('desktop')} />
                 <DeviceCard kind="mobile" icon={<Smartphone aria-hidden />} title="گوشی موبایل" sub="Android یا iPhone" suggested={det?.device === 'mobile'} selected={device === 'mobile'} onClick={() => goDevice('mobile')} />
               </div>
               {det && (

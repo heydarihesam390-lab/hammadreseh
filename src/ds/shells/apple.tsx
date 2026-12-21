@@ -9,6 +9,7 @@ import { destinationsFor, isStaffDock, DestBadge, a11yLabel, useBadges, BrandMar
 import { useRole } from '../../lib/role';
 import type { TopAppBarProps } from '../../components/shell';
 import { Button as GlisseButton, Glass, TabBar } from 'glisse';
+import { GLISSE_SPEED, kickGlisseTempo } from '../glisseSpeed';
 
 /**
  * iPhone shell — inspired by iOS 26 "Liquid Glass".
@@ -214,7 +215,7 @@ function IosTabBar({ hidden }: { hidden: boolean }) {
   return (
     <nav className="ios-tabbar" aria-label="ناوبری اصلی" data-hidden={hidden} aria-hidden={hidden} data-compact={compact} data-staff={staff} {...(hidden ? { inert: '' as unknown as boolean } : {})}>
       <div dir="ltr">
-        <TabBar items={items} value={route.tab} onValueChange={(id) => selectTab(id as TabId)} />
+        <TabBar items={items} value={route.tab} onValueChange={(id) => { kickGlisseTempo(GLISSE_SPEED.dock); selectTab(id as TabId); }} />
       </div>
     </nav>
   );

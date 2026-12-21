@@ -1,5 +1,6 @@
 import { Switch } from 'glisse';
 import { haptic } from '../lib/store';
+import { GLISSE_SPEED, GlisseTempo } from './glisseSpeed';
 
 /**
  * iPhone toggle: Glisse `Switch` (Liquid Glass). It renders a button with role="switch", so keyboard
@@ -9,6 +10,7 @@ import { haptic } from '../lib/store';
 export function IosLgSwitch({ checked, onChange, label, id }: { checked: boolean; onChange: (v: boolean) => void; label: string; id?: string }) {
   return (
     <span className="ios-lg-switch-wrap" onClick={(e) => e.stopPropagation()}>
+      <GlisseTempo value={GLISSE_SPEED.switch} />
       <Switch
         id={id}
         checked={checked}
@@ -19,6 +21,7 @@ export function IosLgSwitch({ checked, onChange, label, id }: { checked: boolean
           onChange(v);
         }}
       />
+      <GlisseTempo value={GLISSE_SPEED.default} />
     </span>
   );
 }

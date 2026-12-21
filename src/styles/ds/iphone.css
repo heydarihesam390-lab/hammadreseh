@@ -1321,7 +1321,6 @@ html[data-ds='iphone'] {
 }
 
 /* Device-picker reopen button: neutral Apple-style fill, not the accent tint. iPhone only. */
-[data-ds='iphone'] .ds-picker-reopen { background: var(--ios-fill); color: var(--md-sys-on-surface); box-shadow: none; }
 
 
 /* ---- Selected pill glass (theme and text size only: ButtonGroup with glass) ---------------------
@@ -1359,7 +1358,6 @@ html[data-ds='iphone'] {
 }
 
 /* ---- Device-selection re-show button: normal (neutral) style, not accent-coloured ---------------- */
-[data-ds='iphone'] .ds-picker-reopen { background: var(--ios-fill); color: var(--ios-on-surface); box-shadow: none; }
 
 /* Dock tab: compress while pressed (Apple tab-bar press feedback). */
 html[data-ds='iphone'] .ios-tab .ios-tab-inner { transition: transform 260ms var(--ios-ease, ease-out); }
@@ -1526,3 +1524,19 @@ html[data-ds='iphone'] .ds-glass-pill:active { filter: brightness(0.92); }
 
 /* Advisor input on iPhone: the form is a plain wrapper; the Glisse Glass carries the .advisor-capsule layout. */
 [data-ds='iphone'] .advisor-capsule-form { display: block; width: 100%; margin: 0; padding: 0; background: none; box-shadow: none; border: 0; }
+
+/* Glisse focus ring on text fields: removed on iPhone (no blue outline around the box). */
+[data-ds='iphone'] .lg-input[data-focus-ring] { outline: none; }
+
+/* Segmented controls keep their natural segment widths (Glisse places the thumb from them) and sit at the row's start (right in RTL). */
+[data-ds='iphone'] .ios-glisse-group, [data-ds='iphone'] .ios-glisse-tabs { display: flex; justify-content: flex-end; width: 100%; }
+
+/* The avatar in the home bar is a Glisse Button: it fills the same glass group as the bell. */
+[data-ds='iphone'] .home-avatar-ios .avatar { width: 30px; height: 30px; font-size: 0.75rem; display: grid; place-items: center; border-radius: 50%; }
+
+/* One glass group for the home bar: the bell and the avatar sit inside the group's single glass, without their own surfaces. */
+[data-ds='iphone'] .top-bar-actions .lg-button, [data-ds='iphone'] .top-bar-actions .ios-glass-btn, [data-ds='iphone'] .top-bar-actions .icon-btn {
+  background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+[data-ds='iphone'] .top-bar-actions .lg-button::before, [data-ds='iphone'] .top-bar-actions .lg-button::after,
+[data-ds='iphone'] .top-bar-actions .ios-glass-btn::before, [data-ds='iphone'] .top-bar-actions .ios-glass-btn::after { display: none; }

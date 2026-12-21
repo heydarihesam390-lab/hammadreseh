@@ -73,14 +73,14 @@ export const DS_META: Record<DesignSystem, DsMeta> = {
  * definitions, tokens and stylesheets stay in the project so work can resume.
  * A previously saved hidden choice is treated as "no choice" (chooser shows again).
  */
-export const HIDDEN_DS: DesignSystem[] = ['samsung'];
+export const HIDDEN_DS: DesignSystem[] = ['samsung', 'windows-10'];
 
 export const DS_BY_DEVICE: Record<DeviceKind, DesignSystem[]> = {
-  desktop: ['windows-11', 'windows-10'],
+  desktop: ['windows-11'],
   mobile: ['android', 'iphone'],
 };
 
-export const ALL_DS: DesignSystem[] = ['windows-11', 'windows-10', 'android', 'iphone'];
+export const ALL_DS: DesignSystem[] = ['windows-11', 'android', 'iphone'];
 
 export function isDesignSystem(v: unknown): v is DesignSystem {
   return typeof v === 'string' && (ALL_DS as string[]).includes(v);

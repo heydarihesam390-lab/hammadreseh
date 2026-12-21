@@ -150,7 +150,7 @@ let state: State = {
 };
 state.prefs.notify = { ...defaultPrefs.notify, ...state.prefs.notify };
 // Guard against unknown/corrupted values: an invalid design system means "ask again".
-if (!isDesignSystem(state.prefs.designSystem)) state.prefs.designSystem = null;
+if (!isDesignSystem(state.prefs.designSystem) || state.prefs.designSystem === 'windows-10') state.prefs.designSystem = null;
 if (typeof state.prefs.glassTint !== 'number' || !(state.prefs.glassTint >= 0 && state.prefs.glassTint <= 1)) state.prefs.glassTint = 0.5;
 if (typeof state.prefs.winPaneExpanded !== 'boolean') state.prefs.winPaneExpanded = null;
 if (typeof state.prefs.winRailLabels !== 'boolean') state.prefs.winRailLabels = null;

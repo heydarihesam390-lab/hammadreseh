@@ -1,8 +1,8 @@
 diff --git a/node_modules/glisse/dist/index.js b/node_modules/glisse/dist/index.js
-index 712cbef..98c71fe 100644
+index 712cbef..6f870dd 100644
 --- a/node_modules/glisse/dist/index.js
 +++ b/node_modules/glisse/dist/index.js
-@@ -86,13 +86,16 @@ function tick$2(time) {
+@@ -86,13 +86,19 @@ function tick$2(time) {
  function prefersReducedMotion() {
  	return matchMedia("(prefers-reduced-motion: reduce)").matches;
  }
@@ -10,25 +10,28 @@ index 712cbef..98c71fe 100644
 +   keeps the same curve and slows it by 1/T. Change T here (and in the patch) to tune the whole library. */
 +const GLISSE_TEMPO = 0.6;
  function createSpring(value, stiffness, damping, paint) {
++	// hammadreseh: each spring takes the speed in force when it is created (globalThis.__glisseTempo), so parts can differ.
++	const tempo = globalThis.__glisseTempo ?? GLISSE_TEMPO;
  	const s = {
  		value,
  		target: value,
  		velocity: 0,
 -		stiffness,
 -		damping,
-+		stiffness: stiffness * GLISSE_TEMPO * GLISSE_TEMPO,
-+		damping: damping * GLISSE_TEMPO,
++		tempo,
++		stiffness: stiffness * tempo * tempo,
++		damping: damping * tempo,
  		paint
  	};
  	return {
-@@ -115,8 +118,8 @@ function createSpring(value, stiffness, damping, paint) {
+@@ -115,8 +121,8 @@ function createSpring(value, stiffness, damping, paint) {
  			}
  		},
  		tune(nextStiffness, nextDamping) {
 -			s.stiffness = nextStiffness;
 -			s.damping = nextDamping;
-+			s.stiffness = nextStiffness * GLISSE_TEMPO * GLISSE_TEMPO;
-+			s.damping = nextDamping * GLISSE_TEMPO;
++			s.stiffness = nextStiffness * s.tempo * s.tempo;
++			s.damping = nextDamping * s.tempo;
  		},
  		stop: () => {
  			moving.delete(s);
