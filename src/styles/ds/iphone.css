@@ -1584,3 +1584,18 @@ html[data-ds='iphone'] :is(button.qa, button.bento-tile, button.dp-day, button.p
 html[data-ds='iphone'] :is(button.qa, button.bento-tile, button.dp-day, button.pc-head, button.cal-day, button.btn-text, button.tile):active {
   transform: scale(0.96);
 }
+
+/* Every plain (non-Glisse) button on iPhone responds to a press as a whole: the button itself eases down, then back.
+   Glisse controls already have their own press (glass grows, flexes); they are excluded here. */
+html[data-ds='iphone'] button:not([class*='lg-']):not([disabled]),
+html[data-ds='iphone'] [role='button']:not([class*='lg-']):not([aria-disabled='true']) {
+  transition: transform 240ms cubic-bezier(.2, .8, .2, 1), background-color 200ms ease, opacity 200ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+html[data-ds='iphone'] button:not([class*='lg-']):not([disabled]):active,
+html[data-ds='iphone'] [role='button']:not([class*='lg-']):not([aria-disabled='true']):active {
+  transform: scale(0.96);
+}
+/* Rows that are buttons (settings, profile) also ease down on press, with their own highlight. */
+html[data-ds='iphone'] .list-item:is(button, a):not([disabled]) { transition: transform 240ms cubic-bezier(.2, .8, .2, 1), background-color 200ms ease; }
+html[data-ds='iphone'] .list-item:is(button, a):not([disabled]):active { transform: scale(0.985); }

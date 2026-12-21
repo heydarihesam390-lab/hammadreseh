@@ -716,7 +716,7 @@ html[dir='rtl'] { --sw-dir: -1; }
 
 /* Stagger: list rows enter in sequence (30-80ms apart). Decorative only; never blocks input. */
 @keyframes stagger-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-.list-group > *, .admin-list > *, .assess-list > *, .grade-list > * { animation: stagger-in var(--dur-short4) cubic-bezier(0.23, 1, 0.32, 1) both; }
+.list-group > *, .admin-list > *, .assess-list > *, .grade-list > * { animation: stagger-in var(--dur-short4) cubic-bezier(0.23, 1, 0.32, 1) backwards; }
 .list-group > *:nth-child(2), .admin-list > *:nth-child(2), .assess-list > *:nth-child(2), .grade-list > *:nth-child(2) { animation-delay: 40ms; }
 .list-group > *:nth-child(3), .admin-list > *:nth-child(3), .assess-list > *:nth-child(3), .grade-list > *:nth-child(3) { animation-delay: 80ms; }
 .list-group > *:nth-child(n+4), .admin-list > *:nth-child(n+4), .assess-list > *:nth-child(n+4), .grade-list > *:nth-child(n+4) { animation-delay: 120ms; }
