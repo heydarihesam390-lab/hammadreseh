@@ -1,3 +1,5 @@
+import { IosMenu } from '../components/IosMenu';
+import { useDsMeta } from '../ds';
 import { useRef, useState } from 'react';
 import { AnimatePresence, m } from 'motion/react';
 import { EllipsisVertical, CalendarClock, CalendarPlus, UserRound, FileText, ImageIcon, Download, Check, Undo2, Trash2, SearchX, Flag, Eye } from '../ds/icons';
@@ -59,6 +61,7 @@ export default function HomeworkDetail({ route }: { route: Route }) {
     }
   };
 
+  const ios = useDsMeta().family === 'apple';
   const menuItems = [
     h.done
       ? { label: 'علامت انجام‌نشده', icon: Undo2, onSelect: () => setDone(false) }
@@ -71,9 +74,9 @@ export default function HomeworkDetail({ route }: { route: Route }) {
       <TopAppBar
         back
         title={s.name}
-        actions={<IconButton ref={menuBtn} icon={EllipsisVertical} label="گزینه‌های بیشتر" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu(true)} />}
+        actions={ios ? <IosMenu label="گزینه‌های تکلیف" items={menuItems} /> : <IconButton ref={menuBtn} icon={EllipsisVertical} label="گزینه‌های بیشتر" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu(true)} />}
       />
-      <Menu open={menu} onClose={() => setMenu(false)} anchor={menuBtn} items={menuItems} label="گزینه‌های تکلیف" />
+      {!ios && <Menu open={menu} onClose={() => setMenu(false)} anchor={menuBtn} items={menuItems} label="گزینه‌های تکلیف" />}
 
       <div className="content narrow">
         <header className="hwd-hero">

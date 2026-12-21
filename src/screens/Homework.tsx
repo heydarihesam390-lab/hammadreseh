@@ -1,3 +1,4 @@
+import { IosMenu } from '../components/IosMenu';
 import { useMemo, useRef, useState } from 'react';
 import { AdvisorTopButton } from '../components/AdvisorTopButton';
 import { AnimatePresence, m } from 'motion/react';
@@ -57,6 +58,11 @@ export function HomeworkScreen(_: { route: Route }) {
   const sortBtn = useRef<HTMLButtonElement>(null);
   const collapsed = useScrollingDown();
   const ios = useDsMeta().family === 'apple';
+  const sortItems = [
+    { label: `بر اساس مهلت${sort === 'due' ? ' ✓' : ''}`, icon: CalendarClock, onSelect: () => setSort('due') },
+    { label: `بر اساس اولویت${sort === 'priority' ? ' ✓' : ''}`, icon: Flag, onSelect: () => setSort('priority') },
+    { label: `بر اساس درس${sort === 'subject' ? ' ✓' : ''}`, icon: BookMarked, onSelect: () => setSort('subject') },
+  ];
   // Windows 11: the create action is a Fluent accent button in the command bar; no floating action button.
   const win11 = useDesignSystem() === 'windows-11';
 
@@ -96,7 +102,7 @@ export function HomeworkScreen(_: { route: Route }) {
         actions={
           <>
             <AdvisorTopButton />
-            <IconButton icon={ArrowDownUp} label="مرتب‌سازی" ref={sortBtn} aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu(true)} />
+            {ios ? <IosMenu label="مرتب‌سازی تکالیف" icon={<ArrowDownUp aria-hidden />} items={sortItems} /> : <IconButton icon={ArrowDownUp} label="مرتب‌سازی" ref={sortBtn} aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu(true)} />}
             {win11 && (
               <IosBtn type="button" className="btn btn-filled win-command-create" aria-label="افزودن یادآور شخصی" onClick={() => setCreate(true)}>
                 <Plus aria-hidden />
@@ -108,17 +114,15 @@ export function HomeworkScreen(_: { route: Route }) {
         /* iPhone: the add action lives in the navigation bar (no floating action button on iOS). */
         primary={ios && <IconButton icon={Plus} label="افزودن یادآور شخصی" onClick={() => setCreate(true)} />}
       />
-      <Menu
-        open={menu}
-        onClose={() => setMenu(false)}
-        anchor={sortBtn}
-        label="مرتب‌سازی تکالیف"
-        items={[
-          { label: `بر اساس مهلت${sort === 'due' ? ' ✓' : ''}`, icon: CalendarClock, onSelect: () => setSort('due') },
-          { label: `بر اساس اولویت${sort === 'priority' ? ' ✓' : ''}`, icon: Flag, onSelect: () => setSort('priority') },
-          { label: `بر اساس درس${sort === 'subject' ? ' ✓' : ''}`, icon: BookMarked, onSelect: () => setSort('subject') },
-        ]}
-      />
+      {!ios && (
+        <Menu
+          open={menu}
+          onClose={() => setMenu(false)}
+          anchor={sortBtn}
+          label="مرتب‌سازی تکالیف"
+          items={sortItems}
+        />
+      )}
       <div className="content narrow">
         <div className="chip-row" role="group" aria-label="فیلتر تکالیف">
           <FilterChip selected={filter === 'pending'} onClick={() => setFilter('pending')} count={pending.length}>در انتظار</FilterChip>
