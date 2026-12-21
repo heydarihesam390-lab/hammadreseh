@@ -89,7 +89,7 @@
 .nav-item[aria-current='page'] .nav-indicator { color: var(--md-sys-on-secondary-container); }
 .nav-item[aria-current='page'] .nav-indicator::after { transform: scaleX(1); opacity: 1; }
 .nav-item[aria-current='page'] .nav-label { font-weight: 750; }
-.nav-item:active .nav-indicator svg { transform: scale(0.88); }
+html:not([data-ds='iphone']) .nav-item:active .nav-indicator svg { transform: scale(0.88); }
 /* state layer sits on the indicator, Android-style */
 .nav-item .nav-indicator.ripple::before { z-index: 0; }
 

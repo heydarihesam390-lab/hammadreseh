@@ -68,7 +68,7 @@ export function DesignSystemPicker() {
               className="ds-option"
               onClick={() => pick(id)}
             >
-              {ios ? <Glass className="ios-card-glass ds-option-glass">
+              {ios ? <Glass interactive className="ios-card-glass ds-option-glass">
               <span className="ds-option-preview">
                 <MiniPreview ds={id} />
               </span>

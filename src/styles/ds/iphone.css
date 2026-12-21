@@ -444,12 +444,12 @@ html[data-ds='iphone'] .ios-tabbar[data-lgl='on'] .ios-tabbar-glass {
 
 /* ---------- Controls ---------- */
 [data-ds='iphone'] .icon-btn { color: var(--ios-primary); background: transparent; transition: opacity 120ms linear; }
-[data-ds='iphone'] .icon-btn:active { opacity: 0.4; }
+
 [data-ds='iphone'] .icon-btn.filled { background: var(--ios-primary); color: var(--ios-on-primary); }
 [data-ds='iphone'] .icon-btn.tonal { background: var(--ios-fill); color: var(--ios-primary); }
 
 [data-ds='iphone'] .btn { min-height: 44px; border-radius: var(--ios-r-capsule); font: var(--type-title-m); transition: opacity 120ms linear, transform 140ms ease-out; padding-inline: 20px; }
-[data-ds='iphone'] .btn:active:not([disabled]) { opacity: 0.6; border-radius: var(--ios-r-capsule); }
+[data-ds='iphone'] .btn:active:not([disabled]) { border-radius: var(--ios-r-capsule); }
 [data-ds='iphone'] .btn-filled { background: var(--ios-primary); color: var(--ios-on-primary); box-shadow: none; }
 /* Disabled: grey fill + tertiary label, so a Save that can't be used yet looks unavailable
    (previously the filled style above out-ranked components.css's .btn[disabled]). */
@@ -737,9 +737,9 @@ html[data-ds='iphone'] .tab[aria-selected='true'] .badge { color: var(--ios-on-s
 html[data-ds='iphone'] .tab .tab-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* Switch / slider thumb while pressed: grows and turns to glass (see Controls). */
-html[data-ds='iphone'] .switch[aria-checked='true']:active .switch-handle { transform: translateY(-50%) translateX(calc(var(--sw-dir) * 22px)) scale(1.35); }
+html[data-ds='iphone'] .switch[aria-checked='true']:active .switch-handle { transform: translateY(-50%) translateX(calc(var(--sw-dir) * 22px)); }
 html[data-ds='iphone'] .switch:active .switch-handle {
-  transform: translateY(-50%) scale(1.35);
+  transform: translateY(-50%);
   background: rgb(255 255 255 / 0.42);
   -webkit-backdrop-filter: blur(4px) saturate(1.8);
   backdrop-filter: blur(4px) saturate(1.8);
@@ -861,7 +861,7 @@ html[data-ds='iphone'] .qa-tertiary { --qa-bg: var(--ios-c-green); --qa-fg: #fff
 html[data-ds='iphone'] .qa-secondary { --qa-bg: var(--ios-c-indigo); --qa-fg: #fff; }
 html[data-ds='iphone'] .qa-warning { --qa-bg: var(--ios-c-orange); --qa-fg: #fff; }
 html[data-ds='iphone'] .qa-shape { transition: opacity 120ms linear; }
-html[data-ds='iphone'] .qa:active .qa-shape { transform: none; opacity: 0.55; }@media (hover: hover) and (pointer: fine) {
+@media (hover: hover) and (pointer: fine) {
 html[data-ds='iphone'] .qa:hover .qa-shape { transform: none; }
 }
 html[data-ds='iphone'] .qa .t-label-m { color: var(--ios-on-surface); }
@@ -1108,7 +1108,7 @@ html[data-ds='iphone'] .thread-screen .top-bar-row { padding-inline: 12px; }
 html[data-ds='iphone'] .quick-actions { gap: 8px; }
 html[data-ds='iphone'] .quick-actions .qa { justify-content: center; min-height: 44px; padding: 10px 4px; border-radius: 14px; background: var(--ios-surface-container); }
 html[data-ds='iphone'] .quick-actions .qa .t-label-m { color: var(--ios-primary); font-weight: 600; }
-html[data-ds='iphone'] .quick-actions .qa:active { opacity: 0.55; }
+
 html[data-ds='iphone'] .icon-btn-wrap:has(> .icon-btn-text) .badge { top: 2px; inset-inline-end: 0; }
 html[data-ds='iphone'] .ios-glass-btn.ios-text-btn { width: auto; padding-inline: 14px; border-radius: var(--ios-r-capsule); font: 500 16px/1 var(--font-sans); white-space: nowrap; }
 html[data-ds='iphone'] .sheet-close.ios-text-btn { width: auto; min-width: 44px; height: 36px; padding-inline: 12px; border-radius: 18px; background: var(--ios-fill); color: var(--ios-on-surface); font: 600 15px/1 var(--font-sans); white-space: nowrap; }
@@ -1408,7 +1408,7 @@ html[data-ds='iphone'] .ds-glass-pill {
   box-shadow: inset 0 0 0 0.75px rgb(255 255 255 / 0.45), inset 0 1.5px 0 rgb(255 255 255 / 0.45), 0 6px 16px rgb(10 110 230 / 0.25);
 }
 html[data-ds='iphone'] .ds-glass-pill .lg-pill-target { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
-html[data-ds='iphone'] .ds-glass-pill:active { filter: brightness(0.92); }
+
 
 
 /* HIG: 44pt minimum tap area for the iPhone Liquid Glass switch (the visual switch is unchanged). */
@@ -1577,9 +1577,7 @@ html[data-ds='iphone'] .ios-glisse-group .lg-segmented, html[data-ds='iphone'] .
 html[data-ds='iphone'] :is(button.qa, button.bento-tile, button.dp-day, button.pc-head, button.cal-day, button.btn-text, button.tile, button.profile-avatar-btn, button.ds-option) {
   transition: transform 260ms cubic-bezier(.2, .8, .2, 1), background-color 200ms ease;
 }
-html[data-ds='iphone'] :is(button.qa, button.bento-tile, button.dp-day, button.pc-head, button.cal-day, button.btn-text, button.tile, button.profile-avatar-btn, button.ds-option):active {
-  transform: scale(1.03);
-}
+
 
 
 

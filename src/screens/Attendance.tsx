@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { AnimatePresence, m } from 'motion/react';
+import { GlassTile } from '../components/ui';
 import { CircleCheck, Clock, FileCheck2, CircleX, CalendarOff, CalendarClock } from '../ds/icons';
 import { TopAppBar } from '../components/shell';
 import { Ring } from '../components/ui';
@@ -79,7 +80,7 @@ export default function Attendance(_: { route: Route }) {
                 const isToday = c.date.getTime() === today.getTime();
                 const isSel = c.date.getTime() === selected;
                 return (
-                  <button
+                  <GlassTile
                     key={c.date.getTime()}
                     type="button"
                     role="gridcell"
@@ -91,7 +92,7 @@ export default function Attendance(_: { route: Route }) {
                     {isSel && <m.span layoutId="cal-sel" className="cal-sel" transition={mp.spring(600, 36)} />}
                     <span className="cal-num num">{fa(c.jDay)}</span>
                     <span className="cal-mark" aria-hidden />
-                  </button>
+                  </GlassTile>
                 );
               })}
             </div>

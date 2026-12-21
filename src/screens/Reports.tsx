@@ -1,5 +1,6 @@
 import { IosRange } from '../ds/IosRange';
 import { AdvisorTopButton } from '../components/AdvisorTopButton';
+import { GlassTile } from '../components/ui';
 import { useState } from 'react';
 import { AnimatePresence, m } from 'motion/react';
 import { Plus, Trash2, Target, CalendarPlus, Repeat, ChevronLeft } from '../ds/icons';
@@ -149,7 +150,7 @@ function PlanView({ now, day, setDay, onEdit }: { now: Date; day: number; setDay
           const selected = i === day;
           const count = planForDay(plan, i).length;
           return (
-            <button
+            <GlassTile
               key={i}
               type="button"
               role="tab"
@@ -168,7 +169,7 @@ function PlanView({ now, day, setDay, onEdit }: { now: Date; day: number; setDay
                 {Array.from({ length: Math.min(count, 3) }, (_, k) => <span key={k} />)}
               </span>
               {i === todayIdx && <span className="plan-today t-label-s">امروز</span>}
-            </button>
+            </GlassTile>
           );
         })}
       </div>

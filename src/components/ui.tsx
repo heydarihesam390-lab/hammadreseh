@@ -684,15 +684,17 @@ export function WinTip({ label, children }: { label: string; children: ReactNode
  * A tappable card. iPhone: a Glisse `Glass interactive` surface (it lights, grows and stretches as one unit on press)
  * around a transparent native <button>, so the whole card is the press target and keeps button semantics.
  * Other designs: the original <button> with its classes, unchanged. */
-export function GlassTile({ className = '', onClick, children, style, 'aria-label': ariaLabel }: { className?: string; onClick: () => void; children: ReactNode; style?: CSSProperties; 'aria-label'?: string }) {
+type GlassTileProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'className' | 'onClick' | 'children' | 'style'> & { className?: string; onClick?: () => void; children: ReactNode; style?: CSSProperties; 'aria-label'?: string };
+
+export function GlassTile({ className = '', onClick, children, style, 'aria-label': ariaLabel, ...rest }: GlassTileProps) {
   const { family } = useDsMeta();
   if (family !== 'apple') {
-    return <button type="button" className={className} style={style} aria-label={ariaLabel} onClick={onClick}>{children}</button>;
+    return <button type="button" {...rest} className={className} style={style} aria-label={ariaLabel} onClick={onClick}>{children}</button>;
   }
   // The hit button is an overlay over the whole card; the children stay direct flex items so the card's own layout is unchanged.
   return (
     <Glass interactive className={`glass-tile ${className}`} style={style}>
-      <button type="button" className="glass-tile-hit" aria-label={ariaLabel} onClick={onClick} />
+      <button type="button" {...rest} className="glass-tile-hit" aria-label={ariaLabel} onClick={onClick} />
       {children}
     </Glass>
   );
