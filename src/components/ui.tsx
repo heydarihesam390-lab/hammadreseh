@@ -13,7 +13,6 @@ import { mdl2Glyph } from '../ds/win10-glyphs';
 import { samsungGlyph } from '../ds/samsung-icons';
 import { rawOf } from '../ds/glyph-font';
 import { iosIcon } from '../ds/ios-symbols';
-import { iosPillGlassProps } from '../ds/iosPillGlass';
 
 /* ---------------- Icon button ---------------- */
 
@@ -235,7 +234,7 @@ export function FilterChip({ selected, onClick, children, count }: { selected: b
 /* ---------------- Connected button group (single select) ---------------- */
 
 export function ButtonGroup<T extends string>({
-  value, onChange, options, label, compact, glass,
+  value, onChange, options, label, compact,
 }: {
   value: T;
   onChange: (v: T) => void;
@@ -250,7 +249,6 @@ export function ButtonGroup<T extends string>({
   const { family } = useDsMeta();
   const checkOnSelect = family === 'material';
   const showIcon = family !== 'apple';
-  const pill = iosPillGlassProps(!!glass && family === 'apple');
   if (family === 'apple') {
     // iPhone: Glisse SegmentedControl. Glisse lays segments out LTR, so the options are reversed to keep the
     // first option on the right, as in the RTL app, and the control sits in an LTR wrapper.
@@ -280,9 +278,7 @@ export function ButtonGroup<T extends string>({
             role="radio"
             aria-checked={on}
             className="ripple"
-            {...pill}
-            onClick={(e) => {
-              pill.onClick?.(e);
+            onClick={() => {
               if (!on) haptic(5);
               onChange(o.value);
             }}

@@ -1,5 +1,4 @@
 import { Glass } from 'glisse';
-import { LiquidPillTarget } from './LiquidPillTarget';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Check } from './icons';
 import { ALL_DS, DS_META, chooseDesignSystem, deviceChooser, useDesignSystem, type DesignSystem } from '.';
@@ -104,8 +103,7 @@ export function DesignSystemPicker() {
           </>
         )}
       </p>
-      <IosBtn type="button" className="btn btn-filled ripple ds-picker-reopen ds-glass-pill" onClick={() => deviceChooser.open()}>
-        <LiquidPillTarget />
+      <IosBtn type="button" className="btn btn-filled ripple ds-picker-reopen" onClick={() => deviceChooser.open()}>
         نمایش دوبارهٔ صفحهٔ انتخاب دستگاه
       </IosBtn>
     </div>

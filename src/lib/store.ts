@@ -37,9 +37,6 @@ export interface Prefs {
   deviceKind: DeviceKind | null;
   /** iPhone only — Liquid Glass look: 0 = clear (more transparent) … 1 = tinted (more opaque). */
   glassTint: number;
-  /** iPhone only — optional liquidGL (WebGL) refraction on the dock. null = automatic
-   *  (on where WebGL/WebGPU works, off in Safari/WebKit because of the library's >50%-width caveat). */
-  liquidGlass: boolean | null;
 }
 
 export interface PersonalTask {
@@ -121,7 +118,6 @@ export const defaultPrefs: Prefs = {
   designSystem: null,
   deviceKind: null,
   glassTint: 0.5,
-  liquidGlass: null,
 };
 
 export const defaultData: AppData = {
@@ -175,7 +171,6 @@ if (!ACCENT_IDS.includes(state.prefs.accent)) {
   // load() merges defaults first, so check the raw saved value: only a genuinely missing flag is inferred.
   state.prefs.accentChosen = state.prefs.accent !== 'indigo';
 }
-if (state.prefs.liquidGlass !== true && state.prefs.liquidGlass !== false) state.prefs.liquidGlass = null;
 if (state.prefs.deviceKind !== 'desktop' && state.prefs.deviceKind !== 'mobile') state.prefs.deviceKind = null;
 // v2: the schedule runs on the real clock by default. Older saved prefs had the demo clock on.
 if ((state.prefs as Prefs & { v?: number }).v !== 2) {

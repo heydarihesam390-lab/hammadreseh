@@ -26,8 +26,7 @@ import { Button as GlisseButton, Glass, TabBar } from 'glisse';
  *  Iconography: Icons8 "Apple SF Symbols"-family glyphs via a sprite mask
  *  (see src/styles/ds/iphone-symbols.css and src/ds/ios-symbols.tsx).
  *  >= 600px: an iPadOS-style floating glass sidebar (a 112px text column < 1200px).
- *  liquidGL (useLiquidGlass) is an optional refraction layer behind the dock; the
- *  dock never depends on it.
+ *  The dock is a Glisse TabBar.
  *
  * Glass is used only on the navigation layer that floats above content; content
  * itself stays on opaque grouped surfaces so it remains readable.
