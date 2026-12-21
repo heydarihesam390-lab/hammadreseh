@@ -1,3 +1,4 @@
+import { Glass } from 'glisse';
 import { LiquidPillTarget } from './LiquidPillTarget';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Check } from './icons';
@@ -13,6 +14,7 @@ import { IosBtn } from '../components/ui';
  */
 export function DesignSystemPicker() {
   const current = useDesignSystem();
+  const ios = current === 'iphone';
   const chosen = useStore((s) => s.prefs.designSystem);
   const [det, setDet] = useState<Detection | null>(null);
   const groupRef = useRef<HTMLDivElement>(null);
@@ -65,6 +67,7 @@ export function DesignSystemPicker() {
               className="ds-option"
               onClick={() => pick(id)}
             >
+              {ios ? <Glass className="ios-card-glass ds-option-glass">
               <span className="ds-option-preview">
                 <MiniPreview ds={id} />
               </span>
@@ -75,6 +78,20 @@ export function DesignSystemPicker() {
                 <span className="ds-option-sub">{meta.device === 'desktop' ? 'کامپیوتر و لپ‌تاپ' : 'گوشی موبایل'}</span>
               </span>
               <span className="ds-option-radio" aria-hidden>{on && DS_META[id].family === 'apple' && <Check className="ds-option-check" />}</span>
+              </Glass> : (
+                <>
+                <span className="ds-option-preview">
+                    <MiniPreview ds={id} />
+                  </span>
+                  <span className="ds-option-text">
+                    <span className="ds-option-title">
+                      <bdi>{meta.label}</bdi>
+                    </span>
+                    <span className="ds-option-sub">{meta.device === 'desktop' ? 'کامپیوتر و لپ‌تاپ' : 'گوشی موبایل'}</span>
+                  </span>
+                  <span className="ds-option-radio" aria-hidden>{on && DS_META[id].family === 'apple' && <Check className="ds-option-check" />}</span>
+                </>
+              )}
             </button>
           );
         })}

@@ -1519,3 +1519,7 @@ html[data-ds='iphone'] .ds-glass-pill:active { filter: brightness(0.92); }
   font: inherit; color: inherit; resize: vertical;
 }
 .ios-textarea::placeholder { color: color-mix(in srgb, currentColor 55%, transparent); }
+
+/* Device and design cards on iPhone: the Glisse Glass is the card surface; the button around it is transparent. */
+[data-ds='iphone'] .device-card, [data-ds='iphone'] .ds-option { background: none; border: 0; box-shadow: none; padding: 0; }
+.ios-card-glass { display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; padding: 14px; border-radius: 22px; }
