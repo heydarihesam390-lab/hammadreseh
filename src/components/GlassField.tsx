@@ -3,7 +3,7 @@ import { useGlassOver } from '../ds/glassPane';
 import { Input as FluentInput, Textarea as FluentTextarea } from '@fluentui/react-components';
 import { useIsWin11 } from '../ds/fluent';
 import { useDesignSystem } from '../ds';
-import { Input as GlisseInput } from 'glisse';
+import { Glass, Input as GlisseInput } from 'glisse';
 
 /** Off until the text-box rendering is verified: the CSS glass (.lg-input) is shown instead. */
 const LIQUID_FIELDS = false;
@@ -49,6 +49,15 @@ export const GlassTextarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttribu
   useImperativeHandle(fwd, () => ref.current as HTMLTextAreaElement);
   const live = useGlassOver(ref, LIQUID_FIELDS);
   const win11 = useIsWin11();
+  const ios = useDesignSystem() === 'iphone';
   if (win11) return <FluentTextarea ref={ref} className={className.replace(/\blg-input\b/g, '').trim() || undefined} appearance="outline" {...(rest as object)} />;
+  // iPhone: a Glisse Glass surface holds a transparent textarea. The native textarea keeps its ref, value and onChange.
+  if (ios) {
+    return (
+      <Glass className={`ios-textarea-glass ${className.replace(/\blg-input\b/g, '')}`.trim()}>
+        <textarea ref={ref} className="ios-textarea" {...rest} />
+      </Glass>
+    );
+  }
   return <textarea ref={ref} className={`lg-input ${live ? 'lg-live' : ''} ${className}`.trim()} {...rest} />;
 });

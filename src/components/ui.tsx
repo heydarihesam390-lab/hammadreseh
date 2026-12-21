@@ -1,6 +1,6 @@
 import { Switch as FluentSwitch, Tab as FluentTab, TabList as FluentTabList, Tooltip } from '@fluentui/react-components';
 import { cloneElement, forwardRef, isValidElement, useEffect, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode, type ButtonHTMLAttributes } from 'react';
-import { Button as GlisseButton, Progress as GlisseProgress, SegmentedControl } from 'glisse';
+import { Button as GlisseButton, Glass, Progress as GlisseProgress, SegmentedControl } from 'glisse';
 import { Check, Ellipsis, EllipsisVertical } from '../ds/icons';
 import type { LucideIcon } from 'lucide-react';
 import { subject, subjectVars } from '../data/subjects';
@@ -455,7 +455,9 @@ function MaterialWavyProgress({ value, label, color = 'currentColor', track, hei
 /** Circular determinate indicator with the M3 Expressive track gap. */
 export function Ring({ value, size = 64, stroke: strokeIn = 6, color = 'var(--md-sys-primary)', track = 'var(--md-sys-secondary-container)', children, label }: { value: number; size?: number; stroke?: number; color?: string; track?: string; children?: ReactNode; label: string }) {
   // Windows 11 determinate ring: thinner, flat-capped stroke (Fluent ProgressRing). Other designs keep round caps.
-  const win11 = useDesignSystem() === 'windows-11';
+  const ds = useDesignSystem();
+  const ios = ds === 'iphone';
+  const win11 = ds === 'windows-11';
   // Windows 11 ring (reference): stroke about 4% of the diameter, accent colour, faint track.
   const stroke = win11 ? Math.max(2, Math.round(size * 0.04)) : strokeIn;
   const ringColor = win11 ? 'var(--md-sys-primary)' : color;
@@ -470,13 +472,26 @@ export function Ring({ value, size = 64, stroke: strokeIn = 6, color = 'var(--md
   const gap = win11 ? stroke * 1.2 : stroke * 1.2 + stroke;
   const a = Math.max(0.001, win11 ? active : active - stroke);
   const t = Math.max(0, win11 ? c - active - gap : c - active - gap * 2 + stroke);
+  const svg = (
+    <svg className="ring" width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden>
+      {t > 0 && <circle cx={size / 2} cy={size / 2} r={r} stroke={ios ? undefined : ringTrack} style={ios ? { stroke: ringTrack } : undefined} strokeWidth={stroke} strokeLinecap={cap} strokeDasharray={`${t} ${c}`} strokeDashoffset={-(active + gap - (win11 ? 0 : stroke / 2))} />}
+      <circle cx={size / 2} cy={size / 2} r={r} stroke={ios ? undefined : ringColor} style={ios ? { stroke: ringColor } : undefined} strokeWidth={stroke} strokeLinecap={cap} strokeDasharray={`${a} ${c}`} strokeDashoffset={win11 ? 0 : -stroke / 2} />
+    </svg>
+  );
+  const centre = children && <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center' }}>{children}</div>;
+  // iPhone: the ring sits in a Glisse Glass disc. The arcs keep their colours; the disc is the surface.
+  if (ds === 'iphone') {
+    return (
+      <Glass className="ios-ring-glass" role="img" aria-label={label} style={{ width: size, height: size }}>
+        {svg}
+        {centre}
+      </Glass>
+    );
+  }
   return (
     <div style={{ position: 'relative', width: size, height: size, flex: 'none' }} role="img" aria-label={label}>
-      <svg className="ring" width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden>
-        {t > 0 && <circle cx={size / 2} cy={size / 2} r={r} stroke={ringTrack} strokeWidth={stroke} strokeLinecap={cap} strokeDasharray={`${t} ${c}`} strokeDashoffset={-(active + gap - (win11 ? 0 : stroke / 2))} />}
-        <circle cx={size / 2} cy={size / 2} r={r} stroke={ringColor} strokeWidth={stroke} strokeLinecap={cap} strokeDasharray={`${a} ${c}`} strokeDashoffset={win11 ? 0 : -stroke / 2} />
-      </svg>
-      {children && <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center' }}>{children}</div>}
+      {svg}
+      {centre}
     </div>
   );
 }
