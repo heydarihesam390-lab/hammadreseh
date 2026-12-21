@@ -203,7 +203,8 @@ function IosTabBar({ hidden }: { hidden: boolean }) {
     const Icon = d.icon;
     return {
       value: d.id,
-      label: d.label,
+      // Compact dock: the tab names go and the icons take the space (no label).
+      label: compact ? null : d.label,
       icon: (
         <span className="ios-tab-icon">
           <Icon aria-hidden />
