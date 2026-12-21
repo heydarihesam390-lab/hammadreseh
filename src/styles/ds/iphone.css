@@ -1618,3 +1618,13 @@ html[data-ds='iphone'] .ios-tabbar .lg-tab:active,
 html[data-ds='iphone'] .lg-tab-bar .lg-tab:active {
   transform: scale(0.92);
 }
+
+/* Segmented controls and comboboxes are one unit: pressing a segment or the combobox toggle moves the whole control. */
+html[data-ds='iphone'] .lg-segmented,
+html[data-ds='iphone'] .lg-combobox {
+  transition: transform 240ms cubic-bezier(.2, .8, .2, 1);
+}
+html[data-ds='iphone'] .lg-segmented:has(:active:not([disabled])),
+html[data-ds='iphone'] .lg-combobox:has(:active:not([disabled])) {
+  transform: scale(0.97);
+}
