@@ -276,7 +276,6 @@ html[data-ds='iphone'] .glass .glass { background: transparent; -webkit-backdrop
   color: var(--ios-on-surface);
   transition: transform var(--ios-dur-fast) ease-out, padding var(--ios-dur-dock) var(--ios-ease), border-radius var(--ios-dur-dock) var(--ios-ease);
 }
-.ios-tab:active { transform: scale(0.95); }
 .ios-tab-inner { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; white-space: nowrap; }
 /* Labels collapse (width + opacity) in the compact state; the icon never moves. */
 .ios-tab-label { font: 600 12px/1.2 var(--font-sans); white-space: nowrap; overflow: hidden; max-width: 96px; max-height: 15px; transition: max-width var(--ios-dur-base) var(--ios-ease), max-height var(--ios-dur-base) var(--ios-ease), opacity var(--ios-dur-fast) linear; }
@@ -413,7 +412,6 @@ html[data-ds='iphone'] .ios-tabbar[data-lgl='on'] .ios-tabbar-glass {
 
 .ios-glass-btn { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--ios-on-surface); transition: transform 140ms ease-out; }
 .ios-glass-btn svg { width: 24px; height: 24px; }
-.ios-glass-btn:active { transform: scale(0.9); }
 .ios-glass-group { display: inline-flex; align-items: center; height: 44px; padding-inline: 2px; border-radius: var(--ios-r-capsule); }
 .ios-glass-group:empty { display: none; }
 .ios-glass-group .icon-btn { width: 40px; height: 40px; color: var(--ios-on-surface); }
@@ -572,7 +570,6 @@ html[data-ds='iphone'] .sheet .field { background: var(--ios-fill); }
 }
 [data-ds='iphone'] .fab svg { width: 26px; height: 26px; }
 [data-ds='iphone'] .fab .fab-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-[data-ds='iphone'] .fab:active { transform: scale(0.92); border-radius: 50%; }
 
 /* ---------- Overlays ---------- */
 [data-ds='iphone'] .scrim { background: #000; }
@@ -1361,7 +1358,6 @@ html[data-ds='iphone'] {
 
 /* Dock tab: compress while pressed (Apple tab-bar press feedback). */
 html[data-ds='iphone'] .ios-tab .ios-tab-inner { transition: transform 260ms var(--ios-ease, ease-out); }
-html[data-ds='iphone'] .ios-tab:active .ios-tab-inner { transform: scale(0.86); transition-duration: 90ms; }
 
 /* Library glass layer for the selected pill (iosPillGlass.ts). Fades in on press, out after release. */
 [data-ds='iphone'] .btn-group[role='radiogroup'] > button > .ios-pill-lg {
@@ -1577,54 +1573,11 @@ html[data-ds='iphone'] .ds-picker-grid { grid-template-columns: 1fr !important; 
 html[data-ds='iphone'] .ios-glisse-group, html[data-ds='iphone'] .ios-glisse-tabs { background: none; border: 0; padding: 0; box-shadow: none; }
 html[data-ds='iphone'] .ios-glisse-group .lg-segmented, html[data-ds='iphone'] .ios-glisse-tabs .lg-segmented { --lg-tab-height: 32px; height: 32px; }
 
-/* Plain tiles and day buttons on iPhone: the whole tile responds to a press (it shrinks a little), not just its icon. */
+/* Plain tiles and day buttons on iPhone (not Glisse controls yet): they grow on press, like a Glisse control, as one unit. */
 html[data-ds='iphone'] :is(button.qa, button.bento-tile, button.dp-day, button.pc-head, button.cal-day, button.btn-text, button.tile) {
   transition: transform 260ms cubic-bezier(.2, .8, .2, 1), background-color 200ms ease;
 }
 html[data-ds='iphone'] :is(button.qa, button.bento-tile, button.dp-day, button.pc-head, button.cal-day, button.btn-text, button.tile):active {
-  transform: scale(0.96);
+  transform: scale(1.03);
 }
 
-/* Every plain (non-Glisse) button on iPhone responds to a press as a whole: the button itself eases down, then back.
-   Glisse controls already have their own press (glass grows, flexes); they are excluded here. */
-html[data-ds='iphone'] button:not([class*='lg-']):not([disabled]),
-html[data-ds='iphone'] [role='button']:not([class*='lg-']):not([aria-disabled='true']) {
-  transition: transform 240ms cubic-bezier(.2, .8, .2, 1), background-color 200ms ease, opacity 200ms ease;
-  -webkit-tap-highlight-color: transparent;
-}
-html[data-ds='iphone'] button:not([class*='lg-']):not([disabled]):active,
-html[data-ds='iphone'] [role='button']:not([class*='lg-']):not([aria-disabled='true']):active {
-  transform: scale(0.96);
-}
-/* Rows that are buttons (settings, profile) also ease down on press, with their own highlight. */
-html[data-ds='iphone'] .list-item:is(button, a):not([disabled]) { transition: transform 240ms cubic-bezier(.2, .8, .2, 1), background-color 200ms ease; }
-html[data-ds='iphone'] .list-item:is(button, a):not([disabled]):active { transform: scale(0.985); }
-
-/* Joined capsules (two or more buttons in one glass group): a press on any button moves the whole capsule, not only that button. */
-html[data-ds='iphone'] :is(.ios-glass-group, .ios-glisse-group):has(button:active:not([disabled])) {
-  transform: scale(0.97);
-  transition: transform 240ms cubic-bezier(.2, .8, .2, 1);
-}
-html[data-ds='iphone'] :is(.ios-glass-group, .ios-glisse-group) {
-  transition: transform 240ms cubic-bezier(.2, .8, .2, 1);
-}
-
-/* Dock tabs (Glisse TabBar): a press moves the whole tab (icon and label together). */
-html[data-ds='iphone'] .ios-tabbar .lg-tab,
-html[data-ds='iphone'] .lg-tab-bar .lg-tab {
-  transition: transform 220ms cubic-bezier(.2, .8, .2, 1);
-}
-html[data-ds='iphone'] .ios-tabbar .lg-tab:active,
-html[data-ds='iphone'] .lg-tab-bar .lg-tab:active {
-  transform: scale(0.92);
-}
-
-/* Segmented controls and comboboxes are one unit: pressing a segment or the combobox toggle moves the whole control. */
-html[data-ds='iphone'] .lg-segmented,
-html[data-ds='iphone'] .lg-combobox {
-  transition: transform 240ms cubic-bezier(.2, .8, .2, 1);
-}
-html[data-ds='iphone'] .lg-segmented:has(:active:not([disabled])),
-html[data-ds='iphone'] .lg-combobox:has(:active:not([disabled])) {
-  transform: scale(0.97);
-}
