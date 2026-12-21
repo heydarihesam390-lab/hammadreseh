@@ -1110,6 +1110,9 @@ html[data-ds='iphone'] .quick-actions .qa { justify-content: center; min-height:
 html[data-ds='iphone'] .quick-actions .qa .t-label-m { color: var(--ios-primary); font-weight: 600; }
 
 html[data-ds='iphone'] .icon-btn-wrap:has(> .icon-btn-text) .badge { top: 2px; inset-inline-end: 0; }
+/* A primary action alone in its capsule is a 44px circle too: the capsule shrinks to the button (no 4px padding that made an ellipse). */
+html[data-ds='iphone'] .ios-glass-group.ios-glass-primary:has(> :only-child) { width: 44px !important; height: 44px !important; min-width: 44px !important; padding: 0 !important; border-radius: 50% !important; }
+html[data-ds='iphone'] .ios-glass-group.ios-glass-primary:has(> :only-child) > * { width: 44px !important; height: 44px !important; }
 /* Icon-only glass buttons are exact 44px circles (Glisse's own sizing made them 40x44 ellipses). Text pills keep their width. */
 html[data-ds='iphone'] .ios-glass-btn:not(.ios-text-btn) { width: 44px !important; height: 44px !important; min-width: 44px !important; min-height: 44px !important; padding: 0 !important; border-radius: 50% !important; }
 html[data-ds='iphone'] .ios-glass-btn.ios-text-btn { width: auto; padding-inline: 14px; border-radius: var(--ios-r-capsule); font: 500 16px/1 var(--font-sans); white-space: nowrap; }
