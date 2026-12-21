@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { TopAppBar } from '../components/shell';
 import { AdvisorSettingsDialog } from '../components/AdvisorSettingsDialog';
 import { IconButton } from '../components/ui';
-import { Button as GlisseButton } from 'glisse';
+import { Button as GlisseButton, Glass } from 'glisse';
 import { GRADES, MY_POINTS, STUDENT } from '../data/mock';
 import { SUBJECTS } from '../data/subjects';
 import { getClient } from '../lib/auth';
@@ -11,7 +11,6 @@ import { fetchMyStudyWeek, tehranDay, weekStartOf, type StudyWeek } from '../lib
 import { useRole } from '../lib/role';
 import { useDesignSystem } from '../ds';
 import { ArrowRight, ArrowUp, BookOpen, GraduationCap, Mic, Plus, Settings, Star } from '../ds/icons';
-import { LiquidPillTarget } from '../ds/LiquidPillTarget';
 import { useRouter, type Route } from '../lib/router';
 import '../styles/advisor.css';
 import { IosBtn } from '../components/ui';
@@ -200,30 +199,54 @@ export default function AdvisorScreen(_: { route: Route }) {
                 ))}
               </ul>
             )}
-            <form className={`advisor-capsule${ios ? ' glass' : ''}`} onSubmit={(e) => { e.preventDefault(); void send(draft); }}>
-              <button type="button" className="gm-plus" disabled aria-label="پیوست (به‌زودی)">
-                <Plus aria-hidden />
-              </button>
-              <input
-                className="advisor-capsule-input"
-                aria-label="پیام به مشاور"
-                placeholder={allowed ? 'از مشاور بپرسید' : 'برای گفتگو، اجازه را تنظیم کنید'}
-                value={draft}
-                disabled={!allowed || busy}
-                onChange={(e) => setDraft(e.target.value)}
-              />
-              <button type="button" className="gm-mic" disabled aria-label="ورودی صوتی (به‌زودی)">
-                <Mic aria-hidden />
-              </button>
-              <button
-                type="submit"
-                className={`advisor-send${ios ? ' ds-glass-pill' : ''}`}
-                aria-label="ارسال"
-                disabled={!allowed || busy || draft.trim() === ''}
-              >
-                {ios && <LiquidPillTarget />}
-                <ArrowUp aria-hidden />
-              </button>
+            <form className={ios ? 'advisor-capsule-form' : 'advisor-capsule'} onSubmit={(e) => { e.preventDefault(); void send(draft); }}>
+              {ios ? (
+                <Glass className="advisor-capsule">
+                  <GlisseButton type="button" variant="glass" size="lg" disabled aria-label="پیوست (به‌زودی)" icon={<Plus aria-hidden />} />
+                  <input
+                    className="advisor-capsule-input"
+                    aria-label="پیام به مشاور"
+                    placeholder={allowed ? 'از مشاور بپرسید' : 'برای گفتگو، اجازه را تنظیم کنید'}
+                    value={draft}
+                    disabled={!allowed || busy}
+                    onChange={(e) => setDraft(e.target.value)}
+                  />
+                  <GlisseButton type="button" variant="glass" size="lg" disabled aria-label="ورودی صوتی (به‌زودی)" icon={<Mic aria-hidden />} />
+                  <GlisseButton
+                    type="submit"
+                    variant="filled"
+                    size="lg"
+                    aria-label="ارسال"
+                    disabled={!allowed || busy || draft.trim() === ''}
+                    icon={<ArrowUp aria-hidden />}
+                  />
+                </Glass>
+              ) : (
+                <>
+                  <button type="button" className="gm-plus" disabled aria-label="پیوست (به‌زودی)">
+                    <Plus aria-hidden />
+                  </button>
+                  <input
+                    className="advisor-capsule-input"
+                    aria-label="پیام به مشاور"
+                    placeholder={allowed ? 'از مشاور بپرسید' : 'برای گفتگو، اجازه را تنظیم کنید'}
+                    value={draft}
+                    disabled={!allowed || busy}
+                    onChange={(e) => setDraft(e.target.value)}
+                  />
+                  <button type="button" className="gm-mic" disabled aria-label="ورودی صوتی (به‌زودی)">
+                    <Mic aria-hidden />
+                  </button>
+                  <button
+                    type="submit"
+                    className="advisor-send"
+                    aria-label="ارسال"
+                    disabled={!allowed || busy || draft.trim() === ''}
+                  >
+                    <ArrowUp aria-hidden />
+                  </button>
+                </>
+              )}
             </form>
           </div>
         </div>
