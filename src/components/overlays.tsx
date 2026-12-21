@@ -17,7 +17,7 @@ import { useDesignSystem, useDsMeta } from '../ds';
 import { Glass } from 'glisse';
 import { WinTip } from './ui';
 import { GlisseDialog, GlisseSheet } from '../ds/glisseOverlays';
-import { IosBtn } from './ui';
+import { IosBtn, IconButton } from './ui';
 
 /* Keyboard-initiated actions do not animate (emil: keyboard users repeat them often).
    Tracks the last input device; pointer input re-enables motion. */
@@ -749,15 +749,13 @@ export function SnackbarHost() {
         </IosBtn>
       )}
       {!snack.action && (
-        <WinTip label={'بستن'}><button type="button" className="icon-btn ripple" aria-label="بستن" onClick={() => snackbar.dismiss()}>
-          <X aria-hidden size={20} />
-        </button></WinTip>
+        <WinTip label={'بستن'}><IconButton icon={X} label="بستن" glass={false} className="snack-close" onClick={() => snackbar.dismiss()} /></WinTip>
       )}
     </>
   ) : null;
   return (
     <div className="snackbar-host" aria-live="polite">
-      <AnimatePresence mode="popLayout">
+      <AnimatePresence>
         {snack && (
           <m.div
             key={snack.id}

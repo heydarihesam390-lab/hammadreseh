@@ -584,9 +584,9 @@ export function SectionHead({ title, action, onAction, id }: { title: string; ac
     <div className="section-head">
       <h2 id={id}>{title}</h2>
       {action && onAction && (
-        <button type="button" className="btn btn-text ripple" onClick={onAction}>
+        <IosBtn type="button" className="btn btn-text ripple" onClick={onAction}>
           {action}
-        </button>
+        </IosBtn>
       )}
     </div>
   );

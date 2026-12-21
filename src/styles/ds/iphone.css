@@ -1599,3 +1599,12 @@ html[data-ds='iphone'] [role='button']:not([class*='lg-']):not([aria-disabled='t
 /* Rows that are buttons (settings, profile) also ease down on press, with their own highlight. */
 html[data-ds='iphone'] .list-item:is(button, a):not([disabled]) { transition: transform 240ms cubic-bezier(.2, .8, .2, 1), background-color 200ms ease; }
 html[data-ds='iphone'] .list-item:is(button, a):not([disabled]):active { transform: scale(0.985); }
+
+/* Joined capsules (two or more buttons in one glass group): a press on any button moves the whole capsule, not only that button. */
+html[data-ds='iphone'] :is(.ios-glass-group, .ios-glisse-group):has(button:active:not([disabled])) {
+  transform: scale(0.97);
+  transition: transform 240ms cubic-bezier(.2, .8, .2, 1);
+}
+html[data-ds='iphone'] :is(.ios-glass-group, .ios-glisse-group) {
+  transition: transform 240ms cubic-bezier(.2, .8, .2, 1);
+}

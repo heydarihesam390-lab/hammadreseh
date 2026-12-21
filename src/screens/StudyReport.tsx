@@ -236,7 +236,7 @@ export default function StudyReportView() {
                   + اضافه کردن درسی دیگر
                 </IosBtn>
               )}
-              <button
+              <IosBtn
                 type="button"
                 className={`btn ${noStudy ? 'btn-filled' : 'btn-text'}`}
                 onClick={noStudy ? () => setNoStudy(false) : chooseNoStudy}
@@ -244,7 +244,7 @@ export default function StudyReportView() {
                 disabled={busy}
               >
                 {noStudy ? '✓ امروز مطالعه‌ای نداشتم' : 'اصلاً مطالعه‌ای نداشتم'}
-              </button>
+              </IosBtn>
             </div>
 
             <div className="study-actions">
