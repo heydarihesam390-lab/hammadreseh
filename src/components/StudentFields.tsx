@@ -4,6 +4,8 @@ import { CLASS_CODES, classLabel } from '../lib/classes';
 import { GRADES } from '../lib/staffStudents';
 import '../styles/staff-forms.css';
 import { IosSelect } from './IosSelect';
+import { SegmentedControl } from 'glisse';
+import { useDsMeta } from '../ds';
 
 /**
  * The student form fields, shared by «افزودن دانش‌آموز» and the edit mode of the profile.
@@ -134,6 +136,7 @@ export function StudentFields({
 }
 
 function Field({ def, value, onChange, disabled }: { def: FieldDef; value: string; onChange: (v: string) => void; disabled?: boolean }) {
+  const { family } = useDsMeta();
   const id = `sf-${def.key}`;
   const label: ReactNode = (
     <span>
@@ -145,6 +148,18 @@ function Field({ def, value, onChange, disabled }: { def: FieldDef; value: strin
   let control: ReactNode;
   if (def.kind === 'textarea') {
     control = <GlassTextarea {...common} rows={3} onChange={(e) => onChange(e.target.value)} />;
+  } else if (def.kind === 'gender' && family === 'apple') {
+    // iPhone: Glisse SegmentedControl. Options are reversed in the LTR wrapper so پسر stays on the right, as in RTL.
+    control = (
+      <div dir="ltr" className={disabled ? 'ios-disabled' : undefined} aria-disabled={disabled || undefined}>
+        <SegmentedControl
+          aria-label={def.label}
+          items={[{ value: 'girl', label: 'دختر' }, { value: 'boy', label: 'پسر' }]}
+          value={value === 'boy' || value === 'girl' ? value : null}
+          onValueChange={(v) => onChange(value === v ? '' : v)}
+        />
+      </div>
+    );
   } else if (def.kind === 'gender') {
     control = (
       <div className="staff-segment" role="radiogroup" aria-label={def.label}>
