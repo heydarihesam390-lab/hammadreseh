@@ -6,7 +6,7 @@ import { useRole } from '../lib/role';
 import { m } from 'motion/react';
 import { Bell, ChevronLeft, GraduationCap, CalendarCheck, CalendarRange, ClipboardList, ListChecks, Megaphone, Check, Coffee, Sunrise, MoonStar, Download, X, Clock } from '../ds/icons';
 import { BrandMark } from '../components/shell';
-import { CompleteCheck, IconButton, Ring, SectionHead, Shape, SubjectTile, WavyProgress, platformGlyph, useScrolled, type ShapeKind } from '../components/ui';
+import { CompleteCheck, GlassTile, IconButton, Ring, SectionHead, Shape, SubjectTile, WavyProgress, platformGlyph, useScrolled, type ShapeKind } from '../components/ui';
 import { LessonSheet } from '../components/LessonSheet';
 import { snackbar } from '../components/overlays';
 import { lessonTeacher, roomOf, subject, subjectVars } from '../data/subjects';
@@ -291,7 +291,7 @@ function QuickActions() {
       {ACTIONS.map((a) => {
         const Icon = platformGlyph(ds, a.icon);
         return (
-          <button key={a.path} type="button" className={`qa qa-${a.tone}`} style={{ minWidth: 0 }} onClick={() => navigate(a.path)}>
+          <GlassTile key={a.path} className={`qa qa-${a.tone}`} style={{ minWidth: 0 }} onClick={() => navigate(a.path)}>
             {winTiles ? (
               <span className="qa-win-icon" aria-hidden><Icon size={20} /></span>
             ) : (
@@ -300,7 +300,7 @@ function QuickActions() {
               </Shape>
             )}
             <span className="t-label-m">{a.label}</span>
-          </button>
+          </GlassTile>
         );
       })}
     </nav>
@@ -335,15 +335,15 @@ function StatsBento({ now }: { now: Date }) {
 
   return (
     <section className="bento" aria-label="خلاصهٔ تحصیلی">
-      <button type="button" className="bento-tile tile-grade ripple" onClick={() => navigate('/grades')}>
+      <GlassTile className="bento-tile tile-grade ripple" onClick={() => navigate('/grades')}>
         <span className="tile-label t-label-l">نمره‌ها</span>
         <Shape kind="cookie12" size={84} fill="var(--md-sys-primary)" className="grade-shape" iosTile>
           <span className="grade-num num">{fa(gradeCount)}</span>
         </Shape>
         <span className="t-label-m muted">{REPORT_CARD_ISSUED ? 'کارنامه صادر شده' : `${fa(gradeCount)} نمرهٔ ثبت‌شده • کارنامه هنوز ثبت نشده`}</span>
-      </button>
+      </GlassTile>
 
-      <button type="button" className="bento-tile tile-att ripple" onClick={() => navigate('/attendance')}>
+      <GlassTile className="bento-tile tile-att ripple" onClick={() => navigate('/attendance')}>
         <span className="tile-label t-label-l">حضور در کلاس</span>
         <Ring value={rate} size={84} stroke={8} color="var(--md-sys-tertiary)" track="color-mix(in srgb, var(--md-sys-tertiary) 22%, transparent)" label={`حضور ${faNum(rate * 100)} درصد`}>
           <span className="att-num num">{faNum(rate * 100)}<small>٪</small></span>
@@ -351,9 +351,9 @@ function StatsBento({ now }: { now: Date }) {
         <span className="t-label-m muted">
           {fa(presentish)} از {fa(hist.length)} روز{late ? ` • ${fa(late)} تأخیر` : ''}{excused ? ` • ${fa(excused)} غیبت موجه` : ''}
         </span>
-      </button>
+      </GlassTile>
 
-      <button type="button" className="bento-tile tile-study ripple" onClick={() => navigate('/reports')}>
+      <GlassTile className="bento-tile tile-study ripple" onClick={() => navigate('/reports')}>
         <span className="study-text">
           <span className="tile-label t-label-l">مطالعهٔ امروز</span>
           <span className="study-big num">
@@ -380,12 +380,12 @@ function StatsBento({ now }: { now: Date }) {
             </span>
           ))}
         </span>
-      </button>
+      </GlassTile>
 
-      <button type="button" className="bento-tile tile-report ripple" onClick={() => navigate('/study-report')}>
+      <GlassTile className="bento-tile tile-report ripple" onClick={() => navigate('/study-report')}>
         <span className="tile-label t-label-l">گزارش مطالعه</span>
         <span className="t-label-m muted">گزارش مطالعهٔ امروز را ارسال کنید</span>
-      </button>
+      </GlassTile>
     </section>
   );
 }
@@ -528,14 +528,14 @@ function PointsCard({ now }: { now: Date }) {
     <section aria-labelledby="pts-h">
       <SectionHead id="pts-h" title="امتیازات" action="همه" onAction={() => navigate('/points')} />
       <div className="card card-low points-card">
-        <button type="button" className="pc-head ripple" onClick={() => navigate('/points')} aria-label={`امتیاز شما ${faSigned(total)}، رتبهٔ ${fa(me.rank)} از ${fa(ranking.length)}. دیدن جزئیات`}>
+        <GlassTile className="pc-head ripple" onClick={() => navigate('/points')} aria-label={`امتیاز شما ${faSigned(total)}، رتبهٔ ${fa(me.rank)} از ${fa(ranking.length)}. دیدن جزئیات`}>
           <span className={`pc-total num ${total >= 0 ? 'pos' : 'neg'}`} dir="ltr">{faSigned(total)}</span>
           <span className="pc-head-text">
             <span className="t-title-s">امتیاز این نیمسال</span>
             <span className="t-body-s muted">رتبهٔ {fa(me.rank)} از {fa(ranking.length)} در کلاس</span>
           </span>
           <ChevronLeft aria-hidden size={20} className="muted" />
-        </button>
+        </GlassTile>
         <ul className="pc-list">
           {recent.map((p) => (
             <PointRow key={p.id} p={p} now={now} compact />
