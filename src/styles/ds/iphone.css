@@ -1574,10 +1574,16 @@ html[data-ds='iphone'] .ios-glisse-group, html[data-ds='iphone'] .ios-glisse-tab
 html[data-ds='iphone'] .ios-glisse-group .lg-segmented, html[data-ds='iphone'] .ios-glisse-tabs .lg-segmented { --lg-tab-height: 32px; height: 32px; }
 
 /* Plain tiles and day buttons on iPhone (not Glisse controls yet): they grow on press, like a Glisse control, as one unit. */
-html[data-ds='iphone'] :is(button.qa, button.bento-tile, button.dp-day, button.pc-head, button.cal-day, button.btn-text, button.tile) {
+html[data-ds='iphone'] :is(button.qa, button.bento-tile, button.dp-day, button.pc-head, button.cal-day, button.btn-text, button.tile, button.profile-avatar-btn, button.ds-option) {
   transition: transform 260ms cubic-bezier(.2, .8, .2, 1), background-color 200ms ease;
 }
-html[data-ds='iphone'] :is(button.qa, button.bento-tile, button.dp-day, button.pc-head, button.cal-day, button.btn-text, button.tile):active {
+html[data-ds='iphone'] :is(button.qa, button.bento-tile, button.dp-day, button.pc-head, button.cal-day, button.btn-text, button.tile, button.profile-avatar-btn, button.ds-option):active {
   transform: scale(1.03);
 }
 
+
+/* A Combobox field grows as one unit when its toggle is pressed (Glisse's own press is on the field, not the small toggle). */
+html[data-ds='iphone'] .lg-combobox:has(.lg-combobox-toggle:active:not([disabled])) {
+  transform: scale(1.02);
+  transition: transform 240ms cubic-bezier(.2, .8, .2, 1);
+}
