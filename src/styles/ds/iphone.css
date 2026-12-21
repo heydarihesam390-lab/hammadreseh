@@ -1568,12 +1568,13 @@ html[data-ds='iphone'] .home-avatar-ios { width: 40px; height: 40px; border: 0; 
 /* Textarea on iPhone: no resize grip (it drew a stray mark in the glass). */
 html[data-ds='iphone'] .ios-textarea-glass textarea, html[data-ds='iphone'] textarea.lg-input { resize: none; }
 
-/* Glass tint slider (Settings → "شفاف … رنگی"): drives the fill of every Glisse glass surface, the dock included.
-   --glass-amt 0 = clear glass (almost no fill); 1 = blue-tinted glass. App.tsx sets --glass-amt from the pref. */
-html[data-ds='iphone'] {
-  --lg-glass: color-mix(in srgb, #0a84ff calc(var(--glass-amt, 0.5) * 42%), rgb(var(--glass-tint) / calc(0.04 + (1 - var(--glass-amt, 0.5)) * 0.18)));
-  --lg-glass-active: color-mix(in srgb, #0a84ff calc(var(--glass-amt, 0.5) * 50%), rgb(var(--glass-tint) / 0.5));
-}
-
 /* Design list on iPhone: one column, one full-width row per design. */
 html[data-ds='iphone'] .ds-picker-grid { grid-template-columns: 1fr !important; }
+
+/* Dock on scroll (Glisse TabBar): the dock shrinks to a small pill while the page scrolls down and returns when it stops. */
+html[data-ds='iphone'] .ios-tabbar .lg-tab-bar { transform-origin: 50% 100%; transition: transform 260ms cubic-bezier(.2,.8,.2,1); }
+html[data-ds='iphone'] .ios-tabbar[data-compact='true'] .lg-tab-bar { transform: scale(0.8); }
+
+/* Segmented controls on iPhone: the Glisse track is the whole background (no grey box behind it), at one height. */
+html[data-ds='iphone'] .ios-glisse-group, html[data-ds='iphone'] .ios-glisse-tabs { background: none; border: 0; padding: 0; box-shadow: none; }
+html[data-ds='iphone'] .ios-glisse-group .lg-segmented, html[data-ds='iphone'] .ios-glisse-tabs .lg-segmented { --lg-tab-height: 32px; height: 32px; }
