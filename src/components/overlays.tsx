@@ -14,6 +14,7 @@ import type { LucideIcon } from 'lucide-react';
 import { isTopOverlay, pushOverlay, releaseOverlay } from '../lib/overlay';
 import { useMotionProfile } from '../ds/motion';
 import { useDesignSystem, useDsMeta } from '../ds';
+import { Glass } from 'glisse';
 import { WinTip } from './ui';
 import { GlisseDialog, GlisseSheet } from '../ds/glisseOverlays';
 import { IosBtn } from './ui';
@@ -731,6 +732,29 @@ export function SnackbarHost() {
     const h = snackRef.current?.offsetHeight ?? 48;
     root.style.setProperty('--snack-lift', `${h + 8}px`);
   }, [snack]);
+  const ios = useDsMeta().family === 'apple';
+  const content = snack ? (
+    <>
+      <p>{snack.message}</p>
+      {snack.action && (
+        <IosBtn
+          type="button"
+          className="btn btn-text ripple"
+          onClick={() => {
+            snack.action!.onClick();
+            snackbar.dismiss();
+          }}
+        >
+          {snack.action.label}
+        </IosBtn>
+      )}
+      {!snack.action && (
+        <WinTip label={'بستن'}><button type="button" className="icon-btn ripple" aria-label="بستن" onClick={() => snackbar.dismiss()}>
+          <X aria-hidden size={20} />
+        </button></WinTip>
+      )}
+    </>
+  ) : null;
   return (
     <div className="snackbar-host" aria-live="polite">
       <AnimatePresence mode="popLayout">
@@ -738,30 +762,13 @@ export function SnackbarHost() {
           <m.div
             key={snack.id}
             ref={snackRef}
-            className="snackbar"
+            className={`snackbar${ios ? ' ios-snackbar' : ''}`}
             role="status"
             initial={mp.snack.initial}
             animate={mp.snack.animate}
             exit={mp.snack.exit}
           >
-            <p>{snack.message}</p>
-            {snack.action && (
-              <IosBtn
-                type="button"
-                className="btn btn-text ripple"
-                onClick={() => {
-                  snack.action!.onClick();
-                  snackbar.dismiss();
-                }}
-              >
-                {snack.action.label}
-              </IosBtn>
-            )}
-            {!snack.action && (
-              <WinTip label={'بستن'}><button type="button" className="icon-btn ripple" aria-label="بستن" onClick={() => snackbar.dismiss()}>
-                <X aria-hidden size={20} />
-              </button></WinTip>
-            )}
+            {ios ? <Glass className="ios-snack-glass">{content}</Glass> : content}
           </m.div>
         )}
       </AnimatePresence>

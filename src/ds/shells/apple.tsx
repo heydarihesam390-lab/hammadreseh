@@ -8,7 +8,7 @@ import { useScrolled } from '../../components/ui';
 import { destinationsFor, isStaffDock, DestBadge, a11yLabel, useBadges, BrandMark } from '../../components/nav-model';
 import { useRole } from '../../lib/role';
 import type { TopAppBarProps } from '../../components/shell';
-import { TabBar } from 'glisse';
+import { Button as GlisseButton, Glass, TabBar } from 'glisse';
 
 /**
  * iPhone shell — inspired by iOS 26 "Liquid Glass".
@@ -286,9 +286,7 @@ export function IosNavBar({ title, subtitle, back, actions, primary, variant = '
         <div className="ios-navbar-row">
           <div className="ios-nav-side">
             {back && (
-              <button type="button" className="ios-glass-btn glass top-bar-back" aria-label="بازگشت" title="بازگشت" onClick={goBack}>
-                <ChevronRight aria-hidden />
-              </button>
+              <GlisseButton type="button" className="ios-glass-btn top-bar-back" size="lg" aria-label="بازگشت" title="بازگشت" onClick={goBack} icon={<ChevronRight aria-hidden />} />
             )}
             {leading}
           </div>
@@ -296,8 +294,8 @@ export function IosNavBar({ title, subtitle, back, actions, primary, variant = '
             {title}
           </h1>
           <div className="ios-nav-side end">
-            {actions && <div className="ios-glass-group glass top-bar-actions">{actions}</div>}
-            {primary && <div className="ios-glass-group ios-glass-primary glass top-bar-actions">{primary}</div>}
+            {actions && <Glass className="ios-glass-group top-bar-actions">{actions}</Glass>}
+            {primary && <Glass className="ios-glass-group ios-glass-primary top-bar-actions">{primary}</Glass>}
           </div>
         </div>
       </header>
