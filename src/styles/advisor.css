@@ -493,8 +493,3 @@ html[data-ds='iphone'] .is-ios .advisor-send svg { width: 18px; height: 18px; }
 
 /* Android: suggestions are centred in their rows. */
 .is-android .gm-cap { justify-content: center; text-align: center; }
-
-/* Settings dialog of the advisor: grouped rows with a small label above each group. */
-.advisor-settings { display: flex; flex-direction: column; gap: 6px; }
-.advisor-settings-group { margin: 10px 4px 2px; font: 600 13px/1.3 var(--font-sans); color: var(--ios-on-surface-variant, inherit); opacity: 0.8; }
-.advisor-settings-note { margin: 2px 4px 0; font: 400 12px/1.5 var(--font-sans); opacity: 0.7; }
