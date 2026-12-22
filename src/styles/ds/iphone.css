@@ -1608,6 +1608,3 @@ html[data-ds='iphone'] .time-pick .field { background: none; border: 0; box-shad
 html[data-ds='iphone'] .time-pick .field > label { position: static; display: block; margin: 0 0 6px; text-align: center; font: 500 13px/1.3 var(--font-sans); color: var(--ios-on-surface-variant, inherit); opacity: 0.8; transform: none; }
 html[data-ds='iphone'] .time-pick .lg-select { width: 100%; }
 html[data-ds='iphone'] .time-pick .lg-select select { width: 100%; text-align: center; padding: 0; }
-
-/* Dock glass: a much lighter fill, so the colours behind the dock show through (less milky, more glass). */
-html[data-ds='iphone'] .ios-tabbar:not([data-staff='true']) .lg-tab-bar > .lg-tab-bar-glass { --lg-glass: rgb(255 255 255 / 0.12); }
