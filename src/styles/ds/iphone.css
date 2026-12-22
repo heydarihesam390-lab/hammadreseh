@@ -1593,10 +1593,11 @@ html[data-ds='iphone'] .glass-tile.glass-tile.glass-tile > :not(.glass-tile-hit)
 
 /* Glisse dock on iPhone, sized like the dock it replaced (same bar height, full width between the
    same side insets, equal slots). Glisse's own glass, lens, labels and press stay as they are. */
-.ios-tabbar:not([data-staff='true']) > div[dir='ltr'] { width: 100%; }
+.ios-tabbar:not([data-staff='true']) { --dock-side-gap: 16px; }
+.ios-tabbar:not([data-staff='true']) > div[dir='ltr'] { width: calc(100% - 2 * var(--dock-side-gap)); margin-inline: auto; }
 .ios-tabbar:not([data-staff='true']) .lg-tab-bar {
   --lg-tab-height: 48px;
-  --lg-tab-width: calc((100vw - 2 * (var(--ios-tab-inset) + var(--safe-left, 0px) + var(--safe-right, 0px)) - 2 * var(--lg-tab-inset)) / var(--lg-tabs, 4));
+  --lg-tab-width: calc((100vw - 2 * (var(--ios-tab-inset) + var(--dock-side-gap) + var(--safe-left, 0px) + var(--safe-right, 0px)) - 2 * var(--lg-tab-inset)) / var(--lg-tabs, 4));
   width: 100%;
   justify-content: stretch;
 }
