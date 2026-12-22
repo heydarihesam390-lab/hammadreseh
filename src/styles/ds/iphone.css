@@ -1612,3 +1612,17 @@ html[data-ds='iphone'] .time-pick .lg-select select { width: 100%; text-align: c
 /* Dialogs and sheets on iPhone: the pre-Glisse corner radii (alert/login dialog 44px, floating sheet 34px).
    The Glisse buttons, fields and lists stay as they are. */
 html[data-ds='iphone'] { --lg-dialog-radius: 44px; --lg-sheet-radius: 34px; }
+
+/* List separators on Glisse glass rows: Glisse's own press/sheen layer uses ::after and hides the
+   separator there, so on iPhone the separator is drawn with ::before (above that layer). */
+[data-ds='iphone'] .list-group > .list-item + .list-item::before { content: ''; position: absolute; top: 0; inset-inline: 0; height: 0.5px; background: var(--ios-separator); z-index: 2; }
+[data-ds='iphone'] .list-group > .list-item + .list-item:has(> .li-leading:first-child)::before { inset-inline: 56px 0; }
+[data-ds='iphone'] .list-group > .list-item + .list-item::after { content: none; }
+
+/* Sheet glass back to the pre-Glisse material (tint + mat-blur + edge), on the Glisse sheet panel. */
+html[data-ds='iphone'] .lg-sheet .lg-sheet-panel {
+  background: rgb(var(--glass-tint) / var(--glass-overlay-alpha));
+  -webkit-backdrop-filter: var(--mat-blur);
+  backdrop-filter: var(--mat-blur);
+  box-shadow: var(--mat-edge), 0 -2px 30px rgb(0 0 0 / 0.25);
+}
