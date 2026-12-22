@@ -5,7 +5,10 @@
 
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
-const MODEL = Deno.env.get('OPENROUTER_MODEL') ?? 'openai/gpt-4o-mini';
+// ارائه‌دهنده: «arena» (پیش‌فرض) یا «openrouter». هر دو فرمت OpenAI دارند.
+const PROVIDER = (Deno.env.get('AI_PROVIDER') ?? 'arena').toLowerCase();
+const OPENROUTER_MODEL = Deno.env.get('OPENROUTER_MODEL') ?? 'openai/gpt-4o-mini';
+const ARENA_MODEL = Deno.env.get('ARENA_MODEL') ?? 'claude-opus-5-6';
 const MAX_SUMMARY_CHARS = 4000;
 const MAX_MESSAGE_CHARS = 1000;
 
@@ -65,13 +68,16 @@ Deno.serve(async (req) => {
     : `خلاصهٔ داده‌ها:\n${summary}\n\nدانش‌آموز پیامی ننوشته است. فقط یک جملهٔ کوتاه و دوستانه بگو که می‌توانی دربارهٔ مطالعه، نمرات و امتیازها کمک کنی، و تحلیلی نیاور.`;
 
   // ۴) کلید از Secret
-  const apiKey = Deno.env.get('OPENROUTER_API_KEY');
+  const useArena = PROVIDER === 'arena';
+  const apiKey = Deno.env.get(useArena ? 'ARENA_API_KEY' : 'OPENROUTER_API_KEY');
   if (!apiKey) return json({ error: 'not_configured' }, 500);
+  const endpoint = useArena ? 'https://api.arena.ai/v1/chat/completions' : 'https://openrouter.ai/api/v1/chat/completions';
+  const model = useArena ? ARENA_MODEL : OPENROUTER_MODEL;
 
   // ۵) درخواست به OpenRouter
   let res: Response;
   try {
-    res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+    res = await fetch(endpoint, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${apiKey}`,
@@ -79,7 +85,7 @@ Deno.serve(async (req) => {
         'X-Title': 'Hammad Reseh Advisor',
       },
       body: JSON.stringify({
-        model: MODEL,
+        model,
         temperature: 0.4,
         messages: [
           { role: 'system', content: SYSTEM_PROMPT },
