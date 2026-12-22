@@ -1590,3 +1590,13 @@ html[data-ds='iphone'] :is(button.qa, button.bento-tile, button.dp-day, button.p
 html[data-ds='iphone'] .glass-tile.glass-tile.glass-tile { position: relative; color: var(--ios-on-surface); }
 html[data-ds='iphone'] .glass-tile.glass-tile.glass-tile > .glass-tile-hit { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; background: transparent; cursor: pointer; border-radius: inherit; }
 html[data-ds='iphone'] .glass-tile.glass-tile.glass-tile > :not(.glass-tile-hit) { position: relative; z-index: 1; }
+
+/* Glisse dock on iPhone, sized like the dock it replaced (same bar height, full width between the
+   same side insets, equal slots). Glisse's own glass, lens, labels and press stay as they are. */
+.ios-tabbar:not([data-staff='true']) > div[dir='ltr'] { width: 100%; }
+.ios-tabbar:not([data-staff='true']) .lg-tab-bar {
+  --lg-tab-height: 48px;
+  --lg-tab-width: calc((100vw - 2 * (var(--ios-tab-inset) + var(--safe-left, 0px) + var(--safe-right, 0px)) - 2 * var(--lg-tab-inset)) / var(--lg-tabs, 4));
+  width: 100%;
+  justify-content: stretch;
+}
