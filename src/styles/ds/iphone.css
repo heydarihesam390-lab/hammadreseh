@@ -1617,3 +1617,9 @@ html[data-ds='iphone'] .ios-tabbar:not([data-staff='true']) .lg-tab-bar > .lg-ta
 
 /* Dock glass: stronger light bending at the edges and some colour split (Glisse settings). */
 html[data-ds='iphone'] .ios-tabbar:not([data-staff='true']) .lg-tab-bar > .lg-tab-bar-glass { --lg-glass-bend: 2.5; --lg-glass-dispersion: 1.5; }
+
+/* Dock glass look (CSS only): bright rim, top sheen and a soft lower edge, so the dock reads as glass. */
+html[data-ds='iphone'] .ios-tabbar:not([data-staff='true']) .lg-tab-bar > .lg-tab-bar-glass {
+  background-image: linear-gradient(180deg, rgba(255,255,255,.45) 0%, rgba(255,255,255,.05) 45%, rgba(255,255,255,0) 60%, rgba(255,255,255,.18) 100%);
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.95), inset 0 -1.5px 0 rgba(255,255,255,.35), inset 0 0 0 1px rgba(255,255,255,.45), inset 0 0 14px rgba(255,255,255,.35), 0 10px 26px rgba(0,0,0,.18);
+}
