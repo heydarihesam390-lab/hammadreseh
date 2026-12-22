@@ -1618,3 +1618,11 @@ html[data-ds='iphone'] .ios-tabbar:not([data-staff='true']) .lg-tab-bar {
   backdrop-filter: var(--mat-blur);
   box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.45), 0 1px 3px rgba(0, 0, 0, 0.12);
 }
+/* liquidGL refraction is on (data-lgl='on'): the lens canvas is the blur, so the CSS blur steps aside. */
+html[data-ds='iphone'] .ios-tabbar:not([data-staff='true'])[data-lgl='on'] .lg-tab-bar {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+/* The lens covers the same box as the bar (inside the bar's wrapper). */
+html[data-ds='iphone'] .ios-tabbar:not([data-staff='true']) > div[dir='ltr'] { position: relative; }
+html[data-ds='iphone'] .ios-tabbar:not([data-staff='true']) .ios-dock-lens { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
