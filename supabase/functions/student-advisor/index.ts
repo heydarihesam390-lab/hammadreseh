@@ -21,6 +21,8 @@ const SYSTEM_PROMPT = [
   'لحن مثبت و محترمانه باشد. از قطعیت دربارهٔ نمره یا نتیجه پرهیز کن.',
   'به خلاصهٔ داده‌ای که می‌بینی تکیه کن و اگر داده کافی نیست، همین را بگو.',
   'پاسخ را به فارسی و کوتاه (حداکثر ۶ نکته) بنویس.',
+  'اگر پیام دانش‌آموز فقط سلام، تشکر، احوال‌پرسی یا گفتگوی عادی است، فقط کوتاه و دوستانه جواب بده و هیچ تحلیل نمره، میزان مطالعه یا امتیاز نیاور.',
+  'تحلیل نمره، مطالعه و امتیاز را فقط وقتی بده که دانش‌آموز دربارهٔ همان موضوع پرسیده باشد. بدون درخواست، خلاصهٔ داده‌ها را تکرار یا تحلیل نکن.',
 ].join('\n');
 
 function json(body: unknown, status = 200): Response {
@@ -57,9 +59,10 @@ Deno.serve(async (req) => {
   if (!summary) return json({ error: 'summary_required' }, 400);
   const message = typeof body?.message === 'string' ? body.message.trim().slice(0, MAX_MESSAGE_CHARS) : '';
 
+  // The summary is context only. It is analysed only when the student asks about it (see SYSTEM_PROMPT).
   const userContent = message
-    ? `پرسش دانش‌آموز:\n${message}\n\nخلاصهٔ داده‌ها:\n${summary}`
-    : `خلاصهٔ داده‌ها:\n${summary}\n\nبرای این هفته پیشنهاد مطالعه و امتیاز مثبت بده.`;
+    ? `پیام دانش‌آموز:\n${message}\n\nخلاصهٔ داده‌ها (فقط اگر پیام دربارهٔ مطالعه، نمره یا امتیاز است از آن استفاده کن):\n${summary}`
+    : `خلاصهٔ داده‌ها:\n${summary}\n\nدانش‌آموز پیامی ننوشته است. فقط یک جملهٔ کوتاه و دوستانه بگو که می‌توانی دربارهٔ مطالعه، نمرات و امتیازها کمک کنی، و تحلیلی نیاور.`;
 
   // ۴) کلید از Secret
   const apiKey = Deno.env.get('OPENROUTER_API_KEY');
