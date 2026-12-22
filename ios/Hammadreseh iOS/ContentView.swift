@@ -84,10 +84,25 @@ private struct SchoolTabs: View {
             }
         }
         .animation(.snappy, value: store.usingCache)
+        .onReceive(NotificationCenter.default.publisher(for: .schoolShortcut)) { _ in openRequestedPage() }
+        .onAppear { openRequestedPage() }
         .alert("هم‌مدرسه", isPresented: Binding(get: { store.issue != nil }, set: { if !$0 { store.issue = nil } })) {
             Button("باشه", role: .cancel) {}
         } message: {
             Text(store.issue ?? "")
+        }
+    }
+
+    /// Switches to the page a shortcut asked for when it opens the app.
+    private func openRequestedPage() {
+        guard let page = ShortcutRouter.shared.page else { return }
+        ShortcutRouter.shared.take(page)
+        switch page {
+        case .schedule:
+            tab = .schedule
+        case .homework:
+            homeworkPath = []
+            tab = .homework
         }
     }
 }
