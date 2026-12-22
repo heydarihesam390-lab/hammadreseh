@@ -1611,6 +1611,3 @@ html[data-ds='iphone'] .time-pick .lg-select select { width: 100%; text-align: c
 
 /* Dock glass: a much lighter fill, so the colours behind the dock show through (less milky, more glass). */
 html[data-ds='iphone'] .ios-tabbar:not([data-staff='true']) .lg-tab-bar > .lg-tab-bar-glass { --lg-glass: rgb(255 255 255 / 0.12); }
-
-/* Dock glass: no blur, so the background stays sharp behind the glass (clear glass, not frosted). */
-html[data-ds='iphone'] .ios-tabbar:not([data-staff='true']) .lg-tab-bar > .lg-tab-bar-glass { --lg-blur: 0px; }
