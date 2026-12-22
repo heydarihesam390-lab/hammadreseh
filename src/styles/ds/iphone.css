@@ -1608,3 +1608,7 @@ html[data-ds='iphone'] .time-pick .field { background: none; border: 0; box-shad
 html[data-ds='iphone'] .time-pick .field > label { position: static; display: block; margin: 0 0 6px; text-align: center; font: 500 13px/1.3 var(--font-sans); color: var(--ios-on-surface-variant, inherit); opacity: 0.8; transform: none; }
 html[data-ds='iphone'] .time-pick .lg-select { width: 100%; }
 html[data-ds='iphone'] .time-pick .lg-select select { width: 100%; text-align: center; padding: 0; }
+
+/* Dialogs and sheets on iPhone: the pre-Glisse corner radii (alert/login dialog 44px, floating sheet 34px).
+   The Glisse buttons, fields and lists stay as they are. */
+html[data-ds='iphone'] { --lg-dialog-radius: 44px; --lg-sheet-radius: 34px; }
