@@ -19,7 +19,7 @@ import { IosBtn } from '../components/ui';
  * «مشاور هم‌مدرسه»: a chat with the student's own advisor. The app builds an anonymous summary
  * (weekly study hours per subject, grade averages, points) and sends it with each question to the
  * `student-advisor` Edge Function. The function checks the student's permission on the server.
- * Messages are kept for 30 days in advisor_messages (owner-only RLS) and are never sent to staff.
+ * Messages live only in this screen's memory; nothing is saved and nothing is sent to staff.
  */
 
 type Msg = { id: number; role: 'assistant' | 'user'; text: string; pending?: boolean; error?: boolean };
@@ -60,39 +60,6 @@ function buildSummary(week: StudyWeek | null): string {
   return lines.join('\n');
 }
 
-/** Chat history is kept for 30 days, only for the student who wrote it (RLS on advisor_messages). */
-const HISTORY_DAYS = 30;
-
-async function loadHistory(): Promise<Msg[]> {
-  const client = getClient();
-  if (!client) return [];
-  const since = new Date(Date.now() - HISTORY_DAYS * 24 * 60 * 60 * 1000).toISOString();
-  const { data, error } = await client
-    .from('advisor_messages')
-    .select('id, role, body')
-    .gte('created_at', since)
-    .order('created_at', { ascending: true })
-    .order('id', { ascending: true });
-  if (error || !data) return [];
-  return data.map((r: { id: number; role: 'user' | 'assistant'; body: string }) => ({ id: -Number(r.id), role: r.role, text: r.body }));
-}
-
-async function saveExchange(question: string, answer: string): Promise<void> {
-  const client = getClient();
-  if (!client) return;
-  const { error } = await client.from('advisor_messages').insert([
-    { role: 'user', body: question.slice(0, 4000) },
-    { role: 'assistant', body: answer.slice(0, 4000) },
-  ]);
-  if (error) console.warn('advisor history not saved');
-}
-
-async function clearHistory(): Promise<void> {
-  const client = getClient();
-  if (!client) return;
-  await client.from('advisor_messages').delete().gte('id', 0);
-}
-
 /** Turns a failed Edge Function call into a short message the student can understand. */
 async function explain(error: unknown, data: unknown): Promise<string> {
   const ctx = (error as { context?: Response })?.context;
@@ -125,14 +92,6 @@ export default function AdvisorScreen(_: { route: Route }) {
   const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => { void loadAdvisorConsent(); }, []);
-  useEffect(() => {
-    if (!allowed || role !== 'student') return;
-    let cancelled = false;
-    void loadHistory().then((rows) => {
-      if (!cancelled && rows.length > 0) setMessages((m) => (m.length === 0 ? rows : m));
-    });
-    return () => { cancelled = true; };
-  }, [allowed, role]);
   useEffect(() => { endRef.current?.scrollIntoView({ block: 'end' }); }, [messages]);
 
   if (role !== 'student') {
@@ -147,7 +106,7 @@ export default function AdvisorScreen(_: { route: Route }) {
   const greeting: Msg = {
     id: 0,
     role: 'assistant',
-    text: `سلام ${STUDENT.firstName}! من مشاور هم‌مدرسه هستم. دربارهٔ مطالعه، نمرات و امتیازهای خودتان می‌توانم کمک کنم. پیام‌های این گفتگو تا ۳۰ روز نگه داشته می‌شوند و فقط برای خود شما قابل مشاهده‌اند.`,
+    text: `سلام ${STUDENT.firstName}! من مشاور هم‌مدرسه هستم. دربارهٔ مطالعه، نمرات و امتیازهای خودتان می‌توانم کمک کنم. پیام‌های این گفتگو ذخیره نمی‌شوند.`,
   };
   const consentNote: Msg | null = consent === null
     ? null
@@ -185,7 +144,6 @@ export default function AdvisorScreen(_: { route: Route }) {
         return;
       }
       replace({ text: data.suggestion });
-      void saveExchange(question, data.suggestion);
     } catch {
       replace({ text: 'اتصال به سرویس مشاور برقرار نشد.', error: true });
     } finally {
@@ -292,7 +250,7 @@ export default function AdvisorScreen(_: { route: Route }) {
             </form>
           </div>
         </div>
-        <AdvisorSettingsDialog open={settingsOpen} onClose={() => setSettingsOpen(false)} onClear={() => { setMessages([]); void clearHistory(); }} />
+        <AdvisorSettingsDialog open={settingsOpen} onClose={() => setSettingsOpen(false)} onClear={() => setMessages([])} />
       </div>
     );
   }
@@ -344,7 +302,7 @@ export default function AdvisorScreen(_: { route: Route }) {
           </form>
         </div>
       </div>
-      <AdvisorSettingsDialog open={settingsOpen} onClose={() => setSettingsOpen(false)} onClear={() => { setMessages([]); void clearHistory(); }} />
+      <AdvisorSettingsDialog open={settingsOpen} onClose={() => setSettingsOpen(false)} onClear={() => setMessages([])} />
     </div>
   );
 }
