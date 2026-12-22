@@ -1,5 +1,4 @@
-import { useEffect, useRef } from 'react';
-import { useLiquidGlass } from '../useLiquidGlass';
+import { useEffect } from 'react';
 import { ChevronRight, PanelRight } from '../icons';
 import { useRouter, type TabId, type TabRestore } from '../../lib/router';
 
@@ -139,8 +138,6 @@ function useIosTabSelect() {
  */
 
 function IosTabBar({ hidden }: { hidden: boolean }) {
-  const navRef = useRef<HTMLElement>(null);
-  const lensRef = useRef<HTMLSpanElement>(null);
   const role = useRole();
   const visibleDests = destinationsFor(role);
   const staff = isStaffDock(role);
@@ -164,13 +161,9 @@ function IosTabBar({ hidden }: { hidden: boolean }) {
       ),
     };
   });
-  // Back glass of the dock: liquidGL refraction (WebGL) behind the tabs. Glisse keeps the tabs and the
-  // selection lens. Without WebGL the CSS glass stays (see iphone.css).
-  useLiquidGlass(lensRef, navRef, { enabled: !staff, routeKey: route.tab });
   return (
-    <nav ref={navRef} className="ios-tabbar" aria-label="ناوبری اصلی" data-hidden={hidden} aria-hidden={hidden} data-compact={compact} data-staff={staff} {...(hidden ? { inert: '' as unknown as boolean } : {})}>
+    <nav className="ios-tabbar" aria-label="ناوبری اصلی" data-hidden={hidden} aria-hidden={hidden} data-compact={compact} data-staff={staff} {...(hidden ? { inert: '' as unknown as boolean } : {})}>
       <div dir="ltr">
-        <span ref={lensRef} className="ios-dock-lens" aria-hidden="true" />
         <TabBar items={items} value={route.tab} onValueChange={(id) => { kickGlisseTempo(GLISSE_SPEED.dock); selectTab(id as TabId); }} />
       </div>
     </nav>
