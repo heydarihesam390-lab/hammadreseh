@@ -62,10 +62,21 @@ Deno.serve(async (req) => {
   if (!summary) return json({ error: 'summary_required' }, 400);
   const message = typeof body?.message === 'string' ? body.message.trim().slice(0, MAX_MESSAGE_CHARS) : '';
 
+  // ترجیحات دانش‌آموز (طول پاسخ و موضوع). فقط شکل پاسخ را تغییر می‌دهد، نه دسترسی به داده‌ها.
+  const prefs = typeof body?.preferences === 'object' && body?.preferences ? body.preferences : {};
+  const lengthLine = prefs.length === 'detailed'
+    ? 'طول پاسخ: کامل، حداکثر ۶ نکته با توضیح کوتاه برای هر نکته.'
+    : 'طول پاسخ: کوتاه، حداکثر ۳ نکته.';
+  const focusLine = prefs.focus === 'study' ? 'موضوع: فقط دربارهٔ مطالعه پاسخ بده.'
+    : prefs.focus === 'grades' ? 'موضوع: فقط دربارهٔ نمرات پاسخ بده.'
+    : prefs.focus === 'points' ? 'موضوع: فقط دربارهٔ امتیازها پاسخ بده.'
+    : 'موضوع: هر موضوعی که دانش‌آموز پرسیده است.';
+  const prefBlock = `ترجیحات دانش‌آموز:\n${lengthLine}\n${focusLine}`;
+
   // The summary is context only. It is analysed only when the student asks about it (see SYSTEM_PROMPT).
   const userContent = message
-    ? `پیام دانش‌آموز:\n${message}\n\nخلاصهٔ داده‌ها (فقط اگر پیام دربارهٔ مطالعه، نمره یا امتیاز است از آن استفاده کن):\n${summary}`
-    : `خلاصهٔ داده‌ها:\n${summary}\n\nدانش‌آموز پیامی ننوشته است. فقط یک جملهٔ کوتاه و دوستانه بگو که می‌توانی دربارهٔ مطالعه، نمرات و امتیازها کمک کنی، و تحلیلی نیاور.`;
+    ? `${prefBlock}\n\nپیام دانش‌آموز:\n${message}\n\nخلاصهٔ داده‌ها (فقط اگر پیام دربارهٔ مطالعه، نمره یا امتیاز است از آن استفاده کن):\n${summary}`
+    : `${prefBlock}\n\nخلاصهٔ داده‌ها:\n${summary}\n\nدانش‌آموز پیامی ننوشته است. فقط یک جملهٔ کوتاه و دوستانه بگو که می‌توانی دربارهٔ مطالعه، نمرات و امتیازها کمک کنی، و تحلیلی نیاور.`;
 
   // ۴) کلید از Secret
   const useArena = PROVIDER === 'arena';

@@ -12,6 +12,7 @@ import { useRole } from '../lib/role';
 import { useDesignSystem } from '../ds';
 import { ArrowRight, ArrowUp, BookOpen, GraduationCap, Mic, Plus, Settings, Star } from '../ds/icons';
 import { useRouter, type Route } from '../lib/router';
+import { getAdvisorPrefs } from '../lib/advisorPrefs';
 import '../styles/advisor.css';
 import { IosBtn } from '../components/ui';
 
@@ -137,7 +138,7 @@ export default function AdvisorScreen(_: { route: Route }) {
       const week = await fetchMyStudyWeek(weekStartOf(tehranDay()));
       const summary = buildSummary(week);
       const { data, error } = await client.functions.invoke<{ suggestion?: string }>('student-advisor', {
-        body: { summary, message: question },
+        body: { summary, message: question, preferences: getAdvisorPrefs() },
       });
       if (error || !data?.suggestion) {
         replace({ text: await explain(error, data), error: true });
