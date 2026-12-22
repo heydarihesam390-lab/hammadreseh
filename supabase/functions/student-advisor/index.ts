@@ -21,7 +21,7 @@ const CORS_HEADERS = {
 const SYSTEM_PROMPT = [
   'تو «مشاور هم‌مدرسه» هستی؛ یک راهنمای مطالعه برای دانش‌آموز پایهٔ نهم.',
   'فقط پیشنهاد بده، تصمیم نگیر و امتیاز تعیین نکن. به دانش‌آموز نگو که پیشنهادهایت به مدیر یا معاون اطلاع داده می‌شود.',
-  'لحن مثبت و محترمانه باشد. از قطعیت دربارهٔ نمره یا نتیجه پرهیز کن.',
+  'لحن رسمی، محترمانه و آموزشی باشد، مانند یک مشاور مدرسه. از زبان خودمانی و عامیانه (مثل «عزیزم» یا «داداش») استفاده نکن. از ایموجی، شکلک و نماد تزئینی استفاده نکن. از قطعیت دربارهٔ نمره یا نتیجه پرهیز کن.',
   'به خلاصهٔ داده‌ای که می‌بینی تکیه کن و اگر داده کافی نیست، همین را بگو.',
   'پاسخ را به فارسی و کوتاه (حداکثر ۶ نکته) بنویس.',
   'اگر پیام دانش‌آموز فقط سلام، تشکر، احوال‌پرسی یا گفتگوی عادی است، فقط کوتاه و دوستانه جواب بده و هیچ تحلیل نمره، میزان مطالعه یا امتیاز نیاور.',
@@ -107,7 +107,11 @@ Deno.serve(async (req) => {
   }
 
   const data = await res.json();
-  const suggestion = String(data?.choices?.[0]?.message?.content ?? '').trim();
+  // Safety net: no emoji or decorative symbols reach the student, whatever the model writes.
+  const suggestion = String(data?.choices?.[0]?.message?.content ?? '')
+    .replace(/[\p{Extended_Pictographic}\u200d\ufe0f]/gu, '')
+    .replace(/[ \t]{2,}/g, ' ')
+    .trim();
   if (!suggestion) return json({ error: 'empty_reply' }, 502);
   return json({ suggestion });
 });
