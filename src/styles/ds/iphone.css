@@ -1614,3 +1614,6 @@ html[data-ds='iphone'] .ios-tabbar:not([data-staff='true']) .lg-tab-bar > .lg-ta
 
 /* Dock glass: no blur, so the background stays sharp behind the glass (clear glass, not frosted). */
 html[data-ds='iphone'] .ios-tabbar:not([data-staff='true']) .lg-tab-bar > .lg-tab-bar-glass { --lg-blur: 0px; }
+
+/* Dock glass: stronger light bending at the edges and some colour split (Glisse settings). */
+html[data-ds='iphone'] .ios-tabbar:not([data-staff='true']) .lg-tab-bar > .lg-tab-bar-glass { --lg-glass-bend: 2.5; --lg-glass-dispersion: 1.5; }
