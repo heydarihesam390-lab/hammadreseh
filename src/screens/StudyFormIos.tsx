@@ -1,3 +1,4 @@
+import { IosBtn } from '../components/ui';
 import { faNum } from '../lib/format';
 import '../styles/study-report-ios.css';
 import { IosSelect } from '../components/IosSelect';
@@ -117,23 +118,23 @@ export function IosStudyForm({
         </div>
       )}
 
-      <button
+      <IosBtn
         type="button"
-        className="ios-link ios-link-toggle"
+        className="ios-link ios-link-toggle btn btn-text"
         aria-pressed={noStudy}
         onClick={onToggleNoStudy}
         disabled={busy}
       >
         {noStudy ? '✓ امروز مطالعه‌ای نداشتم' : 'اصلاً مطالعه‌ای نداشتم'}
-      </button>
+      </IosBtn>
 
       <p className="ios-footer">
         ارسال گزارش ملاک است؛ حتی روز بدون مطالعه باید ارسال شود. مهلت هر روز تا ساعت ۸ صبح روز بعد است.
       </p>
 
-      <button type="button" className="ios-submit" onClick={onSubmit} disabled={busy}>
+      <IosBtn type="button" className="ios-submit btn btn-filled btn-block" onClick={onSubmit} disabled={busy}>
         {submitted ? 'به‌روزرسانی گزارش' : 'ارسال گزارش'}
-      </button>
+      </IosBtn>
     </div>
   );
 }
@@ -176,8 +177,8 @@ export function IosStudyConfirmation({ onDone, onEdit }: { onDone: () => void; o
       <h2 className="ios-confirm-title">گزارش امروز ثبت شد</h2>
       <p className="ios-confirm-text">می‌توانید تا ساعت ۸ صبح فردا گزارش را ویرایش کنید.</p>
       <div className="ios-confirm-actions">
-        <button type="button" className="ios-submit" onClick={onDone}>بازگشت</button>
-        <button type="button" className="ios-link" onClick={onEdit}>ویرایش گزارش</button>
+        <IosBtn type="button" className="ios-submit btn btn-filled" onClick={onDone}>بازگشت</IosBtn>
+        <IosBtn type="button" className="ios-link btn btn-text" onClick={onEdit}>ویرایش گزارش</IosBtn>
       </div>
     </div>
   );

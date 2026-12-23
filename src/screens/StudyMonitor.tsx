@@ -1,3 +1,4 @@
+import { StaffList } from '../components/AdminTabs';
 import { useEffect, useState } from 'react';
 import { TopAppBar } from '../components/shell';
 import { ClassPicker, countByClass } from '../components/ClassPicker';
@@ -134,7 +135,7 @@ export default function StudyMonitorPage(_: { route: Route }) {
                 <p className="study-note">
                   هفته از شنبه تا جمعه است ({fa(WEEK_LENGTH)} روز). {`${dayLabel(days[0])} تا ${dayLabel(days[WEEK_LENGTH - 1])}`}
                 </p>
-                <ul className="admin-list" aria-label="روزهای هفته">
+                <StaffList label="روزهای هفته">
                   {days.map((d) => (
                     <li key={d}>
                       <button
@@ -147,7 +148,7 @@ export default function StudyMonitorPage(_: { route: Route }) {
                       </button>
                     </li>
                   ))}
-                </ul>
+                </StaffList>
               </>
             )}
 

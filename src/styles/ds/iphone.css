@@ -1644,3 +1644,8 @@ html[data-ds='iphone'] .admin-pill {
 }
 html[data-ds='iphone'] .admin-section { padding: 14px; margin-bottom: 14px; }
 html[data-ds='iphone'] .admin-point { padding: 12px 14px; margin-bottom: 8px; }
+
+html[data-ds='iphone'] .status-card,
+html[data-ds='iphone'] .staff-more {
+  border-radius: 26px;
+}
