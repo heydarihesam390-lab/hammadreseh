@@ -1,3 +1,4 @@
+import { AdminTabs } from '../components/AdminTabs';
 import { PERIOD_NAMES } from '../data/mock';
 import { useEffect, useMemo, useState } from 'react';
 import { FloatingSearch } from '../components/FloatingSearch';
@@ -176,16 +177,12 @@ export function StudentDetail({ id, showRank = true, selfView = false }: { id: s
                 <IosBtn type="button" className="btn btn-sm" onClick={() => navigate(`/admin/students/${id}/report`)}>گزارش چاپی</IosBtn>
               </div>
             )}
-            <div role="tablist" aria-label="بخش‌های وضعیت" className="status-tabs">
-              <button role="tab" type="button" aria-selected={tab === 'discipline'} className={`status-tab ${tab === 'discipline' ? 'on' : ''}`} onClick={() => setTab('discipline')}>
-                انضباطی
-              </button>
-              {academic && (
-              <button role="tab" type="button" aria-selected={tab === 'academic'} className={`status-tab ${tab === 'academic' ? 'on' : ''}`} onClick={() => setTab('academic')}>
-                  تحصیلی
-                </button>
-              )}
-            </div>
+            <AdminTabs
+              label="بخش‌های وضعیت"
+              value={tab}
+              onChange={setTab}
+              options={[['discipline', 'انضباطی'], ...(academic ? [['academic', 'تحصیلی'] as ['academic', string]] : [])]}
+            />
 
             {tab === 'discipline' && discipline && attSum && (
               <div className="status-panel" role="tabpanel">

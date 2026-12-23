@@ -1,3 +1,4 @@
+import { AdminTabs } from '../components/AdminTabs';
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { TopAppBar } from '../components/shell';
 import { GlassInput } from '../components/GlassField';
@@ -47,10 +48,12 @@ export default function StaffAttendance(_: { route: Route }) {
       <TopAppBar back title="حضور و غیاب" subtitle={isAdmin ? 'ثبت و مدیریت کلاس‌ها' : 'ثبت حضور'} />
       <div className="content narrow admin-page">
         {isAdmin && (
-          <div role="tablist" aria-label="بخش‌های حضور و غیاب" className="status-tabs">
-            <button role="tab" type="button" aria-selected={tab === 'take'} className={`status-tab ${tab === 'take' ? 'on' : ''}`} onClick={() => setTab('take')}>ثبت حضور</button>
-            <button role="tab" type="button" aria-selected={tab === 'manage'} className={`status-tab ${tab === 'manage' ? 'on' : ''}`} onClick={() => setTab('manage')}>مدیریت</button>
-          </div>
+          <AdminTabs
+            label="بخش‌های حضور و غیاب"
+            value={tab}
+            onChange={setTab}
+            options={[['take', 'ثبت حضور'], ['manage', 'مدیریت']]}
+          />
         )}
         {tab === 'take' || !isAdmin ? <TakeAttendance /> : <ManageAttendance />}
       </div>

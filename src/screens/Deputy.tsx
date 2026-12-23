@@ -1,3 +1,4 @@
+import { AdminTabs } from '../components/AdminTabs';
 import { useEffect, useState, type ReactNode } from 'react';
 import '../styles/admin.css';
 import { TopAppBar } from '../components/shell';
@@ -107,20 +108,7 @@ function DeputyStudent({ student, kind, only, onBack }: { student: StudentListIt
       <IosBtn type="button" className="btn btn-sm" onClick={onBack} style={{ marginBottom: 8 }}>
         بازگشت به فهرست
       </IosBtn>
-      <div className="admin-tabs" role="tablist" aria-label="بخش‌ها">
-        {tabs.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            role="tab"
-            aria-selected={tab === t.id}
-            className={`admin-tab ${tab === t.id ? 'on' : ''}`}
-            onClick={() => setTab(t.id)}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
+      <AdminTabs label="بخش‌ها" value={tab} onChange={setTab} options={tabs.map((t) => [t.id, t.label] as [typeof tab, string])} />
       {tab === 'grades' && <GradesView studentId={student.id} />}
       {tab === 'attendance' && <AttendancePanel studentId={student.id} />}
       {tab === 'points' && <PointsPanel studentId={student.id} />}

@@ -1,3 +1,4 @@
+import { AdminTabs } from '../components/AdminTabs';
 import { useEffect, useMemo, useState } from 'react';
 import { TopAppBar } from '../components/shell';
 import { snackbar } from '../components/overlays';
@@ -137,12 +138,12 @@ export function StaffRequests(_: { route: Route }) {
     <div className="screen">
       <TopAppBar back title="درخواست‌ها" subtitle="بررسی و پاسخ" />
       <div className="content narrow admin-page">
-        <div className="staff-tabs" role="tablist" aria-label="فیلتر وضعیت">
-          <button type="button" className={`staff-tab${filter === 'all' ? ' on' : ''}`} onClick={() => setFilter('all')}>همه</button>
-          {STATUSES.map((s) => (
-            <button key={s} type="button" className={`staff-tab${filter === s ? ' on' : ''}`} onClick={() => setFilter(s)}>{STATUS_LABEL[s]}</button>
-          ))}
-        </div>
+        <AdminTabs
+          label="فیلتر وضعیت"
+          value={filter}
+          onChange={setFilter}
+          options={[['all', 'همه'], ...STATUSES.map((st) => [st, STATUS_LABEL[st]] as [typeof st, string])]}
+        />
         {list === null && <p className="staff-empty">در حال بارگذاری…</p>}
         {list && shown.length === 0 && <p className="staff-empty">درخواستی برای نمایش نیست.</p>}
         {list && shown.length > 0 && (

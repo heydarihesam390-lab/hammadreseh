@@ -180,7 +180,7 @@ export default function AdminHomework(_: { route: Route }) {
                 {canEdit(r) && (
                   <>
                     <IosBtn type="button" className="btn btn-text" onClick={() => startEdit(r)}>ویرایش</IosBtn>
-                    <button type="button" className="admin-remove" onClick={() => remove(r)}>حذف</button>
+                    <IosBtn type="button" className="admin-remove btn btn-text-danger" onClick={() => remove(r)}>حذف</IosBtn>
                   </>
                 )}
               </div>

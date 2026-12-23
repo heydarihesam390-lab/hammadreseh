@@ -1,3 +1,4 @@
+import { StaffList } from './AdminTabs';
 import { useMemo, useState } from 'react';
 import '../styles/admin.css';
 import { FloatingSearch } from './FloatingSearch';
@@ -65,7 +66,7 @@ export function ClassBrowser<T extends BrowsableStudent>({ students, searchId, o
         {CLASS_GROUPS.map((g) => (
           <section key={g.grade} aria-label={`پایهٔ ${g.grade}`}>
             <h3 className="admin-subject-title">پایهٔ {g.grade}</h3>
-            <ul className="admin-list">
+            <StaffList>
               {g.codes.map((code) => {
                 const count = byClass.get(code)?.length ?? 0;
                 return (
@@ -77,20 +78,20 @@ export function ClassBrowser<T extends BrowsableStudent>({ students, searchId, o
                   </li>
                 );
               })}
-            </ul>
+            </StaffList>
           </section>
         ))}
         {(byClass.get(UNASSIGNED)?.length ?? 0) > 0 && (
           <section aria-label="بدون کلاس">
             <h3 className="admin-subject-title">بدون کلاس</h3>
-            <ul className="admin-list">
+            <StaffList>
               <li>
                 <button type="button" className="admin-list-item ripple" onClick={() => setClassCode(UNASSIGNED)}>
                   <span>بدون کلاس</span>
                   <span className="muted"> — {fa(byClass.get(UNASSIGNED)!.length)} دانش‌آموز</span>
                 </button>
               </li>
-            </ul>
+            </StaffList>
           </section>
         )}
       </>
@@ -130,7 +131,7 @@ function StudentList<T extends BrowsableStudent>({
   onSelect: (s: T) => void;
 }) {
   return (
-    <ul className="admin-list" aria-label="فهرست دانش‌آموزان">
+    <StaffList label="فهرست دانش‌آموزان">
       {items.map((s) => (
         <li key={s.id}>
           <button type="button" className="admin-list-item ripple" onClick={() => onSelect(s)}>
@@ -140,6 +141,6 @@ function StudentList<T extends BrowsableStudent>({
         </li>
       ))}
       {items.length === 0 && <li className="muted admin-empty">{emptyText}</li>}
-    </ul>
+    </StaffList>
   );
 }

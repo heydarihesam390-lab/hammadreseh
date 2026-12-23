@@ -1,3 +1,4 @@
+import { AdminTabs } from '../components/AdminTabs';
 import { ClassBrowser } from '../components/ClassBrowser';
 import { normalizeClass } from '../lib/classes';
 import { useCallback, useEffect, useState } from 'react';
@@ -34,15 +35,7 @@ const subjectName = (id: string | null) => (id ? SUBJECTS[id]?.name ?? id : 'م�
 
 /** Two-part switch inside a panel: entry form first, recorded items second. */
 function SubTabs<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: [T, string][]; onChange: (v: T) => void }) {
-  return (
-    <div className="admin-tabs admin-subtabs" role="tablist" aria-label={label}>
-      {options.map(([id, text]) => (
-        <button key={id} type="button" role="tab" aria-selected={value === id} className={`admin-tab ${value === id ? 'on' : ''}`} onClick={() => onChange(id)}>
-          {text}
-        </button>
-      ))}
-    </div>
-  );
+  return <AdminTabs label={label} value={value} options={options} onChange={onChange} className="admin-subtabs" />;
 }
 
 function notify(r: Result, okText: string) {
@@ -118,14 +111,12 @@ function StudentEditor({ student, isAdmin, teacherSubject, only, onBack }: { stu
       <TopAppBar back title={student.fullName} subtitle={isAdmin ? undefined : subjectName(teacherSubject)} />
       <div className="content narrow admin-page">
         {!only && (
-          <div className="admin-tabs" role="tablist" aria-label="بخش‌ها">
-            <button type="button" role="tab" aria-selected={tab === 'grades'} className={`admin-tab ${tab === 'grades' ? 'on' : ''}`} onClick={() => setTab('grades')}>
-              نمره‌دهی
-            </button>
-            <button type="button" role="tab" aria-selected={tab === 'points'} className={`admin-tab ${tab === 'points' ? 'on' : ''}`} onClick={() => setTab('points')}>
-              امتیازدهی
-            </button>
-          </div>
+          <AdminTabs
+            label="بخش‌ها"
+            value={tab}
+            onChange={setTab}
+            options={[['grades', 'نمره‌دهی'], ['points', 'امتیازدهی']]}
+          />
         )}
         {tab === 'grades' && <GradesPanel studentId={student.id} isAdmin={isAdmin} allowed={allowed} />}
         {tab === 'points' && <PointsPanel studentId={student.id} isAdmin={isAdmin} allowed={allowed} />}
@@ -283,7 +274,7 @@ function GradeRowItem({ row, isAdmin, allowed, onChanged }: { row: GradeRecord; 
         <span className="admin-delta" dir="ltr">{row.score} / {row.max}</span>
         <span className="admin-date" dir="ltr">{row.givenOn}</span>
         <IosBtn type="button" className="btn btn-text" disabled={busy} onClick={() => setEditing(true)}>ویرایش</IosBtn>
-        <button type="button" className="admin-remove" disabled={busy} onClick={remove}>حذف</button>
+        <IosBtn type="button" className="admin-remove btn btn-text-danger" disabled={busy} onClick={remove}>حذف</IosBtn>
       </div>
       {cm.menu}
       </>
@@ -381,7 +372,7 @@ function PointsPanel({ studentId, isAdmin, allowed }: { studentId: string; isAdm
           <GlassInput id="np-reason" className="lg-input" type="text" placeholder="دلیل" value={draft.reason} onChange={(e) => setDraft({ ...draft, reason: e.target.value })} />
           <label className="sr-only" htmlFor="np-date">تاریخ</label>
           <GlassInput id="np-date" className="lg-input" type="date" dir="ltr" value={draft.givenOn} onChange={(e) => setDraft({ ...draft, givenOn: e.target.value })} />
-          <button type="button" className="admin-add" onClick={add}>افزودن</button>
+          <IosBtn type="button" className="admin-add btn btn-filled" onClick={add}>افزودن</IosBtn>
         </div>
       </div>
       </>
@@ -432,7 +423,7 @@ function PointRowItem({ row, isAdmin, allowed, onChanged }: { row: PointRecord; 
         <span className="admin-reason">{row.reason}{row.subjectId ? ` • ${subjectName(row.subjectId)}` : ''}</span>
         <span className="admin-date" dir="ltr">{row.givenOn}</span>
         <IosBtn type="button" className="btn btn-text" disabled={busy} onClick={() => setEditing(true)}>ویرایش</IosBtn>
-        <button type="button" className="admin-remove" disabled={busy} onClick={remove}>حذف</button>
+        <IosBtn type="button" className="admin-remove btn btn-text-danger" disabled={busy} onClick={remove}>حذف</IosBtn>
       </div>
       {cm.menu}
       </>
@@ -454,7 +445,7 @@ function PointRowItem({ row, isAdmin, allowed, onChanged }: { row: PointRecord; 
       <div className="admin-row">
         <GlassInput className="lg-input" type="text" aria-label="دلیل" value={v.reason} onChange={(e) => setV({ ...v, reason: e.target.value })} />
         <GlassInput className="lg-input" type="date" dir="ltr" aria-label="تاریخ" value={v.givenOn} onChange={(e) => setV({ ...v, givenOn: e.target.value })} />
-        <button type="button" className="admin-add" disabled={busy} onClick={save}>ذخیره</button>
+        <IosBtn type="button" className="admin-add btn btn-filled" disabled={busy} onClick={save}>ذخیره</IosBtn>
         <IosBtn type="button" className="btn btn-text" disabled={busy} onClick={() => setEditing(false)}>انصراف</IosBtn>
       </div>
     </div>

@@ -1,3 +1,4 @@
+import { AdminTabs } from '../components/AdminTabs';
 import { useState } from 'react';
 import { TopAppBar } from '../components/shell';
 import { snackbar } from '../components/overlays';
@@ -41,14 +42,12 @@ export default function AdminAnnouncements(_: { route: Route }) {
     <div className="screen">
       <TopAppBar back title="اطلاعیه‌ها" subtitle={tab === 'write' ? (editing ? 'ویرایش' : 'نوشتن اطلاعیه') : 'اطلاعیه‌های ثبت‌شده'} />
       <div className="content narrow admin-page">
-        <div className="staff-tabs" role="tablist">
-          <button type="button" role="tab" aria-selected={tab === 'write'} className={`staff-tab${tab === 'write' ? ' on' : ''}`} onClick={() => { setEditing(null); setTab('write'); }}>
-            {editing ? 'ویرایش اطلاعیه' : 'نوشتن'}
-          </button>
-          <button type="button" role="tab" aria-selected={tab === 'list'} className={`staff-tab${tab === 'list' ? ' on' : ''}`} onClick={() => setTab('list')}>
-            ثبت‌شده‌ها
-          </button>
-        </div>
+        <AdminTabs
+          label="بخش‌های اطلاعیه"
+          value={tab}
+          onChange={(v) => { if (v === 'write') setEditing(null); setTab(v); }}
+          options={[['write', editing ? 'ویرایش اطلاعیه' : 'نوشتن'], ['list', 'ثبت‌شده‌ها']]}
+        />
 
         {tab === 'write' && (
           <AnnounceForm

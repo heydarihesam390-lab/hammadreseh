@@ -1,3 +1,4 @@
+import { AdminTabs } from '../components/AdminTabs';
 import { useEffect, useState } from 'react';
 import { TopAppBar } from '../components/shell';
 import { snackbar } from '../components/overlays';
@@ -152,14 +153,12 @@ export default function ExamsStaff(_: { route: Route }) {
     <div className="screen">
       <TopAppBar back title="برنامه امتحانی" subtitle="ثبت و مشاهدهٔ برنامه" />
       <div className="content narrow admin-page">
-        <div className="staff-tabs" role="tablist">
-          <button type="button" role="tab" aria-selected={tab === 'new'} className={`staff-tab${tab === 'new' ? ' on' : ''}`} onClick={() => setTab('new')}>
-            {editingId ? 'ویرایش برنامه' : 'ثبت برنامه جدید'}
-          </button>
-          <button type="button" role="tab" aria-selected={tab === 'list'} className={`staff-tab${tab === 'list' ? ' on' : ''}`} onClick={() => setTab('list')}>
-            برنامه‌های ثبت‌شده
-          </button>
-        </div>
+        <AdminTabs
+          label="بخش‌های برنامه امتحانی"
+          value={tab}
+          onChange={setTab}
+          options={[['new', editingId ? 'ویرایش برنامه' : 'ثبت برنامه جدید'], ['list', 'برنامه‌های ثبت‌شده']]}
+        />
 
         {tab === 'new' && (
           <section className="staff-card" aria-label="فرم برنامهٔ امتحانی">
