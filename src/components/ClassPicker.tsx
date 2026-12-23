@@ -1,3 +1,4 @@
+import { StaffList } from './AdminTabs';
 import '../styles/admin.css';
 import { CLASS_GROUPS } from '../lib/classes';
 import { fa } from '../lib/format';
@@ -16,7 +17,7 @@ export function ClassPicker({ counts, onPick }: { counts: Record<string, number>
       {CLASS_GROUPS.map((g) => (
         <section key={g.grade} aria-label={`پایهٔ ${g.grade}`}>
           <h3 className="admin-subject-title">پایهٔ {g.grade}</h3>
-          <ul className="admin-list">
+          <StaffList>
             {g.codes.map((code) => (
               <li key={code}>
                 <button type="button" className="admin-list-item ripple" onClick={() => onPick(code)}>
@@ -25,20 +26,20 @@ export function ClassPicker({ counts, onPick }: { counts: Record<string, number>
                 </button>
               </li>
             ))}
-          </ul>
+          </StaffList>
         </section>
       ))}
       {unassigned > 0 && (
         <section aria-label="بدون کلاس">
           <h3 className="admin-subject-title">بدون کلاس</h3>
-          <ul className="admin-list">
+          <StaffList>
             <li>
               <button type="button" className="admin-list-item ripple" onClick={() => onPick(NO_CLASS)}>
                 <span>بدون کلاس</span>
                 <span className="muted"> — {fa(unassigned)} دانش‌آموز</span>
               </button>
             </li>
-          </ul>
+          </StaffList>
         </section>
       )}
     </>
