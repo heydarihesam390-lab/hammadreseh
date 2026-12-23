@@ -1,4 +1,4 @@
-import { AdminTabs } from '../components/AdminTabs';
+import { AdminTabs, StaffList } from '../components/AdminTabs';
 import { PERIOD_NAMES } from '../data/mock';
 import { useEffect, useMemo, useState } from 'react';
 import { FloatingSearch } from '../components/FloatingSearch';
@@ -75,7 +75,7 @@ function StudentListScreen() {
               <strong>{classLabel(code)}</strong>
               <IosBtn type="button" className="btn btn-sm" onClick={() => { setCode(null); setQuery(''); }}>تغییر کلاس</IosBtn>
             </div>
-            <ul className="admin-list" aria-label="فهرست دانش‌آموزان">
+            <StaffList label="فهرست دانش‌آموزان">
               {shown.map((s) => (
                 <li key={s.id}>
                   <button type="button" className="admin-list-item ripple" onClick={() => navigate(`/admin/students/${s.id}`)}>
@@ -84,7 +84,7 @@ function StudentListScreen() {
                 </li>
               ))}
               {shown.length === 0 && <li className="muted admin-empty">دانش‌آموزی پیدا نشد.</li>}
-            </ul>
+            </StaffList>
             <FloatingSearch id="status-search" placeholder="جستجوی نام" value={query} onChange={setQuery} />
           </>
         )}

@@ -1,4 +1,4 @@
-import { AdminTabs } from '../components/AdminTabs';
+import { AdminTabs, StaffList } from '../components/AdminTabs';
 import { useEffect, useState, type ReactNode } from 'react';
 import '../styles/admin.css';
 import { TopAppBar } from '../components/shell';
@@ -124,14 +124,14 @@ function GradesView({ studentId }: { studentId: string }) {
   if (rows === null) return <p>در حال بارگذاری…</p>;
   if (rows.length === 0) return <p className="muted">نمره‌ای ثبت نشده است.</p>;
   return (
-    <ul className="admin-list" aria-label="نمره‌ها (فقط مشاهده)">
+    <StaffList label="نمره‌ها (فقط مشاهده)">
       {rows.map((r) => (
         <li key={r.id} className="admin-row">
           <span>{subjectName(r.subjectId)}{r.title ? ` • ${r.title}` : ''}</span>
           <span className="muted">{r.score} از {r.max} • {r.givenOn}</span>
         </li>
       ))}
-    </ul>
+    </StaffList>
   );
 }
 
@@ -208,7 +208,7 @@ function AttendancePanel({ studentId }: { studentId: string }) {
       {rows.length === 0 ? (
         <p className="muted">موردی ثبت نشده است.</p>
       ) : (
-        <ul className="admin-list" aria-label="سابقه‌ی حضور و غیاب">
+        <StaffList label="سابقه‌ی حضور و غیاب">
           {rows.map((r) => (
             <CtxLi
               key={r.id}
@@ -233,7 +233,7 @@ function AttendancePanel({ studentId }: { studentId: string }) {
               <IosBtn type="button" className="btn btn-sm" onClick={() => remove(r)}>حذف</IosBtn>
             </CtxLi>
           ))}
-        </ul>
+        </StaffList>
       )}
     </>
   );
@@ -301,7 +301,7 @@ function PointsPanel({ studentId }: { studentId: string }) {
       {rows.length === 0 ? (
         <p className="muted">امتیازی ثبت نشده است.</p>
       ) : (
-        <ul className="admin-list" aria-label="سابقه‌ی امتیازها">
+        <StaffList label="سابقه‌ی امتیازها">
           {rows.map((r) => (
             <li key={r.id} className="admin-row">
               <span>{r.reason}</span>
@@ -309,7 +309,7 @@ function PointsPanel({ studentId }: { studentId: string }) {
               <IosBtn type="button" className="btn btn-sm" onClick={() => remove(r)}>حذف</IosBtn>
             </li>
           ))}
-        </ul>
+        </StaffList>
       )}
     </>
   );

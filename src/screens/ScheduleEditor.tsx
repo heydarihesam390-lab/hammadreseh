@@ -1,3 +1,4 @@
+import { StaffList } from '../components/AdminTabs';
 import { useState } from 'react';
 import { TopAppBar } from '../components/shell';
 import { SUBJECTS } from '../data/subjects';
@@ -77,7 +78,7 @@ export default function ScheduleEditorPage(_: { route: Route }) {
           {CLASS_GROUPS.map((g) => (
             <section key={g.grade} aria-label={`پایهٔ ${g.grade}`}>
               <h3 className="admin-subject-title">پایهٔ {g.grade}</h3>
-              <ul className="admin-list">
+              <StaffList>
                 {g.codes.map((code) => (
                   <li key={code}>
                     <button type="button" className="admin-list-item ripple" onClick={() => pickClass(code)}>
@@ -85,7 +86,7 @@ export default function ScheduleEditorPage(_: { route: Route }) {
                     </button>
                   </li>
                 ))}
-              </ul>
+              </StaffList>
             </section>
           ))}
         </div>
