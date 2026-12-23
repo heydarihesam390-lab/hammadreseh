@@ -1,4 +1,5 @@
 import SwiftUI
+import Network
 import UserNotifications
 
 @MainActor @Observable
@@ -7,6 +8,10 @@ final class SchoolStore {
     private(set) var demo = false
     private(set) var restoring = true
     private(set) var busy = false
+    /// True while the screen shows the data saved on the device because the school could not be reached.
+    private(set) var usingCache = false
+    /// When the data on screen was last fetched from the school.
+    private(set) var cacheDate: Date?
     private(set) var completed: Set<String> = []
     private(set) var steps: [String: Set<Int>] = [:]
     private(set) var read: Set<String> = []
@@ -18,6 +23,7 @@ final class SchoolStore {
     var issue: String?
     private var session: SchoolSession?
     private var suggestionDismissed = false
+    private var monitor: NWPathMonitor?
     private var scope: String? { demo ? "demo" : session?.user.id }
     var configured: Bool { SchoolAPI.configuration != nil }
     /// The name typed at sign-in, shown on the account screen. Nil in the demo.
@@ -25,13 +31,24 @@ final class SchoolStore {
 
     func restore() async {
         guard restoring else { return }
-        defer { restoring = false }
         #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("--skip-school-session") { return }
+        if ProcessInfo.processInfo.arguments.contains("--skip-school-session") { restoring = false; return }
         #endif
-        guard let stored = SessionVault.read(), let api = SchoolAPI.configuration else { return }
+        guard let stored = SessionVault.read(), let api = SchoolAPI.configuration else { restoring = false; return }
         session = stored
-        await fetch(api, session: stored, owner: stored.user.id)
+        startMonitoring()
+        if let cached = SchoolCache.read(owner: stored.user.id) {
+            // Open at once with the saved data; the refresh below replaces it when the school answers.
+            loadLocalProgress()
+            data = cached.data
+            cacheDate = cached.savedAt
+            usingCache = true
+            restoring = false
+            await fetch(api, session: stored, owner: stored.user.id)
+        } else {
+            await fetch(api, session: stored, owner: stored.user.id)
+            restoring = false
+        }
     }
 
     func login(_ username: String, _ password: String) async {
@@ -46,7 +63,8 @@ final class SchoolStore {
             session = candidate
             SessionVault.save(candidate)
             loadLocalProgress()
-            data = loaded
+            adopt(loaded, owner: candidate.user.id)
+            startMonitoring()
             suggestPasswordChange = candidate.passwordChangeSuggested && !suggestionDismissed
         } catch {
             issue = message(error)
@@ -95,36 +113,77 @@ final class SchoolStore {
             let loaded = try await api.load(current)
             guard self.session?.user.id == owner, !demo else { return }
             loadLocalProgress()
-            data = loaded
+            adopt(loaded, owner: owner)
             suggestPasswordChange = current.passwordChangeSuggested && !suggestionDismissed
         } catch {
             guard self.session?.user.id == owner, !demo else { return }
             if let failure = error as? SchoolAPIError {
                 switch failure {
-                case .sessionExpired, .notStudent: signOut()
+                case .sessionExpired, .notStudent: signOut(); return
                 default: break
                 }
             }
+            if data != nil, cacheDate != nil {
+                // Keep showing the saved data; the banner says the school could not be reached.
+                usingCache = true
+                return
+            }
             issue = message(error)
         }
+    }
+
+    /// Shows freshly loaded data and saves it for the next offline launch.
+    private func adopt(_ loaded: SchoolData, owner: String) {
+        let now = Date.now
+        data = loaded
+        cacheDate = now
+        usingCache = false
+        SchoolCache.save(loaded, owner: owner, at: now)
+    }
+
+    /// Refreshes by itself as soon as the connection comes back while saved data is on screen.
+    private func startMonitoring() {
+        guard monitor == nil else { return }
+        let monitor = NWPathMonitor()
+        monitor.pathUpdateHandler = { [weak self] path in
+            guard path.status == .satisfied else { return }
+            Task { @MainActor [weak self] in
+                guard let self, !self.demo, !self.busy, self.usingCache,
+                      let api = SchoolAPI.configuration, let session = self.session else { return }
+                await self.fetch(api, session: session, owner: session.user.id)
+            }
+        }
+        monitor.start(queue: DispatchQueue(label: "ir.hammadreseh.network"))
+        self.monitor = monitor
+    }
+
+    private func stopMonitoring() {
+        monitor?.cancel()
+        monitor = nil
     }
 
     func openDemo() {
         guard !busy else { return }
         demo = true
         issue = nil
+        usingCache = false
+        cacheDate = nil
         loadLocalProgress()
         data = .sample
     }
 
     func signOut() {
         if !demo {
+            if let owner = session?.user.id { SchoolCache.clear(owner: owner) }
+            stopMonitoring()
             SessionVault.clear()
             UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
         }
         demo = false
         session = nil
         data = nil
+        cacheDate = nil
+        usingCache = false
         completed = []
         steps = [:]
         read = []

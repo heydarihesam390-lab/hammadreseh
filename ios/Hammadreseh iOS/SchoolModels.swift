@@ -163,7 +163,7 @@ private func forPersianDigits(_ value: String) -> String {
     })
 }
 
-struct Assignment: Decodable, Identifiable, Hashable {
+struct Assignment: Codable, Identifiable, Hashable {
     let id: String
     let subjectId: String
     let title: String
@@ -173,7 +173,7 @@ struct Assignment: Decodable, Identifiable, Hashable {
     let dueAt: Date
 }
 
-struct Bulletin: Decodable, Identifiable, Hashable {
+struct Bulletin: Codable, Identifiable, Hashable {
     let id: String
     let title: String
     let summary: String
@@ -184,7 +184,7 @@ struct Bulletin: Decodable, Identifiable, Hashable {
     let classes: [String]?
 }
 
-struct Grade: Decodable, Identifiable {
+struct Grade: Codable, Identifiable {
     let id: String
     let subjectId: String
     let score: Double
@@ -193,7 +193,7 @@ struct Grade: Decodable, Identifiable {
     let givenOn: String
 }
 
-struct Attendance: Decodable, Identifiable {
+struct Attendance: Codable, Identifiable {
     let id: String
     let onDate: String
     let period: Int
@@ -203,7 +203,7 @@ struct Attendance: Decodable, Identifiable {
     var title: String { kind == "late" ? "تأخیر" : excused ? "غیبت موجه" : "غیبت ناموجه" }
 }
 
-struct PointRecord: Decodable, Identifiable, Hashable {
+struct PointRecord: Codable, Identifiable, Hashable {
     let id: String
     let delta: Int
     let reason: String
@@ -212,7 +212,7 @@ struct PointRecord: Decodable, Identifiable, Hashable {
     var date: Date? { SchoolCalendar.date(fromDay: givenOn) }
 }
 
-struct Classmate: Hashable {
+struct Classmate: Codable, Hashable {
     let name: String
     let score: Int
 }
@@ -274,7 +274,7 @@ struct SchoolRequest: Codable, Identifiable, Hashable {
     var status: Status = .submitted
 }
 
-enum ExamKind: String, Hashable {
+enum ExamKind: String, Codable, Hashable {
     case monthly, term1, term2, quiz, other
 
     var title: String {
@@ -288,7 +288,7 @@ enum ExamKind: String, Hashable {
     }
 }
 
-struct Exam: Identifiable, Hashable {
+struct Exam: Codable, Identifiable, Hashable {
     let id: String
     let kind: ExamKind
     var kindLabel = ""
@@ -327,7 +327,7 @@ struct Exam: Identifiable, Hashable {
     }
 }
 
-struct SchoolProfile: Decodable {
+struct SchoolProfile: Codable {
     let fullName: String
     let className: String?
     var classCode: String? {
@@ -338,7 +338,7 @@ struct SchoolProfile: Decodable {
     }
 }
 
-struct SchoolData {
+struct SchoolData: Codable {
     let profile: SchoolProfile
     let timetable: [[Period]]
     let assignments: [Assignment]

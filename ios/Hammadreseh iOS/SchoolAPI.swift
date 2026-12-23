@@ -298,3 +298,41 @@ enum SessionVault {
         if let file { try? FileManager.default.removeItem(at: file) }
     }
 }
+
+/// The last school data loaded for an account, kept on the device so the app opens without internet.
+struct CachedSchool: Codable {
+    let savedAt: Date
+    let data: SchoolData
+}
+
+enum SchoolCache {
+    private static var folder: URL? {
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?
+            .appendingPathComponent("school-cache", isDirectory: true)
+    }
+
+    private static func file(owner: String) -> URL? {
+        let safe = String(owner.filter { $0.isLetter || $0.isNumber || $0 == "-" || $0 == "_" })
+        guard !safe.isEmpty, let folder else { return nil }
+        return folder.appendingPathComponent("\(safe).json")
+    }
+
+    /// The saved data for the account, or nil when it has none.
+    static func read(owner: String) -> CachedSchool? {
+        guard let file = file(owner: owner), let data = try? Data(contentsOf: file) else { return nil }
+        return try? JSONDecoder().decode(CachedSchool.self, from: data)
+    }
+
+    static func save(_ data: SchoolData, owner: String, at date: Date) {
+        guard let file = file(owner: owner),
+              let encoded = try? JSONEncoder().encode(CachedSchool(savedAt: date, data: data)) else { return }
+        try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try? encoded.write(to: file, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+    }
+
+    /// Removes everything saved for the account.
+    static func clear(owner: String) {
+        guard let file = file(owner: owner) else { return }
+        try? FileManager.default.removeItem(at: file)
+    }
+}

@@ -163,3 +163,30 @@ struct EmptyCard: View {
         .schoolCard()
     }
 }
+
+/// Shown at the top of the app while the screen shows school data saved on the device.
+struct OfflineBanner: View {
+    let date: Date
+    private var updated: String { SchoolCalendar.label(date, time: true) }
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "wifi.slash")
+                .font(.footnote.weight(.semibold))
+                .accessibilityHidden(true)
+            Text("بدون اتصال • آخرین به‌روزرسانی \(updated)")
+                .font(.footnote.weight(.semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            Spacer(minLength: 0)
+        }
+        .foregroundStyle(.primary)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 9)
+        .frame(maxWidth: .infinity)
+        .background(Color(uiColor: .secondarySystemGroupedBackground))
+        .overlay(alignment: .bottom) { Divider() }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("بدون اتصال. آخرین به‌روزرسانی \(updated)")
+    }
+}
