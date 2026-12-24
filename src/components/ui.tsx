@@ -1,11 +1,11 @@
 import { Switch as FluentSwitch, Tab as FluentTab, TabList as FluentTabList, Tooltip } from '@fluentui/react-components';
-import { cloneElement, forwardRef, isValidElement, useEffect, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode, type ButtonHTMLAttributes } from 'react';
+import { cloneElement, forwardRef, isValidElement, useEffect, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode, type ButtonHTMLAttributes, type CSSProperties } from 'react';
+import { Button as GlisseButton, Glass, Progress as GlisseProgress, SegmentedControl } from 'glisse';
 import { Check, Ellipsis, EllipsisVertical } from '../ds/icons';
 import type { LucideIcon } from 'lucide-react';
 import { subject, subjectVars } from '../data/subjects';
 import { fa } from '../lib/format';
 import { haptic } from '../lib/store';
-import { useLiquidGlassReady } from '../ds/liquidGlassLoader';
 import { IosLgSwitch } from '../ds/IosLgSwitch';
 import { useDesignSystem, useDsMeta, type DesignSystem } from '../ds';
 import { winGlyph } from '../ds/win-glyphs';
@@ -13,7 +13,6 @@ import { mdl2Glyph } from '../ds/win10-glyphs';
 import { samsungGlyph } from '../ds/samsung-icons';
 import { rawOf } from '../ds/glyph-font';
 import { iosIcon } from '../ds/ios-symbols';
-import { iosPillGlassProps } from '../ds/iosPillGlass';
 
 /* ---------------- Icon button ---------------- */
 
@@ -22,16 +21,30 @@ interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   label: string;
   variant?: 'standard' | 'filled' | 'tonal' | 'outlined';
   badge?: number | boolean;
+  /** iPhone: a Glisse glass Button (the default). Pass false for a plain icon in a group that has its own glass. Other designs ignore it. */
+  glass?: boolean;
 }
 
 export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(
-  { icon, label, variant = 'standard', badge, className = '', ...rest },
+  { icon, label, variant = 'standard', badge, glass = true, className = '', ...rest },
   ref,
 ) {
   const Icon = usePlatformIcon(icon);
+  const ds = useDesignSystem();
   // Windows 11: a Fluent tooltip on hover and keyboard focus (replaces the native title tooltip).
-  const win11 = useDesignSystem() === 'windows-11';
-  const btn = (
+  const win11 = ds === 'windows-11';
+  const useGlass = glass && ds === 'iphone';
+  const btn = useGlass ? (
+    <GlisseButton
+      ref={ref}
+      type="button"
+      aria-label={label}
+      className={`ios-glass-btn ${className}`}
+      size="lg"
+      icon={<Icon aria-hidden strokeWidth={2} />}
+      {...(rest as ButtonHTMLAttributes<HTMLButtonElement>)}
+    />
+  ) : (
     <button
       ref={ref}
       type="button"
@@ -88,8 +101,7 @@ export function platformGlyph(ds: DesignSystem, icon: LucideIcon): LucideIcon {
 export function Switch({ checked, onChange, label, id }: { checked: boolean; onChange: (v: boolean) => void; label: string; id?: string }) {
   const ds = useDesignSystem();
   const ios = ds === 'iphone';
-  const lgReady = useLiquidGlassReady(ios);
-  if (ios && lgReady) return <IosLgSwitch checked={checked} onChange={onChange} label={label} id={id} />;
+  if (ios) return <IosLgSwitch checked={checked} onChange={onChange} label={label} id={id} />;
   if (ds === 'windows-11') {
     // Windows 11: the visible text is the on/off state, placed on the switch's right (start) side. The setting name is in the row title.
     return <FluentSwitch id={id} checked={checked} label={checked ? 'روشن' : 'خاموش'} labelPosition="before" onChange={(_, d) => { haptic(6); onChange(d.checked); }} aria-label={label} />;
@@ -171,11 +183,45 @@ export function Avatar({ initials, color, size }: { initials: string; color: str
   );
 }
 
+/* ---------------- Button (class-based .btn markup) ----------------
+ * iPhone: Glisse Button. The btn-* classes become Glisse props: btn-filled is filled, btn-sm and btn-lg set the size,
+ * btn-text-danger is destructive, and btn-block spans the width. Other designs get the original <button> unchanged. */
+export const IosBtn = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLButtonElement>>(function IosBtn({ className = '', ...rest }, ref) {
+  const { family } = useDsMeta();
+  if (family !== 'apple') return <button ref={ref} className={className} {...rest} />;
+  const tokens = className.split(/\s+/).filter(Boolean);
+  const has = (t: string) => tokens.includes(t);
+  const keep = tokens.filter((t) => !(t === 'btn' || t.startsWith('btn-')));
+  if (has('btn-block')) keep.push('ios-btn-block');
+  const variant = has('btn-filled') ? 'filled' : 'glass';
+  const size = has('btn-sm') ? 'sm' : has('btn-lg') ? 'lg' : undefined;
+  return (
+    <GlisseButton
+      ref={ref}
+      variant={variant}
+      size={size}
+      destructive={has('btn-text-danger') || undefined}
+      className={keep.join(' ') || undefined}
+      {...rest}
+    />
+  );
+});
+
 /* ---------------- Filter chip ---------------- */
 
 export function FilterChip({ selected, onClick, children, count }: { selected: boolean; onClick: () => void; children: ReactNode; count?: number }) {
   // Windows 11 toggle buttons show the checked state through the filled style alone; the check glyph is a Material filter-chip convention.
   const win11 = useDesignSystem() === 'windows-11';
+  const { family } = useDsMeta();
+  // iPhone: Glisse Button. The selected chip is filled; the others are glass.
+  if (family === 'apple') {
+    return (
+      <GlisseButton variant={selected ? 'filled' : 'glass'} aria-pressed={selected} onClick={onClick} className="ios-filter-chip">
+        {children}
+        {count !== undefined && <span className="chip-count num">{fa(count)}</span>}
+      </GlisseButton>
+    );
+  }
   return (
     <button type="button" className={`chip ripple ${selected ? 'selected' : ''}`} aria-pressed={selected} onClick={onClick}>
       {selected && !win11 && <Check aria-hidden strokeWidth={2.5} />}
@@ -187,8 +233,43 @@ export function FilterChip({ selected, onClick, children, count }: { selected: b
 
 /* ---------------- Connected button group (single select) ---------------- */
 
+
+/**
+ * iPhone segmented control. Glisse sizes each tab from `--lg-tab-width` (84px by default), so a row of
+ * tabs can be wider or narrower than the glass it sits in. This measures the row and gives every tab an
+ * equal share of it, so the glass, the thumb and the labels all line up.
+ */
+export function GlisseSegments<T extends string>({ label, items, value, onChange, wrapClass }: {
+  label: string; items: { value: T; label: string }[]; value: T; onChange: (v: T) => void; wrapClass: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [tab, setTab] = useState(0);
+  const count = items.length;
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const update = () => setTab(Math.max(40, Math.floor(el.clientWidth / Math.max(1, count))));
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [count]);
+  return (
+    <div ref={ref} dir="ltr" className={wrapClass}>
+      {/* --lg-tab-width is set on the control itself: Glisse declares it there, which would override an inherited value. */}
+      <SegmentedControl
+        style={tab ? ({ '--lg-tab-width': `${tab}px` } as CSSProperties) : undefined}
+        aria-label={label}
+        items={[...items].reverse().map((o) => ({ value: o.value, label: o.label }))}
+        value={value}
+        onValueChange={(v) => onChange(v as T)}
+      />
+    </div>
+  );
+}
+
 export function ButtonGroup<T extends string>({
-  value, onChange, options, label, compact, glass,
+  value, onChange, options, label, compact,
 }: {
   value: T;
   onChange: (v: T) => void;
@@ -203,7 +284,19 @@ export function ButtonGroup<T extends string>({
   const { family } = useDsMeta();
   const checkOnSelect = family === 'material';
   const showIcon = family !== 'apple';
-  const pill = iosPillGlassProps(!!glass && family === 'apple');
+  if (family === 'apple') {
+    // iPhone: Glisse SegmentedControl. Glisse lays segments out LTR, so the options are reversed to keep the
+    // first option on the right, as in the RTL app, and the control sits in an LTR wrapper.
+    return (
+      <GlisseSegments
+        label={label}
+        wrapClass="btn-group ios-glisse-group"
+        items={options.map((o) => ({ value: o.value, label: o.label }))}
+        value={value}
+        onChange={onChange}
+      />
+    );
+  }
   return (
     <div className={`btn-group ${compact ? 'compact' : ''}`} role="radiogroup" aria-label={label}>
       {options.map((o) => {
@@ -216,9 +309,7 @@ export function ButtonGroup<T extends string>({
             role="radio"
             aria-checked={on}
             className="ripple"
-            {...pill}
-            onClick={(e) => {
-              pill.onClick?.(e);
+            onClick={() => {
               if (!on) haptic(5);
               onChange(o.value);
             }}
@@ -236,6 +327,20 @@ export function ButtonGroup<T extends string>({
 
 export function Tabs<T extends string>({ value, onChange, tabs, label }: { value: T; onChange: (v: T) => void; tabs: { value: T; label: string; badge?: number }[]; label: string }) {
   const ds = useDesignSystem();
+  const { family } = useDsMeta();
+  if (family === 'apple') {
+    // iPhone: Glisse SegmentedControl in an LTR wrapper, items reversed so the first tab stays on the right.
+    // A segmented control sizes itself to the label, so long tab names are not cut off (TabBar has fixed-width tabs).
+    return (
+      <GlisseSegments
+        label={label}
+        wrapClass="ios-glisse-tabs"
+        items={tabs.map((t) => ({ value: t.value, label: t.badge ? `${t.label} ${fa(t.badge)}` : t.label }))}
+        value={value}
+        onChange={onChange}
+      />
+    );
+  }
   if (ds === 'windows-11') {
     return (
       <FluentTabList aria-label={label} selectedValue={value} onTabSelect={(_, d) => onChange(d.value as T)}>
@@ -287,6 +392,11 @@ function TabsDefault<T extends string>({ value, onChange, tabs, label }: { value
 
 export function LinearProgress({ value, label, color, track }: { value: number; label: string; color?: string; track?: string }) {
   const v = Math.max(0, Math.min(1, value));
+  const { family } = useDsMeta();
+  if (family === 'apple') {
+    // iPhone: Glisse Progress. Its value runs 0 to max (1 here); it fills from the right in RTL, as Glisse does.
+    return <GlisseProgress value={v} max={1} aria-label={label} className="ios-lin-progress" />;
+  }
   return (
     <div
       className="lin-progress"
@@ -371,7 +481,9 @@ function MaterialWavyProgress({ value, label, color = 'currentColor', track, hei
 /** Circular determinate indicator with the M3 Expressive track gap. */
 export function Ring({ value, size = 64, stroke: strokeIn = 6, color = 'var(--md-sys-primary)', track = 'var(--md-sys-secondary-container)', children, label }: { value: number; size?: number; stroke?: number; color?: string; track?: string; children?: ReactNode; label: string }) {
   // Windows 11 determinate ring: thinner, flat-capped stroke (Fluent ProgressRing). Other designs keep round caps.
-  const win11 = useDesignSystem() === 'windows-11';
+  const ds = useDesignSystem();
+  const ios = ds === 'iphone';
+  const win11 = ds === 'windows-11';
   // Windows 11 ring (reference): stroke about 4% of the diameter, accent colour, faint track.
   const stroke = win11 ? Math.max(2, Math.round(size * 0.04)) : strokeIn;
   const ringColor = win11 ? 'var(--md-sys-primary)' : color;
@@ -386,13 +498,26 @@ export function Ring({ value, size = 64, stroke: strokeIn = 6, color = 'var(--md
   const gap = win11 ? stroke * 1.2 : stroke * 1.2 + stroke;
   const a = Math.max(0.001, win11 ? active : active - stroke);
   const t = Math.max(0, win11 ? c - active - gap : c - active - gap * 2 + stroke);
+  const svg = (
+    <svg className="ring" width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden>
+      {t > 0 && <circle cx={size / 2} cy={size / 2} r={r} stroke={ios ? undefined : ringTrack} style={ios ? { stroke: ringTrack } : undefined} strokeWidth={stroke} strokeLinecap={cap} strokeDasharray={`${t} ${c}`} strokeDashoffset={-(active + gap - (win11 ? 0 : stroke / 2))} />}
+      <circle cx={size / 2} cy={size / 2} r={r} stroke={ios ? undefined : ringColor} style={ios ? { stroke: ringColor } : undefined} strokeWidth={stroke} strokeLinecap={cap} strokeDasharray={`${a} ${c}`} strokeDashoffset={win11 ? 0 : -stroke / 2} />
+    </svg>
+  );
+  const centre = children && <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center' }}>{children}</div>;
+  // iPhone: the ring sits in a Glisse Glass disc. The arcs keep their colours; the disc is the surface.
+  if (ds === 'iphone') {
+    return (
+      <Glass className="ios-ring-glass" role="img" aria-label={label} style={{ width: size, height: size }}>
+        {svg}
+        {centre}
+      </Glass>
+    );
+  }
   return (
     <div style={{ position: 'relative', width: size, height: size, flex: 'none' }} role="img" aria-label={label}>
-      <svg className="ring" width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden>
-        {t > 0 && <circle cx={size / 2} cy={size / 2} r={r} stroke={ringTrack} strokeWidth={stroke} strokeLinecap={cap} strokeDasharray={`${t} ${c}`} strokeDashoffset={-(active + gap - (win11 ? 0 : stroke / 2))} />}
-        <circle cx={size / 2} cy={size / 2} r={r} stroke={ringColor} strokeWidth={stroke} strokeLinecap={cap} strokeDasharray={`${a} ${c}`} strokeDashoffset={win11 ? 0 : -stroke / 2} />
-      </svg>
-      {children && <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center' }}>{children}</div>}
+      {svg}
+      {centre}
     </div>
   );
 }
@@ -459,9 +584,9 @@ export function SectionHead({ title, action, onAction, id }: { title: string; ac
     <div className="section-head">
       <h2 id={id}>{title}</h2>
       {action && onAction && (
-        <button type="button" className="btn btn-text ripple" onClick={onAction}>
+        <IosBtn type="button" className="btn btn-text ripple" onClick={onAction}>
           {action}
-        </button>
+        </IosBtn>
       )}
     </div>
   );
@@ -552,5 +677,25 @@ export function WinTip({ label, children }: { label: string; children: ReactNode
     <Tooltip content={label} relationship="label" positioning="below">
       {child}
     </Tooltip>
+  );
+}
+
+/* ---------------- Glass tile ----------------
+ * A tappable card. iPhone: a Glisse `Glass interactive` surface (it lights, grows and stretches as one unit on press)
+ * around a transparent native <button>, so the whole card is the press target and keeps button semantics.
+ * Other designs: the original <button> with its classes, unchanged. */
+type GlassTileProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'className' | 'onClick' | 'children' | 'style'> & { className?: string; onClick?: () => void; children: ReactNode; style?: CSSProperties; 'aria-label'?: string };
+
+export function GlassTile({ className = '', onClick, children, style, 'aria-label': ariaLabel, ...rest }: GlassTileProps) {
+  const { family } = useDsMeta();
+  if (family !== 'apple') {
+    return <button type="button" {...rest} className={className} style={style} aria-label={ariaLabel} onClick={onClick}>{children}</button>;
+  }
+  // The hit button is an overlay over the whole card; the children stay direct flex items so the card's own layout is unchanged.
+  return (
+    <Glass interactive className={`glass-tile ${className}`} style={style}>
+      <button type="button" {...rest} className="glass-tile-hit" aria-label={ariaLabel} onClick={onClick} />
+      {children}
+    </Glass>
   );
 }

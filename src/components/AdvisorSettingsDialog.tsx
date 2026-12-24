@@ -3,6 +3,7 @@ import { Dialog, snackbar } from './overlays';
 import { AdvisorConsentDialog } from './AdvisorConsentDialog';
 import { useAdvisorConsent } from '../lib/advisorConsent';
 import { ChevronLeft, ShieldCheck, Trash2 } from '../ds/icons';
+import { IosBtn } from './ui';
 
 /**
  * Settings only for «مشاور هم‌مدرسه»: opened from the advisor's top bar.
@@ -15,7 +16,7 @@ export function AdvisorSettingsDialog({ open, onClose, onClear }: { open: boolea
 
   return (
     <>
-      <Dialog open={open} onClose={onClose} title="تنظیمات مشاور" actions={<button type="button" className="btn btn-text" onClick={onClose}>بستن</button>}>
+      <Dialog open={open} onClose={onClose} title="تنظیمات مشاور" actions={<IosBtn type="button" className="btn btn-text" onClick={onClose}>بستن</IosBtn>}>
         <div className="list-group">
           <button type="button" className="list-item ripple" onClick={() => setConsentOpen(true)}>
             <span className="li-leading"><ShieldCheck aria-hidden /></span>

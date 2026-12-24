@@ -14,7 +14,10 @@ import type { LucideIcon } from 'lucide-react';
 import { isTopOverlay, pushOverlay, releaseOverlay } from '../lib/overlay';
 import { useMotionProfile } from '../ds/motion';
 import { useDesignSystem, useDsMeta } from '../ds';
+import { Glass } from 'glisse';
 import { WinTip } from './ui';
+import { GlisseDialog, GlisseSheet } from '../ds/glisseOverlays';
+import { IosBtn, IconButton } from './ui';
 
 /* Keyboard-initiated actions do not animate (emil: keyboard users repeat them often).
    Tracks the last input device; pointer input re-enables motion. */
@@ -106,6 +109,8 @@ export interface SheetProps {
 /** Sheet dispatch. Windows 11 uses a side panel (Fluent 2 panel pattern); other designs keep their sheet. */
 export function BottomSheet(props: SheetProps) {
   const ds = useDesignSystem();
+  const { family } = useDsMeta();
+  if (family === 'apple') return <GlisseSheet {...props} />;
   return ds === 'windows-11' ? <Win11SidePanel {...props} /> : <GenericSheet {...props} />;
 }
 
@@ -234,6 +239,8 @@ export interface DialogProps {
 /** Dialog dispatch. Windows 11 gets a ContentDialog; other designs keep their own dialog. */
 export function Dialog(props: DialogProps) {
   const ds = useDesignSystem();
+  const { family } = useDsMeta();
+  if (family === 'apple') return <GlisseDialog {...props} />;
   return ds === 'windows-11' ? <FluentContentDialog {...props} /> : <GenericDialog {...props} />;
 }
 
@@ -430,10 +437,10 @@ function Win11SidePanel({ open, onClose, title, children, headAction, footer, di
         title="تغییرات ذخیره‌نشده"
         actions={
           <>
-            <button type="button" className="btn btn-text" data-safe onClick={() => setConfirming(false)}>
+            <IosBtn type="button" className="btn btn-text" data-safe onClick={() => setConfirming(false)}>
               ادامهٔ ویرایش
-            </button>
-            <button
+            </IosBtn>
+            <IosBtn
               type="button"
               className="btn btn-filled"
               onClick={() => {
@@ -443,7 +450,7 @@ function Win11SidePanel({ open, onClose, title, children, headAction, footer, di
               }}
             >
               دورریختن تغییرات
-            </button>
+            </IosBtn>
           </>
         }
       >
@@ -725,37 +732,41 @@ export function SnackbarHost() {
     const h = snackRef.current?.offsetHeight ?? 48;
     root.style.setProperty('--snack-lift', `${h + 8}px`);
   }, [snack]);
+  const ios = useDsMeta().family === 'apple';
+  const content = snack ? (
+    <>
+      <p>{snack.message}</p>
+      {snack.action && (
+        <IosBtn
+          type="button"
+          className="btn btn-text ripple"
+          onClick={() => {
+            snack.action!.onClick();
+            snackbar.dismiss();
+          }}
+        >
+          {snack.action.label}
+        </IosBtn>
+      )}
+      {!snack.action && (
+        <WinTip label={'بستن'}><IconButton icon={X} label="بستن" glass={false} className="snack-close" onClick={() => snackbar.dismiss()} /></WinTip>
+      )}
+    </>
+  ) : null;
   return (
     <div className="snackbar-host" aria-live="polite">
-      <AnimatePresence mode="popLayout">
+      <AnimatePresence>
         {snack && (
           <m.div
             key={snack.id}
             ref={snackRef}
-            className="snackbar"
+            className={`snackbar${ios ? ' ios-snackbar' : ''}`}
             role="status"
             initial={mp.snack.initial}
             animate={mp.snack.animate}
             exit={mp.snack.exit}
           >
-            <p>{snack.message}</p>
-            {snack.action && (
-              <button
-                type="button"
-                className="btn btn-text ripple"
-                onClick={() => {
-                  snack.action!.onClick();
-                  snackbar.dismiss();
-                }}
-              >
-                {snack.action.label}
-              </button>
-            )}
-            {!snack.action && (
-              <WinTip label={'بستن'}><button type="button" className="icon-btn ripple" aria-label="بستن" onClick={() => snackbar.dismiss()}>
-                <X aria-hidden size={20} />
-              </button></WinTip>
-            )}
+            {ios ? <Glass className="ios-snack-glass">{content}</Glass> : content}
           </m.div>
         )}
       </AnimatePresence>

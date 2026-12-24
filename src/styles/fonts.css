@@ -1,0 +1,8 @@
+/* SF Arabic (from sf-arabic.zip) is the app-wide UI font for Arabic script, Persian included.
+   Vazirmatn stays in every stack as a fallback for any glyph SF Arabic lacks. */
+@font-face { font-family: 'SF Arabic'; src: url('/fonts/sf-arabic/SFArabic-Light.woff2') format('woff2'); font-weight: 300; font-style: normal; font-display: swap; }
+@font-face { font-family: 'SF Arabic'; src: url('/fonts/sf-arabic/SFArabic-Regular.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'SF Arabic'; src: url('/fonts/sf-arabic/SFArabic-Medium.woff2') format('woff2'); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: 'SF Arabic'; src: url('/fonts/sf-arabic/SFArabic-Semibold.woff2') format('woff2'); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: 'SF Arabic'; src: url('/fonts/sf-arabic/SFArabic-Bold.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'SF Arabic'; src: url('/fonts/sf-arabic/SFArabic-Heavy.woff2') format('woff2'); font-weight: 800; font-style: normal; font-display: swap; }

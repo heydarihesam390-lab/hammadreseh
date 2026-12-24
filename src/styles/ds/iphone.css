@@ -32,7 +32,7 @@
 }
 
 html[data-ds='iphone'] {
-  --font-sans: 'HM Persian', -apple-system, BlinkMacSystemFont, 'Vazirmatn Variable', 'Vazirmatn', system-ui, sans-serif;
+  --font-sans: 'SF Arabic', 'HM Persian', -apple-system, BlinkMacSystemFont, 'Vazirmatn Variable', 'Vazirmatn', system-ui, sans-serif;
   --ios-tab-h: 56px;
   --ios-tab-inset: 14px;
   --nav-bar-h: calc(var(--ios-tab-h) + var(--ios-tab-inset));
@@ -276,7 +276,6 @@ html[data-ds='iphone'] .glass .glass { background: transparent; -webkit-backdrop
   color: var(--ios-on-surface);
   transition: transform var(--ios-dur-fast) ease-out, padding var(--ios-dur-dock) var(--ios-ease), border-radius var(--ios-dur-dock) var(--ios-ease);
 }
-.ios-tab:active { transform: scale(0.95); }
 .ios-tab-inner { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; white-space: nowrap; }
 /* Labels collapse (width + opacity) in the compact state; the icon never moves. */
 .ios-tab-label { font: 600 12px/1.2 var(--font-sans); white-space: nowrap; overflow: hidden; max-width: 96px; max-height: 15px; transition: max-width var(--ios-dur-base) var(--ios-ease), max-height var(--ios-dur-base) var(--ios-ease), opacity var(--ios-dur-fast) linear; }
@@ -413,7 +412,6 @@ html[data-ds='iphone'] .ios-tabbar[data-lgl='on'] .ios-tabbar-glass {
 
 .ios-glass-btn { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--ios-on-surface); transition: transform 140ms ease-out; }
 .ios-glass-btn svg { width: 24px; height: 24px; }
-.ios-glass-btn:active { transform: scale(0.9); }
 .ios-glass-group { display: inline-flex; align-items: center; height: 44px; padding-inline: 2px; border-radius: var(--ios-r-capsule); }
 .ios-glass-group:empty { display: none; }
 .ios-glass-group .icon-btn { width: 40px; height: 40px; color: var(--ios-on-surface); }
@@ -446,12 +444,12 @@ html[data-ds='iphone'] .ios-tabbar[data-lgl='on'] .ios-tabbar-glass {
 
 /* ---------- Controls ---------- */
 [data-ds='iphone'] .icon-btn { color: var(--ios-primary); background: transparent; transition: opacity 120ms linear; }
-[data-ds='iphone'] .icon-btn:active { opacity: 0.4; }
+
 [data-ds='iphone'] .icon-btn.filled { background: var(--ios-primary); color: var(--ios-on-primary); }
 [data-ds='iphone'] .icon-btn.tonal { background: var(--ios-fill); color: var(--ios-primary); }
 
 [data-ds='iphone'] .btn { min-height: 44px; border-radius: var(--ios-r-capsule); font: var(--type-title-m); transition: opacity 120ms linear, transform 140ms ease-out; padding-inline: 20px; }
-[data-ds='iphone'] .btn:active:not([disabled]) { opacity: 0.6; border-radius: var(--ios-r-capsule); }
+[data-ds='iphone'] .btn:active:not([disabled]) { border-radius: var(--ios-r-capsule); }
 [data-ds='iphone'] .btn-filled { background: var(--ios-primary); color: var(--ios-on-primary); box-shadow: none; }
 /* Disabled: grey fill + tertiary label, so a Save that can't be used yet looks unavailable
    (previously the filled style above out-ranked components.css's .btn[disabled]). */
@@ -572,7 +570,6 @@ html[data-ds='iphone'] .sheet .field { background: var(--ios-fill); }
 }
 [data-ds='iphone'] .fab svg { width: 26px; height: 26px; }
 [data-ds='iphone'] .fab .fab-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-[data-ds='iphone'] .fab:active { transform: scale(0.92); border-radius: 50%; }
 
 /* ---------- Overlays ---------- */
 [data-ds='iphone'] .scrim { background: #000; }
@@ -740,9 +737,9 @@ html[data-ds='iphone'] .tab[aria-selected='true'] .badge { color: var(--ios-on-s
 html[data-ds='iphone'] .tab .tab-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* Switch / slider thumb while pressed: grows and turns to glass (see Controls). */
-html[data-ds='iphone'] .switch[aria-checked='true']:active .switch-handle { transform: translateY(-50%) translateX(calc(var(--sw-dir) * 22px)) scale(1.35); }
+html[data-ds='iphone'] .switch[aria-checked='true']:active .switch-handle { transform: translateY(-50%) translateX(calc(var(--sw-dir) * 22px)); }
 html[data-ds='iphone'] .switch:active .switch-handle {
-  transform: translateY(-50%) scale(1.35);
+  transform: translateY(-50%);
   background: rgb(255 255 255 / 0.42);
   -webkit-backdrop-filter: blur(4px) saturate(1.8);
   backdrop-filter: blur(4px) saturate(1.8);
@@ -864,7 +861,7 @@ html[data-ds='iphone'] .qa-tertiary { --qa-bg: var(--ios-c-green); --qa-fg: #fff
 html[data-ds='iphone'] .qa-secondary { --qa-bg: var(--ios-c-indigo); --qa-fg: #fff; }
 html[data-ds='iphone'] .qa-warning { --qa-bg: var(--ios-c-orange); --qa-fg: #fff; }
 html[data-ds='iphone'] .qa-shape { transition: opacity 120ms linear; }
-html[data-ds='iphone'] .qa:active .qa-shape { transform: none; opacity: 0.55; }@media (hover: hover) and (pointer: fine) {
+@media (hover: hover) and (pointer: fine) {
 html[data-ds='iphone'] .qa:hover .qa-shape { transform: none; }
 }
 html[data-ds='iphone'] .qa .t-label-m { color: var(--ios-on-surface); }
@@ -1111,8 +1108,13 @@ html[data-ds='iphone'] .thread-screen .top-bar-row { padding-inline: 12px; }
 html[data-ds='iphone'] .quick-actions { gap: 8px; }
 html[data-ds='iphone'] .quick-actions .qa { justify-content: center; min-height: 44px; padding: 10px 4px; border-radius: 14px; background: var(--ios-surface-container); }
 html[data-ds='iphone'] .quick-actions .qa .t-label-m { color: var(--ios-primary); font-weight: 600; }
-html[data-ds='iphone'] .quick-actions .qa:active { opacity: 0.55; }
+
 html[data-ds='iphone'] .icon-btn-wrap:has(> .icon-btn-text) .badge { top: 2px; inset-inline-end: 0; }
+/* A primary action alone in its capsule is a 44px circle too: the capsule shrinks to the button (no 4px padding that made an ellipse). */
+html[data-ds='iphone'] .ios-glass-group.ios-glass-primary:has(> :only-child) { width: 44px !important; height: 44px !important; min-width: 44px !important; padding: 0 !important; border-radius: 50% !important; }
+html[data-ds='iphone'] .ios-glass-group.ios-glass-primary:has(> :only-child) > * { width: 44px !important; height: 44px !important; }
+/* Icon-only glass buttons are exact 44px circles (Glisse's own sizing made them 40x44 ellipses). Text pills keep their width. */
+html[data-ds='iphone'] .ios-glass-btn:not(.ios-text-btn) { width: 44px !important; height: 44px !important; min-width: 44px !important; min-height: 44px !important; padding: 0 !important; border-radius: 50% !important; }
 html[data-ds='iphone'] .ios-glass-btn.ios-text-btn { width: auto; padding-inline: 14px; border-radius: var(--ios-r-capsule); font: 500 16px/1 var(--font-sans); white-space: nowrap; }
 html[data-ds='iphone'] .sheet-close.ios-text-btn { width: auto; min-width: 44px; height: 36px; padding-inline: 12px; border-radius: 18px; background: var(--ios-fill); color: var(--ios-on-surface); font: 600 15px/1 var(--font-sans); white-space: nowrap; }
 html[data-ds='iphone'] .sheet-head:has(> h2 + .sheet-close.ios-text-btn)::after { width: 0; }
@@ -1321,7 +1323,6 @@ html[data-ds='iphone'] {
 }
 
 /* Device-picker reopen button: neutral Apple-style fill, not the accent tint. iPhone only. */
-[data-ds='iphone'] .ds-picker-reopen { background: var(--ios-fill); color: var(--md-sys-on-surface); box-shadow: none; }
 
 
 /* ---- Selected pill glass (theme and text size only: ButtonGroup with glass) ---------------------
@@ -1359,11 +1360,9 @@ html[data-ds='iphone'] {
 }
 
 /* ---- Device-selection re-show button: normal (neutral) style, not accent-coloured ---------------- */
-[data-ds='iphone'] .ds-picker-reopen { background: var(--ios-fill); color: var(--ios-on-surface); box-shadow: none; }
 
 /* Dock tab: compress while pressed (Apple tab-bar press feedback). */
 html[data-ds='iphone'] .ios-tab .ios-tab-inner { transition: transform 260ms var(--ios-ease, ease-out); }
-html[data-ds='iphone'] .ios-tab:active .ios-tab-inner { transform: scale(0.86); transition-duration: 90ms; }
 
 /* Library glass layer for the selected pill (iosPillGlass.ts). Fades in on press, out after release. */
 [data-ds='iphone'] .btn-group[role='radiogroup'] > button > .ios-pill-lg {
@@ -1414,12 +1413,11 @@ html[data-ds='iphone'] .ds-glass-pill {
   box-shadow: inset 0 0 0 0.75px rgb(255 255 255 / 0.45), inset 0 1.5px 0 rgb(255 255 255 / 0.45), 0 6px 16px rgb(10 110 230 / 0.25);
 }
 html[data-ds='iphone'] .ds-glass-pill .lg-pill-target { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
-html[data-ds='iphone'] .ds-glass-pill:active { filter: brightness(0.92); }
+
 
 
 /* HIG: 44pt minimum tap area for the iPhone Liquid Glass switch (the visual switch is unchanged). */
 /* Only the transparent input grows: the visible 64x28 switch is unchanged, the tap area is 44pt tall. */
-[data-ds='iphone'] .ios-lg-switch .lg-switch__input { inset: -8px 0; height: auto; }
 
 /* ---------- iPhone text inputs: liquid glass capsules ---------- */
 [data-ds='iphone'] .lg-input {
@@ -1488,3 +1486,181 @@ html[data-ds='iphone'] .ds-glass-pill:active { filter: brightness(0.92); }
   min-width: 0;
 }
 .ios-tabbar[data-staff='true'][data-compact='true'] .ios-tabbar-glass { width: auto; }
+
+/* Glisse Button replacing the class-based .btn: full-width variant (btn-block). */
+.ios-btn-block { width: 100%; justify-content: center; }
+
+/* Floating search on iPhone: the Glisse SearchField is the glass, so the capsule wrapper adds no surface of its own. */
+.ios-float-search { background: none; border: 0; box-shadow: none; padding: 0; }
+
+/* iPhone filter chips: one line each, never squeezed into wrapped words (label + count stay together). */
+.ios-filter-chip { white-space: nowrap; flex: none; }
+.ios-filter-chip .chip-count { margin-inline-start: 4px; }
+
+/* A disabled Glisse control inside a wrapper: dimmed and not clickable (SegmentedControl takes no disabled prop). */
+.ios-disabled { opacity: 0.5; pointer-events: none; }
+
+/* Snackbar on iPhone: the Glisse Glass is the surface; the snackbar itself adds no background. */
+/* The Glisse Glass is the only surface: the iPhone .snackbar rules (background, padding, blur) are reset here. */
+[data-ds='iphone'] .snackbar.ios-snackbar { background: none; box-shadow: none; padding: 0; border-radius: 0; backdrop-filter: none; -webkit-backdrop-filter: none; }
+[data-ds='iphone'] .snackbar.ios-snackbar .ios-snack-glass { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-radius: 22px; }
+
+/* Ring on iPhone: a Glisse Glass disc. The arcs are drawn by the SVG inside it. */
+.ios-ring-glass { position: relative; display: block; flex: none; padding: 0; border-radius: 50%; }
+.ios-ring-glass > svg { position: absolute; inset: 0; }
+
+/* Textarea on iPhone: the Glisse Glass is the field; the textarea inside is transparent. */
+.ios-textarea-glass { display: block; padding: 0; border-radius: 16px; }
+.ios-textarea-glass:focus-within { box-shadow: 0 0 0 2px var(--ios-primary, #0a84ff); }
+.ios-textarea {
+  display: block; width: 100%; box-sizing: border-box; min-height: 88px;
+  padding: 12px 14px; border: 0; outline: none; background: transparent;
+  font: inherit; color: inherit; resize: vertical;
+}
+.ios-textarea::placeholder { color: color-mix(in srgb, currentColor 55%, transparent); }
+
+/* Device and design cards on iPhone: the Glisse Glass is the card surface; the button around it is transparent. */
+[data-ds='iphone'] .device-card, [data-ds='iphone'] .ds-option { background: none; border: 0; box-shadow: none; padding: 0; }
+.ios-card-glass { display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; padding: 14px; border-radius: 22px; }
+
+/* Advisor input on iPhone: the form is a plain wrapper; the Glisse Glass carries the .advisor-capsule layout. */
+[data-ds='iphone'] .advisor-capsule-form { display: block; width: 100%; margin: 0; padding: 0; background: none; box-shadow: none; border: 0; }
+
+/* Glisse focus ring on text fields: removed on iPhone (no blue outline around the box). */
+[data-ds='iphone'] .lg-input[data-focus-ring] { outline: none; }
+
+/* Segmented controls keep their natural segment widths (Glisse places the thumb from them) and sit at the row's start (right in RTL). */
+[data-ds='iphone'] .ios-glisse-group, [data-ds='iphone'] .ios-glisse-tabs { display: block; width: 100%; }
+
+/* The avatar in the home bar is a Glisse Button: it fills the same glass group as the bell. */
+[data-ds='iphone'] .home-avatar-ios .avatar { width: 30px; height: 30px; font-size: 0.75rem; display: grid; place-items: center; border-radius: 50%; }
+
+/* One glass group for the home bar: the bell and the avatar sit inside the group's single glass, without their own surfaces. */
+[data-ds='iphone'] .top-bar-actions .lg-button, [data-ds='iphone'] .top-bar-actions .ios-glass-btn, [data-ds='iphone'] .top-bar-actions .icon-btn {
+  background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+[data-ds='iphone'] .top-bar-actions .lg-button::before, [data-ds='iphone'] .top-bar-actions .lg-button::after,
+[data-ds='iphone'] .top-bar-actions .ios-glass-btn::before, [data-ds='iphone'] .top-bar-actions .ios-glass-btn::after { display: none; }
+
+/* Back buttons are circles on iPhone (the Glisse Button is 40x44 by default, which stretched them). */
+html[data-ds='iphone'] .top-bar .top-bar-back.ios-glass-btn,
+html[data-ds='iphone'] .top-bar-back.lg-button {
+  width: 44px !important; min-width: 44px !important; height: 44px !important; padding: 0 !important; aspect-ratio: 1 / 1; flex: none;
+}
+
+/* No focus line or ring anywhere on iPhone: Glisse's field outline, and the browser's focus outline on controls. */
+html[data-ds='iphone'] .lg-input[data-focus-ring],
+html[data-ds='iphone'] .lg-input:focus-within,
+html[data-ds='iphone'] .lg-input input:focus,
+html[data-ds='iphone'] input:focus, html[data-ds='iphone'] textarea:focus, html[data-ds='iphone'] select:focus,
+html[data-ds='iphone'] button:focus, html[data-ds='iphone'] button:focus-visible, html[data-ds='iphone'] [role='button']:focus-visible,
+html[data-ds='iphone'] a:focus-visible, html[data-ds='iphone'] [tabindex]:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+html[data-ds='iphone'] .lg-input[data-focus-ring] { --lg-ring: transparent; }
+
+/* Top-bar capsule: the whole glass responds as one; its contents have no glass of their own. */
+html[data-ds='iphone'] .top-bar-actions.ios-glass-group { display: inline-flex; align-items: center; gap: 0; padding: 4px; border-radius: 999px; }
+html[data-ds='iphone'] .top-bar-actions.ios-glass-group .icon-btn,
+html[data-ds='iphone'] .top-bar-actions.ios-glass-group .home-avatar-ios { background: transparent; box-shadow: none; }
+html[data-ds='iphone'] .home-avatar-ios { width: 40px; height: 40px; border: 0; padding: 0; border-radius: 50%; display: grid; place-items: center; background: transparent; cursor: pointer; }
+
+/* Textarea on iPhone: no resize grip (it drew a stray mark in the glass). */
+html[data-ds='iphone'] .ios-textarea-glass textarea, html[data-ds='iphone'] textarea.lg-input { resize: none; }
+
+/* Design list on iPhone: one column, one full-width row per design. */
+html[data-ds='iphone'] .ds-picker-grid { grid-template-columns: 1fr !important; }
+
+/* Dock on scroll (Glisse TabBar): the dock shrinks to a small pill while the page scrolls down and returns when it stops. */
+
+/* Segmented controls on iPhone: the Glisse track is the whole background (no grey box behind it), at one height. */
+html[data-ds='iphone'] .ios-glisse-group, html[data-ds='iphone'] .ios-glisse-tabs { background: none; border: 0; padding: 0; box-shadow: none; }
+html[data-ds='iphone'] .ios-glisse-group .lg-segmented, html[data-ds='iphone'] .ios-glisse-tabs .lg-segmented { --lg-tab-height: 32px; height: 32px; }
+
+/* Plain tiles and day buttons on iPhone (not Glisse controls yet): they grow on press, like a Glisse control, as one unit. */
+html[data-ds='iphone'] :is(button.qa, button.bento-tile, button.dp-day, button.pc-head, button.cal-day, button.btn-text, button.tile, button.profile-avatar-btn, button.ds-option) {
+  transition: transform 260ms cubic-bezier(.2, .8, .2, 1), background-color 200ms ease;
+}
+
+
+
+
+/* Glass tiles (GlassTile): the Glisse glass is the card's material, so the old card background and border go; the press target is the overlay button. */
+html[data-ds='iphone'] .glass-tile.glass-tile.glass-tile { position: relative; color: var(--ios-on-surface); }
+html[data-ds='iphone'] .glass-tile.glass-tile.glass-tile > .glass-tile-hit { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; background: transparent; cursor: pointer; border-radius: inherit; }
+html[data-ds='iphone'] .glass-tile.glass-tile.glass-tile > :not(.glass-tile-hit) { position: relative; z-index: 1; }
+
+/* Glisse dock on iPhone, sized like the dock it replaced (same bar height, full width between the
+   same side insets, equal slots). Glisse's own glass, lens, labels and press stay as they are. */
+.ios-tabbar:not([data-staff='true']) { --dock-side-gap: 16px; }
+.ios-tabbar:not([data-staff='true']) > div[dir='ltr'] { width: calc(100% - 2 * var(--dock-side-gap)); margin-inline: auto; }
+.ios-tabbar:not([data-staff='true']) .lg-tab-bar {
+  --lg-tab-height: 48px;
+  --lg-tab-width: calc((100vw - 2 * (var(--ios-tab-inset) + var(--dock-side-gap) + var(--safe-left, 0px) + var(--safe-right, 0px)) - 2 * var(--lg-tab-inset)) / var(--lg-tabs, 4));
+  width: 100%;
+  justify-content: stretch;
+}
+
+/* Time pickers in sheets (study session start): the Glisse select is the field, so the old white box
+   and the floating label that sat on its edge go. The label sits above the select; the select fills the slot. */
+html[data-ds='iphone'] .time-pick .field { background: none; border: 0; box-shadow: none; padding: 0; min-height: 0; }
+html[data-ds='iphone'] .time-pick .field > label { position: static; display: block; margin: 0 0 6px; text-align: center; font: 500 13px/1.3 var(--font-sans); color: var(--ios-on-surface-variant, inherit); opacity: 0.8; transform: none; }
+html[data-ds='iphone'] .time-pick .lg-select { width: 100%; }
+html[data-ds='iphone'] .time-pick .lg-select select { width: 100%; text-align: center; padding: 0; }
+
+/* Dialogs and sheets on iPhone: the pre-Glisse corner radii (alert/login dialog 44px, floating sheet 34px).
+   The Glisse buttons, fields and lists stay as they are. */
+html[data-ds='iphone'] { --lg-dialog-radius: 44px; --lg-sheet-radius: 34px; }
+
+/* List separators on Glisse glass rows: Glisse's own press/sheen layer uses ::after and hides the
+   separator there, so on iPhone the separator is drawn with ::before (above that layer). */
+[data-ds='iphone'] .list-group > .list-item + .list-item::before { content: ''; position: absolute; top: 0; inset-inline: 0; height: 0.5px; background: var(--ios-separator); z-index: 2; }
+[data-ds='iphone'] .list-group > .list-item + .list-item:has(> .li-leading:first-child)::before { inset-inline: 56px 0; }
+[data-ds='iphone'] .list-group > .list-item + .list-item::after { content: none; }
+
+/* Sheet glass back to the pre-Glisse material (tint + mat-blur + edge), on the Glisse sheet panel. */
+html[data-ds='iphone'] .lg-sheet .lg-sheet-panel {
+  background: rgb(var(--glass-tint) / var(--glass-overlay-alpha));
+  -webkit-backdrop-filter: var(--mat-blur);
+  backdrop-filter: var(--mat-blur);
+  box-shadow: var(--mat-edge), 0 -2px 30px rgb(0 0 0 / 0.25);
+}
+
+/* ---------- Staff panels (admin, deputy, teacher): Glisse tabs and glass lists ---------- */
+.ios-admin-tabs { margin: 8px 0 14px; }
+.ios-admin-tabs .lg-segmented { width: 100%; }
+.ios-staff-list-glass { display: block; width: 100%; border-radius: 26px; padding: 4px 0; box-sizing: border-box; }
+.ios-staff-list-glass > .admin-list { padding: 0 6px; }
+.ios-staff-list-glass .admin-list-item { padding: 14px 14px; }
+/* Staff card surfaces (admin sections, points rows, attendance rows) sit on the same glass as the student cards. */
+html[data-ds='iphone'] .admin-section,
+html[data-ds='iphone'] .admin-point,
+html[data-ds='iphone'] .att-row,
+html[data-ds='iphone'] .admin-pill {
+  background: rgb(var(--glass-tint) / 0.96);
+  border-radius: 26px;
+  box-shadow: inset 0 0 0 1px var(--glass-edge), var(--glass-shadow);
+}
+html[data-ds='iphone'] .admin-section { padding: 14px; margin-bottom: 14px; }
+html[data-ds='iphone'] .admin-point { padding: 12px 14px; margin-bottom: 8px; }
+
+html[data-ds='iphone'] .status-card,
+html[data-ds='iphone'] .staff-more {
+  border-radius: 26px;
+}
+
+/* Exam-day rows: Glisse inputs have an intrinsic width, which made the grid columns grow past the card edge. */
+html[data-ds='iphone'] .staff-day { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+html[data-ds='iphone'] .staff-day > *,
+html[data-ds='iphone'] .staff-field { min-width: 0; }
+html[data-ds='iphone'] .staff-field .lg-glass.lg-input,
+html[data-ds='iphone'] .staff-day .lg-glass.lg-input { width: 100%; max-width: 100%; box-sizing: border-box; }
+
+/* Exam form fields: every control fills its column and keeps its own height, so the date box does not spill onto the weekday label and select text is not clipped. */
+html[data-ds='iphone'] .staff-field .lg-glass,
+html[data-ds='iphone'] .staff-day input[type='date'] { width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; }
+html[data-ds='iphone'] .staff-day input[type='date'] { min-height: 44px; font-size: 16px; }
+html[data-ds='iphone'] select.lg-input,
+html[data-ds='iphone'] .lg-input select { height: auto; min-height: 44px; line-height: 1.35; padding-block: 10px; }
+html[data-ds='iphone'] .staff-field .lg-glass input { width: 100%; min-width: 0; box-sizing: border-box; }

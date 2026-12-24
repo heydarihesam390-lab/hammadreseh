@@ -3,6 +3,9 @@ import { GlassInput, GlassTextarea } from './GlassField';
 import { CLASS_CODES, classLabel } from '../lib/classes';
 import { GRADES } from '../lib/staffStudents';
 import '../styles/staff-forms.css';
+import { IosSelect } from './IosSelect';
+import { GlisseSegments } from './ui';
+import { useDsMeta } from '../ds';
 
 /**
  * The student form fields, shared by «افزودن دانش‌آموز» and the edit mode of the profile.
@@ -133,6 +136,7 @@ export function StudentFields({
 }
 
 function Field({ def, value, onChange, disabled }: { def: FieldDef; value: string; onChange: (v: string) => void; disabled?: boolean }) {
+  const { family } = useDsMeta();
   const id = `sf-${def.key}`;
   const label: ReactNode = (
     <span>
@@ -144,6 +148,19 @@ function Field({ def, value, onChange, disabled }: { def: FieldDef; value: strin
   let control: ReactNode;
   if (def.kind === 'textarea') {
     control = <GlassTextarea {...common} rows={3} onChange={(e) => onChange(e.target.value)} />;
+  } else if (def.kind === 'gender' && family === 'apple') {
+    // iPhone: shared Glisse segments (GlisseSegments reverses the items for RTL). Listed boy-first so پسر is on the right, as before.
+    control = (
+      <div className={disabled ? 'ios-disabled' : undefined} aria-disabled={disabled || undefined}>
+        <GlisseSegments
+          label={def.label}
+          items={[{ value: 'boy', label: 'پسر' }, { value: 'girl', label: 'دختر' }]}
+          value={value === 'boy' || value === 'girl' ? value : ''}
+          onChange={(v) => onChange(value === v ? '' : v)}
+          wrapClass=""
+        />
+      </div>
+    );
   } else if (def.kind === 'gender') {
     control = (
       <div className="staff-segment" role="radiogroup" aria-label={def.label}>
@@ -164,21 +181,21 @@ function Field({ def, value, onChange, disabled }: { def: FieldDef; value: strin
     );
   } else if (def.kind === 'grade') {
     control = (
-      <select {...common} className="lg-input" onChange={(e) => onChange(e.target.value)}>
+      <IosSelect {...common} className="lg-input" onChange={(e) => onChange(e.target.value)}>
         <option value="">انتخاب کنید</option>
         {GRADES.map((g) => (
           <option key={g} value={g}>{g}</option>
         ))}
-      </select>
+      </IosSelect>
     );
   } else if (def.kind === 'class') {
     control = (
-      <select {...common} className="lg-input" onChange={(e) => onChange(e.target.value)}>
+      <IosSelect {...common} className="lg-input" onChange={(e) => onChange(e.target.value)}>
         <option value="">انتخاب کنید</option>
         {CLASS_CODES.map((c) => (
           <option key={c} value={c}>{classLabel(c)}</option>
         ))}
-      </select>
+      </IosSelect>
     );
   } else {
     control = (

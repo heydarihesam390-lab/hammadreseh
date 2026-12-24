@@ -2,7 +2,7 @@
 // Source: Icons8 "Apple SF Symbols" family (sf-regular / sf-regular-filled), free PNG tier (100 px),
 // used under the Icons8 link-attribution licence (credit + link in Profile › درباره on iPhone).
 // These are Icons8 artwork made to complement Apple's SF Symbols — not Apple's own SF Symbols files.
-export const SPRITE = { url: '/ios-symbols/sprite.png', cols: 12, rows: 9 } as const;
+export const SPRITE = { url: '/ios-symbols/sprite.png?v=icons8-2', cols: 12, rows: 9 } as const;
 export const SYMBOL_INDEX: Record<string, number> = {
   "r:abc": 0,
   "r:activity-grid-2": 1,
