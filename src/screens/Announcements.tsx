@@ -11,6 +11,7 @@ import { addDays, fa, faRelativeDay, startOfDay } from '../lib/format';
 import { getState, setData, useData } from '../lib/store';
 import { useNow } from '../lib/clock';
 import { useRouter, type Route } from '../lib/router';
+import { IosBtn } from '../components/ui';
 
 export default function Announcements(_: { route: Route }) {
   const motionList = useMotionProfile().list;
@@ -41,7 +42,7 @@ export default function Announcements(_: { route: Route }) {
           <FilterChip selected={unreadOnly} onClick={() => setUnreadOnly((v) => !v)} count={unreadCount}>تازه‌ها</FilterChip>
         </div>
         {list.length === 0 ? (
-          <EmptyState icon={MailOpen} title="اطلاعیهٔ تازه‌ای نیست" body="همهٔ اطلاعیه‌ها را خوانده‌اید." action={<button type="button" className="btn btn-tonal ripple" onClick={() => setUnreadOnly(false)}>نمایش همه</button>} />
+          <EmptyState icon={MailOpen} title="اطلاعیهٔ تازه‌ای نیست" body="همهٔ اطلاعیه‌ها را خوانده‌اید." action={<IosBtn type="button" className="btn btn-tonal ripple" onClick={() => setUnreadOnly(false)}>نمایش همه</IosBtn>} />
         ) : (
           <m.ul className="ann-list" variants={motionList.container} initial="hidden" animate="show">
             {list.map((a) => {

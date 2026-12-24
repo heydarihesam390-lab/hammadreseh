@@ -1,6 +1,7 @@
 import { Dialog } from '../components/overlays';
 import { BrandMark } from '../components/nav-model';
 import { fa } from '../lib/format';
+import { IosBtn } from '../components/ui';
 
 /**
  * About هم‌مدرسه: centred identity block, short product note, and the two actions.
@@ -15,12 +16,12 @@ export function AboutDialog({ open, onClose, onCopyright }: { open: boolean; onC
       actions={
         <>
           {/* Primary first: in RTL it sits at the start (right), as in the Files install dialog */}
-          <button type="button" className="btn btn-filled ripple" onClick={onClose}>
+          <IosBtn type="button" className="btn btn-filled ripple" onClick={onClose}>
             متوجه شدم
-          </button>
-          <button type="button" className="btn ripple" onClick={onCopyright}>
+          </IosBtn>
+          <IosBtn type="button" className="btn ripple" onClick={onCopyright}>
             کپی‌رایت‌ها
-          </button>
+          </IosBtn>
         </>
       }
     >

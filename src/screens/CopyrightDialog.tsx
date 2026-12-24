@@ -1,4 +1,5 @@
 import { Dialog } from '../components/overlays';
+import { IosBtn } from '../components/ui';
 
 /**
  * Copyright and licence notices.
@@ -52,7 +53,7 @@ function ProprietaryNotice() {
 
 export function CopyrightDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   return (
-    <Dialog open={open} onClose={onClose} title="کپی‌رایت‌ها" actions={<button type="button" className="btn btn-filled ripple" onClick={onClose}>متوجه شدم</button>}>
+    <Dialog open={open} onClose={onClose} title="کپی‌رایت‌ها" actions={<IosBtn type="button" className="btn btn-filled ripple" onClick={onClose}>متوجه شدم</IosBtn>}>
       {/* The list scrolls inside the dialog, so a long list never runs off the screen or under the top edge */}
       <div className="copyright-body">
         <ProprietaryNotice />

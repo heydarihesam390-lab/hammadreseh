@@ -9,6 +9,7 @@ import { classRanking, faSigned, myPointsTotal, personColor, personInitials, typ
 import { useNow } from '../lib/clock';
 import { fa } from '../lib/format';
 import type { Route } from '../lib/router';
+import { IosBtn } from '../components/ui';
 
 type Tab = 'mine' | 'rank';
 type Filter = 'all' | 'pos' | 'neg';
@@ -128,10 +129,10 @@ function Ranking({ rows }: { rows: RankRow[] }) {
 
       <div className="section-head">
         <h2>همهٔ کلاس</h2>
-        <button type="button" className="btn btn-text ripple" onClick={jump}>
+        <IosBtn type="button" className="btn btn-text ripple" onClick={jump}>
           <LocateFixed aria-hidden />
           رتبهٔ من
-        </button>
+        </IosBtn>
       </div>
 
       <ol className="list-group rank-list">
