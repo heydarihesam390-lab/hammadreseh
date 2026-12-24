@@ -199,7 +199,7 @@ export function ClassMessageDialog({ open, onClose }: { open: boolean; onClose: 
     >
       <label className="admin-field">
         <span>متن پیام</span>
-        <textarea className="lg-input" rows={4} maxLength={2000} value={body} onChange={(e) => setBody(e.target.value)} />
+        <GlassTextarea className="lg-input" rows={4} maxLength={2000} value={body} onChange={(e) => setBody(e.target.value)} />
       </label>
     </Dialog>
   );

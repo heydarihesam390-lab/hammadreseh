@@ -1,3 +1,4 @@
+import { GlassInput } from '../components/GlassField';
 import { IosMenu } from '../components/IosMenu';
 import { useMemo, useRef, useState } from 'react';
 import { AdvisorTopButton } from '../components/AdvisorTopButton';
@@ -361,7 +362,7 @@ function CreateTaskSheet({ open, onClose }: { open: boolean; onClose: () => void
       >
         <div className="field">
           <label htmlFor="task-title">عنوان یادآور</label>
-          <input id="task-title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="مثلاً مرور فصل ۱ علوم" autoComplete="off" enterKeyHint="done" maxLength={80} aria-required="true" aria-describedby="task-title-hint" />
+          <GlassInput id="task-title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="مثلاً مرور فصل ۱ علوم" autoComplete="off" enterKeyHint="done" maxLength={80} aria-required="true" aria-describedby="task-title-hint" />
         </div>
         <p id="task-title-hint" className="field-hint">فقط روی همین دستگاه ذخیره می‌شود و برای معلم ارسال نمی‌شود.</p>
 

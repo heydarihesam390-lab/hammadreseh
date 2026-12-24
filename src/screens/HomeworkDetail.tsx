@@ -1,3 +1,4 @@
+import { GlassTextarea } from '../components/GlassField';
 import { IosMenu } from '../components/IosMenu';
 import { useDsMeta } from '../ds';
 import { useRef, useState } from 'react';
@@ -187,7 +188,7 @@ export default function HomeworkDetail({ route }: { route: Route }) {
           <h2 className="t-title-m">یادداشت من</h2>
           <div className="field note-field">
             <label htmlFor="hw-note">فقط برای خودتان • خودکار ذخیره می‌شود</label>
-            <textarea
+            <GlassTextarea
               id="hw-note"
               rows={3}
               value={note}

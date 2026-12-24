@@ -1,3 +1,4 @@
+import { GlassInput } from '../components/GlassField';
 import { AdminTabs, StaffList } from '../components/AdminTabs';
 import { useEffect, useState, type ReactNode } from 'react';
 import '../styles/admin.css';
@@ -183,7 +184,7 @@ function AttendancePanel({ studentId }: { studentId: string }) {
       <div className="lg-form admin-form">
         <label className="admin-field">
           <span>تاریخ</span>
-          <input type="date" className="lg-input" value={draft.onDate} onChange={(e) => setDraft({ ...draft, onDate: e.target.value })} />
+          <GlassInput type="date" className="lg-input" value={draft.onDate} onChange={(e) => setDraft({ ...draft, onDate: e.target.value })} />
         </label>
         <label className="admin-field">
           <span>زنگ</span>
@@ -275,7 +276,7 @@ function PointsPanel({ studentId }: { studentId: string }) {
       <div className="lg-form admin-form">
         <label className="admin-field">
           <span>امتیاز (مثبت یا منفی)</span>
-          <input type="number" className="lg-input" value={draft.delta} onChange={(e) => setDraft({ ...draft, delta: e.target.value })} />
+          <GlassInput type="number" className="lg-input" value={draft.delta} onChange={(e) => setDraft({ ...draft, delta: e.target.value })} />
         </label>
         <label className="admin-field">
           <span>درس</span>
@@ -288,11 +289,11 @@ function PointsPanel({ studentId }: { studentId: string }) {
         </label>
         <label className="admin-field">
           <span>دلیل</span>
-          <input type="text" className="lg-input" value={draft.reason} onChange={(e) => setDraft({ ...draft, reason: e.target.value })} />
+          <GlassInput type="text" className="lg-input" value={draft.reason} onChange={(e) => setDraft({ ...draft, reason: e.target.value })} />
         </label>
         <label className="admin-field">
           <span>تاریخ</span>
-          <input type="date" className="lg-input" value={draft.givenOn} onChange={(e) => setDraft({ ...draft, givenOn: e.target.value })} />
+          <GlassInput type="date" className="lg-input" value={draft.givenOn} onChange={(e) => setDraft({ ...draft, givenOn: e.target.value })} />
         </label>
         <IosBtn type="button" className="btn btn-filled ripple" onClick={add}>ثبت</IosBtn>
       </div>

@@ -1,3 +1,4 @@
+import { GlassInput } from '../components/GlassField';
 import { StaffList } from '../components/AdminTabs';
 import { useState } from 'react';
 import { TopAppBar } from '../components/shell';
@@ -165,21 +166,21 @@ export default function ScheduleEditorPage(_: { route: Route }) {
                           <option key={id} value={id}>{SUBJECTS[id].name}</option>
                         ))}
                       </IosSelect>
-                      <input
+                      <GlassInput
                         className="lg-input"
                         aria-label="موضوع"
                         placeholder="موضوع درس (اختیاری)"
                         value={p.topic}
                         onChange={(e) => setLesson(d, i, { topic: e.target.value })}
                       />
-                      <input
+                      <GlassInput
                         className="lg-input"
                         aria-label="دبیر"
                         placeholder="دبیر این کلاس (مثلاً دبیر حاج‌بابایی)"
                         value={p.teacher ?? ''}
                         onChange={(e) => setLesson(d, i, { teacher: e.target.value })}
                       />
-                      <input
+                      <GlassInput
                         className="lg-input"
                         aria-label="یادداشت"
                         placeholder="یادداشت (اختیاری)"

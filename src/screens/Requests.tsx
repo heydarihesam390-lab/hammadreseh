@@ -1,3 +1,4 @@
+import { GlassTextarea } from '../components/GlassField';
 import { AdminTabs } from '../components/AdminTabs';
 import { useEffect, useMemo, useState } from 'react';
 import { TopAppBar } from '../components/shell';
@@ -74,7 +75,7 @@ export default function StudentRequests(_: { route: Route }) {
           </label>
           <label className="staff-field">
             <span>متن درخواست</span>
-            <textarea className="lg-input" rows={4} maxLength={2000} value={body} onChange={(e) => setBody(e.target.value)} />
+            <GlassTextarea className="lg-input" rows={4} maxLength={2000} value={body} onChange={(e) => setBody(e.target.value)} />
           </label>
           <div className="staff-actions">
             <IosBtn type="button" className="btn btn-filled" disabled={busy} onClick={send}>ارسال درخواست</IosBtn>
@@ -163,7 +164,7 @@ export function StaffRequests(_: { route: Route }) {
                   </label>
                   <label className="staff-field">
                     <span>پاسخ به دانش‌آموز</span>
-                    <textarea className="lg-input" rows={2} maxLength={2000} value={d.reply} onChange={(e) => setDraft(r, { reply: e.target.value })} />
+                    <GlassTextarea className="lg-input" rows={2} maxLength={2000} value={d.reply} onChange={(e) => setDraft(r, { reply: e.target.value })} />
                   </label>
                   <div className="staff-actions">
                     <IosBtn type="button" className="btn btn-sm" onClick={() => save(r)}>ذخیره</IosBtn>

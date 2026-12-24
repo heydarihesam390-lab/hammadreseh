@@ -1,3 +1,4 @@
+import { GlassInput, GlassTextarea } from '../components/GlassField';
 import { AdminTabs } from '../components/AdminTabs';
 import { useEffect, useState } from 'react';
 import { TopAppBar } from '../components/shell';
@@ -176,7 +177,7 @@ export default function ExamsStaff(_: { route: Route }) {
               {kind === 'other' && (
                 <label className="staff-field">
                   <span>عنوان دلخواه</span>
-                  <input className="lg-input" value={kindLabel} maxLength={60} onChange={(e) => setKindLabel(e.target.value)} />
+                  <GlassInput className="lg-input" value={kindLabel} maxLength={60} onChange={(e) => setKindLabel(e.target.value)} />
                 </label>
               )}
             </div>
@@ -202,20 +203,20 @@ export default function ExamsStaff(_: { route: Route }) {
                 <div key={idx} className="staff-day">
                   <label className="staff-field">
                     <span>تاریخ</span>
-                    <input className="lg-input" type="date" value={r.examDate} onChange={(e) => setRow(idx, { examDate: e.target.value })} />
+                    <GlassInput className="lg-input" type="date" value={r.examDate} onChange={(e) => setRow(idx, { examDate: e.target.value })} />
                   </label>
                   <div className="staff-weekday">{r.examDate ? weekdayOf(r.examDate) : 'روز هفته'}</div>
                   <label className="staff-field wide">
                     <span>کتاب / درس</span>
-                    <input className="lg-input" value={r.book} maxLength={200} onChange={(e) => setRow(idx, { book: e.target.value })} />
+                    <GlassInput className="lg-input" value={r.book} maxLength={200} onChange={(e) => setRow(idx, { book: e.target.value })} />
                   </label>
                   <label className="staff-field">
                     <span>از درس</span>
-                    <input className="lg-input" type="text" inputMode="numeric" value={r.lessonFrom} onChange={(e) => setRow(idx, { lessonFrom: e.target.value.replace(/\D/g, '') })} />
+                    <GlassInput className="lg-input" type="text" inputMode="numeric" value={r.lessonFrom} onChange={(e) => setRow(idx, { lessonFrom: e.target.value.replace(/\D/g, '') })} />
                   </label>
                   <label className="staff-field">
                     <span>تا درس</span>
-                    <input className="lg-input" type="text" inputMode="numeric" value={r.lessonTo} onChange={(e) => setRow(idx, { lessonTo: e.target.value.replace(/\D/g, '') })} />
+                    <GlassInput className="lg-input" type="text" inputMode="numeric" value={r.lessonTo} onChange={(e) => setRow(idx, { lessonTo: e.target.value.replace(/\D/g, '') })} />
                   </label>
                   {rows.length > 1 && (
                     <div className="wide">
@@ -231,7 +232,7 @@ export default function ExamsStaff(_: { route: Route }) {
 
             <label className="staff-field">
               <span>نکات</span>
-              <textarea className="lg-input" rows={3} value={notes} maxLength={2000} onChange={(e) => setNotes(e.target.value)} />
+              <GlassTextarea className="lg-input" rows={3} value={notes} maxLength={2000} onChange={(e) => setNotes(e.target.value)} />
             </label>
 
             <div className="staff-actions">

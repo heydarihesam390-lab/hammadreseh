@@ -1,6 +1,7 @@
 import { Children, isValidElement, type ChangeEvent, type ReactNode, type SelectHTMLAttributes } from 'react';
 import { Select as GlisseSelect, type SelectItem } from 'glisse';
 import { useDsMeta } from '../ds';
+import { isIosSafari } from '../lib/browser';
 
 type OptionProps = { value?: string | number; children?: ReactNode; disabled?: boolean };
 
@@ -34,14 +35,16 @@ function itemsOf(children: ReactNode): SelectItem[] {
 }
 
 /**
- * A <select> with the same props the app already uses. On iPhone it is Glisse's Select (glass button that opens the
- * system list). Other designs get the plain native select. onChange still receives an event-like object with target.value.
+ * A <select> with the same props the app already uses. On iPhone outside Safari it is Glisse's Select (ComboBox). Safari on iPhone and
+ * other designs get the native select. onChange still receives an event-like object with target.value.
  */
 export function IosSelect({ children, value, defaultValue, onChange, className, ...rest }: SelectHTMLAttributes<HTMLSelectElement>) {
   const { family } = useDsMeta();
   const v = value !== undefined && value !== null ? String(value) : undefined;
   const d = defaultValue !== undefined && defaultValue !== null ? String(defaultValue) : undefined;
-  if (family !== 'apple') {
+  // Safari on iPhone keeps the browser's own list. Other browsers on iPhone get the Glisse ComboBox.
+  // Other designs (Windows) keep the plain select.
+  if (family !== 'apple' || isIosSafari()) {
     return (
       <select {...rest} className={className} value={value} defaultValue={defaultValue} onChange={onChange}>
         {children}
