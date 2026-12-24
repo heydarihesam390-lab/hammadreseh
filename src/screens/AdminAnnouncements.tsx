@@ -1,3 +1,4 @@
+import { AdminTabs } from '../components/AdminTabs';
 import { useState } from 'react';
 import { TopAppBar } from '../components/shell';
 import { snackbar } from '../components/overlays';
@@ -9,6 +10,7 @@ import { fa } from '../lib/format';
 import type { Route } from '../lib/router';
 import '../styles/admin.css';
 import '../styles/staff-forms.css';
+import { IosBtn } from '../components/ui';
 
 /** One section for announcements: write a new one, or review and edit the recorded ones. Admin and upbringing deputy. */
 export default function AdminAnnouncements(_: { route: Route }) {
@@ -40,14 +42,12 @@ export default function AdminAnnouncements(_: { route: Route }) {
     <div className="screen">
       <TopAppBar back title="اطلاعیه‌ها" subtitle={tab === 'write' ? (editing ? 'ویرایش' : 'نوشتن اطلاعیه') : 'اطلاعیه‌های ثبت‌شده'} />
       <div className="content narrow admin-page">
-        <div className="staff-tabs" role="tablist">
-          <button type="button" role="tab" aria-selected={tab === 'write'} className={`staff-tab${tab === 'write' ? ' on' : ''}`} onClick={() => { setEditing(null); setTab('write'); }}>
-            {editing ? 'ویرایش اطلاعیه' : 'نوشتن'}
-          </button>
-          <button type="button" role="tab" aria-selected={tab === 'list'} className={`staff-tab${tab === 'list' ? ' on' : ''}`} onClick={() => setTab('list')}>
-            ثبت‌شده‌ها
-          </button>
-        </div>
+        <AdminTabs
+          label="بخش‌های اطلاعیه"
+          value={tab}
+          onChange={(v) => { if (v === 'write') setEditing(null); setTab(v); }}
+          options={[['write', editing ? 'ویرایش اطلاعیه' : 'نوشتن'], ['list', 'ثبت‌شده‌ها']]}
+        />
 
         {tab === 'write' && (
           <AnnounceForm
@@ -71,8 +71,8 @@ export default function AdminAnnouncements(_: { route: Route }) {
                   <span className="staff-meta">{a.author} • {scope(a)} • {a.daysAgo === 0 ? 'امروز' : `${fa(a.daysAgo)} روز پیش`}</span>
                   <span className="staff-meta" style={{ whiteSpace: 'pre-wrap' }}>{a.summary}</span>
                   <div className="staff-actions">
-                    <button type="button" className="btn btn-sm" disabled={busy} onClick={() => startEdit(a)}>ویرایش</button>
-                    <button type="button" className="btn btn-sm" disabled={busy} onClick={() => remove(a)}>حذف</button>
+                    <IosBtn type="button" className="btn btn-sm" disabled={busy} onClick={() => startEdit(a)}>ویرایش</IosBtn>
+                    <IosBtn type="button" className="btn btn-sm" disabled={busy} onClick={() => remove(a)}>حذف</IosBtn>
                   </div>
                 </li>
               ))}

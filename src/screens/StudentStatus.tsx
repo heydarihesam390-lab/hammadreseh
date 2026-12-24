@@ -1,3 +1,4 @@
+import { AdminTabs, StaffList } from '../components/AdminTabs';
 import { PERIOD_NAMES } from '../data/mock';
 import { useEffect, useMemo, useState } from 'react';
 import { FloatingSearch } from '../components/FloatingSearch';
@@ -31,6 +32,7 @@ import {
   subjectRank,
   type AttendanceRow,
 } from '../lib/studentStatus';
+import { IosBtn } from '../components/ui';
 
 /**
  * Admin only. /admin/students lists every student (full name only).
@@ -71,9 +73,9 @@ function StudentListScreen() {
           <>
             <div className="staff-actions" style={{ margin: '8px 0 12px' }}>
               <strong>{classLabel(code)}</strong>
-              <button type="button" className="btn btn-sm" onClick={() => { setCode(null); setQuery(''); }}>تغییر کلاس</button>
+              <IosBtn type="button" className="btn btn-sm" onClick={() => { setCode(null); setQuery(''); }}>تغییر کلاس</IosBtn>
             </div>
-            <ul className="admin-list" aria-label="فهرست دانش‌آموزان">
+            <StaffList label="فهرست دانش‌آموزان">
               {shown.map((s) => (
                 <li key={s.id}>
                   <button type="button" className="admin-list-item ripple" onClick={() => navigate(`/admin/students/${s.id}`)}>
@@ -82,7 +84,7 @@ function StudentListScreen() {
                 </li>
               ))}
               {shown.length === 0 && <li className="muted admin-empty">دانش‌آموزی پیدا نشد.</li>}
-            </ul>
+            </StaffList>
             <FloatingSearch id="status-search" placeholder="جستجوی نام" value={query} onChange={setQuery} />
           </>
         )}
@@ -172,19 +174,15 @@ export function StudentDetail({ id, showRank = true, selfView = false }: { id: s
             {!selfView && (
               <div className="class-report-bar no-print">
                 <span className="muted">وضعیت کامل دانش‌آموز</span>
-                <button type="button" className="btn btn-sm" onClick={() => navigate(`/admin/students/${id}/report`)}>گزارش چاپی</button>
+                <IosBtn type="button" className="btn btn-sm" onClick={() => navigate(`/admin/students/${id}/report`)}>گزارش چاپی</IosBtn>
               </div>
             )}
-            <div role="tablist" aria-label="بخش‌های وضعیت" className="status-tabs">
-              <button role="tab" type="button" aria-selected={tab === 'discipline'} className={`status-tab ${tab === 'discipline' ? 'on' : ''}`} onClick={() => setTab('discipline')}>
-                انضباطی
-              </button>
-              {academic && (
-              <button role="tab" type="button" aria-selected={tab === 'academic'} className={`status-tab ${tab === 'academic' ? 'on' : ''}`} onClick={() => setTab('academic')}>
-                  تحصیلی
-                </button>
-              )}
-            </div>
+            <AdminTabs
+              label="بخش‌های وضعیت"
+              value={tab}
+              onChange={setTab}
+              options={[['discipline', 'انضباطی'], ...(academic ? [['academic', 'تحصیلی'] as ['academic', string]] : [])]}
+            />
 
             {tab === 'discipline' && discipline && attSum && (
               <div className="status-panel" role="tabpanel">

@@ -1,3 +1,4 @@
+import { AdminTabs } from '../components/AdminTabs';
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { TopAppBar } from '../components/shell';
 import { GlassInput } from '../components/GlassField';
@@ -21,6 +22,8 @@ import {
 import { useFullAccess } from '../lib/role';
 import type { Route } from '../lib/router';
 import type { AttendanceRow } from '../lib/studentStatus';
+import { IosBtn } from '../components/ui';
+import { IosSelect } from '../components/IosSelect';
 
 /**
  * Attendance for staff. Every screen starts with the class list, then the students of that class.
@@ -45,10 +48,12 @@ export default function StaffAttendance(_: { route: Route }) {
       <TopAppBar back title="حضور و غیاب" subtitle={isAdmin ? 'ثبت و مدیریت کلاس‌ها' : 'ثبت حضور'} />
       <div className="content narrow admin-page">
         {isAdmin && (
-          <div role="tablist" aria-label="بخش‌های حضور و غیاب" className="status-tabs">
-            <button role="tab" type="button" aria-selected={tab === 'take'} className={`status-tab ${tab === 'take' ? 'on' : ''}`} onClick={() => setTab('take')}>ثبت حضور</button>
-            <button role="tab" type="button" aria-selected={tab === 'manage'} className={`status-tab ${tab === 'manage' ? 'on' : ''}`} onClick={() => setTab('manage')}>مدیریت</button>
-          </div>
+          <AdminTabs
+            label="بخش‌های حضور و غیاب"
+            value={tab}
+            onChange={setTab}
+            options={[['take', 'ثبت حضور'], ['manage', 'مدیریت']]}
+          />
         )}
         {tab === 'take' || !isAdmin ? <TakeAttendance /> : <ManageAttendance />}
       </div>
@@ -144,7 +149,7 @@ function TakeAttendance() {
   return (
     <>
       <div className="admin-class-head">
-        <button type="button" className="btn btn-text" onClick={() => setCls(null)}>همهٔ کلاس‌ها</button>
+        <IosBtn type="button" className="btn btn-text" onClick={() => setCls(null)}>همهٔ کلاس‌ها</IosBtn>
         <h3 className="admin-subject-title">{cls === NO_CLASS ? 'بدون کلاس' : classLabel(cls)}</h3>
       </div>
       <div className="lg-form admin-form" style={{ marginBottom: 12 }}>
@@ -154,11 +159,11 @@ function TakeAttendance() {
         </label>
         <label className="admin-field">
           <span>زنگ</span>
-          <select className="lg-input" value={period} onChange={(e) => setPeriod(Number(e.target.value))}>
+          <IosSelect className="lg-input" value={period} onChange={(e) => setPeriod(Number(e.target.value))}>
             {PERIODS.map((p) => (
               <option key={p} value={p}>{PERIOD_NAMES[p]}</option>
             ))}
-          </select>
+          </IosSelect>
         </label>
       </div>
       {classStudents.length === 0 && <p className="muted">هنوز دانش‌آموزی در این کلاس ثبت نشده است.</p>}
@@ -213,12 +218,12 @@ function TakeAttendance() {
         ))}
       </ul>
       <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 12 }}>
-        <button type="button" className="btn btn-text" disabled={changed.length === 0 || busy} onClick={() => setDraft(initial)}>
+        <IosBtn type="button" className="btn btn-text" disabled={changed.length === 0 || busy} onClick={() => setDraft(initial)}>
           لغو تغییرات
-        </button>
-        <button type="button" className="btn btn-filled ripple" disabled={changed.length === 0 || busy} onClick={save}>
+        </IosBtn>
+        <IosBtn type="button" className="btn btn-filled ripple" disabled={changed.length === 0 || busy} onClick={save}>
           ذخیرهٔ حضور و غیاب
-        </button>
+        </IosBtn>
       </div>
     </>
   );
@@ -306,7 +311,7 @@ function ManageAttendance() {
   return (
     <>
       <div className="admin-class-head">
-        <button type="button" className="btn btn-text" onClick={() => { setCls(null); setStudentId(null); }}>همهٔ کلاس‌ها</button>
+        <IosBtn type="button" className="btn btn-text" onClick={() => { setCls(null); setStudentId(null); }}>همهٔ کلاس‌ها</IosBtn>
         <h3 className="admin-subject-title">{cls === NO_CLASS ? 'بدون کلاس' : classLabel(cls)}</h3>
       </div>
 
@@ -326,12 +331,12 @@ function ManageAttendance() {
           <h2 className="t-title-m">{student.fullName}</h2>
           <label className="admin-field">
             <span>کلاس</span>
-            <select className="lg-input" value={normalizeClass(student.className) ?? ''} onChange={(e) => moveClass(e.target.value)}>
+            <IosSelect className="lg-input" value={normalizeClass(student.className) ?? ''} onChange={(e) => moveClass(e.target.value)}>
               {CLASS_GROUPS.flatMap((g) => g.codes.map((c) => (
                 <option key={c} value={c}>{classLabel(c)}</option>
               )))}
               <option value="">بدون کلاس</option>
-            </select>
+            </IosSelect>
           </label>
 
           {records.length === 0 && <p className="muted">موردی ثبت نشده است.</p>}
@@ -339,23 +344,23 @@ function ManageAttendance() {
             {records.map((r) => (
               <li key={r.id} className="att-record">
                 <span>{dateFa(r.onDate)} • {PERIOD_NAMES[r.period] ?? ''}</span>
-                <select className="lg-input att-kind" value={kindOf(r)} aria-label={`نوع ${dateFa(r.onDate)} ${PERIOD_NAMES[r.period] ?? ''}`} onChange={(e) => changeKind(r, e.target.value as Kind)}>
+                <IosSelect className="lg-input att-kind" value={kindOf(r)} aria-label={`نوع ${dateFa(r.onDate)} ${PERIOD_NAMES[r.period] ?? ''}`} onChange={(e) => changeKind(r, e.target.value as Kind)}>
                   {KINDS.map((k) => <option key={k} value={k}>{KIND_LABEL[k]}</option>)}
-                </select>
-                <button type="button" className="btn btn-text" onClick={() => remove(r)} aria-label={`حذف ${dateFa(r.onDate)} ${PERIOD_NAMES[r.period] ?? ''}`}>حذف</button>
+                </IosSelect>
+                <IosBtn type="button" className="btn btn-text" onClick={() => remove(r)} aria-label={`حذف ${dateFa(r.onDate)} ${PERIOD_NAMES[r.period] ?? ''}`}>حذف</IosBtn>
               </li>
             ))}
           </ul>
 
           <form onSubmit={add} className="att-add" aria-label="افزودن مورد جدید">
             <GlassInput type="date" dir="ltr" value={newDate} onChange={(e) => setNewDate(e.target.value)} aria-label="تاریخ" />
-            <select className="lg-input att-kind" value={newPeriod} onChange={(e) => setNewPeriod(Number(e.target.value))} aria-label="زنگ">
+            <IosSelect className="lg-input att-kind" value={newPeriod} onChange={(e) => setNewPeriod(Number(e.target.value))} aria-label="زنگ">
               {PERIODS.map((p) => <option key={p} value={p}>{PERIOD_NAMES[p]}</option>)}
-            </select>
-            <select className="lg-input att-kind" value={newKind} onChange={(e) => setNewKind(e.target.value as Kind)} aria-label="نوع">
+            </IosSelect>
+            <IosSelect className="lg-input att-kind" value={newKind} onChange={(e) => setNewKind(e.target.value as Kind)} aria-label="نوع">
               {KINDS.map((k) => <option key={k} value={k}>{KIND_LABEL[k]}</option>)}
-            </select>
-            <button type="submit" className="btn btn-filled ripple">افزودن</button>
+            </IosSelect>
+            <IosBtn type="submit" className="btn btn-filled ripple">افزودن</IosBtn>
           </form>
         </section>
       )}

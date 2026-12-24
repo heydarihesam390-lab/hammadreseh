@@ -8,6 +8,8 @@ import { SUBJECTS } from '../data/subjects';
 import { deleteHomework, dueParts, fetchHomeworkRows, saveHomework, type HomeworkInput, type HomeworkRecord } from '../lib/records';
 import { useRole, useTeacherSubject } from '../lib/role';
 import type { Route } from '../lib/router';
+import { IosBtn } from '../components/ui';
+import { IosSelect } from '../components/IosSelect';
 
 /**
  * Homework editor for staff. The admin can post, edit and delete homework in every subject.
@@ -113,11 +115,11 @@ export default function AdminHomework(_: { route: Route }) {
             <div>
               <label htmlFor="hw-subject">درس</label>
               {allowed.length > 1 ? (
-                <select id="hw-subject" className="lg-input" value={form.subjectId} onChange={(e) => setForm({ ...form, subjectId: e.target.value })}>
+                <IosSelect id="hw-subject" className="lg-input" value={form.subjectId} onChange={(e) => setForm({ ...form, subjectId: e.target.value })}>
                   {allowed.map((id) => (
                     <option key={id} value={id}>{SUBJECTS[id]?.name ?? id}</option>
                   ))}
-                </select>
+                </IosSelect>
               ) : (
                 <span className="admin-subject-fixed">{SUBJECTS[allowed[0] ?? '']?.name ?? '—'}</span>
               )}
@@ -145,18 +147,18 @@ export default function AdminHomework(_: { route: Route }) {
               </div>
               <div>
                 <label htmlFor="hw-priority">اولویت</label>
-                <select id="hw-priority" className="lg-input" value={form.priority} onChange={(e) => setForm({ ...form, priority: e.target.value as HomeworkInput['priority'] })}>
+                <IosSelect id="hw-priority" className="lg-input" value={form.priority} onChange={(e) => setForm({ ...form, priority: e.target.value as HomeworkInput['priority'] })}>
                   <option value="high">مهم</option>
                   <option value="medium">معمولی</option>
                   <option value="low">کم‌اهمیت</option>
-                </select>
+                </IosSelect>
               </div>
             </div>
             <div className="admin-row">
-              <button type="button" className="btn btn-filled ripple admin-save" disabled={busy} onClick={submit}>
+              <IosBtn type="button" className="btn btn-filled ripple admin-save" disabled={busy} onClick={submit}>
                 {busy ? 'در حال ذخیره…' : editingId ? 'ذخیرهٔ تغییرات' : 'ثبت تکلیف'}
-              </button>
-              {editingId && <button type="button" className="btn btn-text" onClick={reset}>انصراف</button>}
+              </IosBtn>
+              {editingId && <IosBtn type="button" className="btn btn-text" onClick={reset}>انصراف</IosBtn>}
             </div>
           </div>
         </section>
@@ -177,8 +179,8 @@ export default function AdminHomework(_: { route: Route }) {
                 <span className="admin-date">{PRIORITY_LABEL[r.priority]}</span>
                 {canEdit(r) && (
                   <>
-                    <button type="button" className="btn btn-text" onClick={() => startEdit(r)}>ویرایش</button>
-                    <button type="button" className="admin-remove" onClick={() => remove(r)}>حذف</button>
+                    <IosBtn type="button" className="btn btn-text" onClick={() => startEdit(r)}>ویرایش</IosBtn>
+                    <IosBtn type="button" className="admin-remove btn btn-text-danger" onClick={() => remove(r)}>حذف</IosBtn>
                   </>
                 )}
               </div>

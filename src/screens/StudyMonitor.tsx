@@ -1,3 +1,4 @@
+import { StaffList } from '../components/AdminTabs';
 import { useEffect, useState } from 'react';
 import { TopAppBar } from '../components/shell';
 import { ClassPicker, countByClass } from '../components/ClassPicker';
@@ -14,6 +15,7 @@ import {
 } from '../lib/studyReports';
 import '../styles/admin.css';
 import '../styles/study-report.css';
+import { IosBtn } from '../components/ui';
 
 /**
  * Staff study report (admin and education deputy). Same list pattern at every step:
@@ -91,9 +93,9 @@ export default function StudyMonitorPage(_: { route: Route }) {
         {students !== null && classCode && (
           <>
             <div className="admin-class-head">
-              <button type="button" className="btn btn-text" onClick={back}>
+              <IosBtn type="button" className="btn btn-text" onClick={back}>
                 {backLabel}
-              </button>
+              </IosBtn>
             </div>
 
             {/* Step 2: students of the class (same list as the student list) */}
@@ -101,7 +103,7 @@ export default function StudyMonitorPage(_: { route: Route }) {
               <>
                 <h3 className="admin-subject-title">دانش‌آموزان {classLabel(classCode)}</h3>
                 {classStudents.length === 0 && <p className="muted">در این کلاس هنوز دانش‌آموزی ثبت نشده است.</p>}
-                <ul className="admin-list" aria-label="دانش‌آموزان">
+                <StaffList label="دانش‌آموزان">
                   {classStudents.map((s) => (
                     <li key={s.id}>
                       <button type="button" className="admin-list-item ripple" onClick={() => setStudentId(s.id)}>
@@ -109,7 +111,7 @@ export default function StudyMonitorPage(_: { route: Route }) {
                       </button>
                     </li>
                   ))}
-                </ul>
+                </StaffList>
               </>
             )}
 
@@ -117,23 +119,23 @@ export default function StudyMonitorPage(_: { route: Route }) {
             {student && !day && (
               <>
                 <div className="study-week-nav">
-                  <button type="button" className="btn btn-sm" onClick={() => setStart(addDays(start, -7))}>
+                  <IosBtn type="button" className="btn btn-sm" onClick={() => setStart(addDays(start, -7))}>
                     هفتهٔ قبل
-                  </button>
-                  <button
+                  </IosBtn>
+                  <IosBtn
                     type="button"
                     className="btn btn-sm"
                     disabled={start >= thisWeek}
                     onClick={() => setStart(addDays(start, 7))}
                   >
                     هفتهٔ بعد
-                  </button>
+                  </IosBtn>
                 </div>
                 <h3 className="admin-subject-title">روز هفته</h3>
                 <p className="study-note">
                   هفته از شنبه تا جمعه است ({fa(WEEK_LENGTH)} روز). {`${dayLabel(days[0])} تا ${dayLabel(days[WEEK_LENGTH - 1])}`}
                 </p>
-                <ul className="admin-list" aria-label="روزهای هفته">
+                <StaffList label="روزهای هفته">
                   {days.map((d) => (
                     <li key={d}>
                       <button
@@ -146,7 +148,7 @@ export default function StudyMonitorPage(_: { route: Route }) {
                       </button>
                     </li>
                   ))}
-                </ul>
+                </StaffList>
               </>
             )}
 

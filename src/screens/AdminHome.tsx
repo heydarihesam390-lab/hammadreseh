@@ -9,6 +9,8 @@ import { CLASS_GROUPS } from '../lib/classes';
 import { BookOpen, BookOpenCheck, CalendarDays, ChartColumn, ClipboardCheck, GraduationCap, Mail, Medal, Megaphone, MessageCircle, NotebookPen, Users } from '../ds/icons';
 import { useRouter } from '../lib/router';
 import { useDeputyKind, useFullAccess, type Role } from '../lib/role';
+import { IosBtn } from '../components/ui';
+import { IosCheckbox } from '../components/IosCheckbox';
 
 /** Home screen tools for staff. Admin: everything. Teacher: only their own subject's students and homework. */
 export function AdminHome({ role }: { role: Role }) {
@@ -39,9 +41,9 @@ export function AdminHome({ role }: { role: Role }) {
             <section className="card status-entry" aria-label="وضعیت دانش‌آموزان">
               <h2 className="t-title-m">وضعیت دانش‌آموز</h2>
               <p className="muted">انضباطی دانش‌آموزان</p>
-              <button type="button" className="btn btn-filled ripple" onClick={() => navigate('/admin/students')}>
+              <IosBtn type="button" className="btn btn-filled ripple" onClick={() => navigate('/admin/students')}>
                 نمایش دانش‌آموزان
-              </button>
+              </IosBtn>
             </section>
           )}
         </div>
@@ -69,9 +71,9 @@ export function AdminHome({ role }: { role: Role }) {
           <section className="card status-entry" aria-label="وضعیت دانش‌آموزان">
             <h2 className="t-title-m">وضعیت دانش‌آموز</h2>
             <p className="muted">انضباطی و تحصیلی همهٔ دانش‌آموزان</p>
-            <button type="button" className="btn btn-filled ripple" onClick={() => navigate('/admin/students')}>
+            <IosBtn type="button" className="btn btn-filled ripple" onClick={() => navigate('/admin/students')}>
               نمایش دانش‌آموزان
-            </button>
+            </IosBtn>
           </section>
         )}
       </div>
@@ -146,7 +148,7 @@ export function AnnounceForm({ onDone, author = 'مدیر مدرسه', initial =
         <fieldset className="ann-classes">
           <legend>برای کدام کلاس‌ها؟</legend>
           <label className="ann-check">
-            <input type="checkbox" checked={allClasses} onChange={(e) => setAllClasses(e.target.checked)} />
+            <IosCheckbox checked={allClasses} onChange={(e) => setAllClasses(e.target.checked)} />
             <span>همهٔ کلاس‌ها</span>
           </label>
           {!allClasses && CLASS_GROUPS.map((g) => (
@@ -154,7 +156,7 @@ export function AnnounceForm({ onDone, author = 'مدیر مدرسه', initial =
               <span className="muted">پایهٔ {g.grade}</span>
               {g.codes.map((code) => (
                 <label key={code} className="ann-check">
-                  <input type="checkbox" checked={picked.includes(code)} onChange={() => toggleClass(code)} />
+                  <IosCheckbox checked={picked.includes(code)} onChange={() => toggleClass(code)} />
                   <span>کلاس {code}</span>
                 </label>
               ))}
@@ -166,7 +168,7 @@ export function AnnounceForm({ onDone, author = 'مدیر مدرسه', initial =
           <GlassTextarea id="ann-body" className="lg-input" rows={6} value={body} onChange={(e) => setBody(e.target.value)} />
         </div>
       </div>
-      <button type="button" className="btn btn-filled ripple" disabled={busy} onClick={publish}>انتشار</button>
+      <IosBtn type="button" className="btn btn-filled ripple" disabled={busy} onClick={publish}>انتشار</IosBtn>
     </div>
   );
 }
@@ -193,11 +195,11 @@ export function ClassMessageDialog({ open, onClose }: { open: boolean; onClose: 
       open={open}
       onClose={onClose}
       title="پیام به کلاس‌ها"
-      actions={<button type="button" className="btn btn-filled ripple" disabled={busy} onClick={send}>ارسال</button>}
+      actions={<IosBtn type="button" className="btn btn-filled ripple" disabled={busy} onClick={send}>ارسال</IosBtn>}
     >
       <label className="admin-field">
         <span>متن پیام</span>
-        <textarea className="lg-input" rows={4} maxLength={2000} value={body} onChange={(e) => setBody(e.target.value)} />
+        <GlassTextarea className="lg-input" rows={4} maxLength={2000} value={body} onChange={(e) => setBody(e.target.value)} />
       </label>
     </Dialog>
   );

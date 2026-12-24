@@ -14,6 +14,8 @@ import {
   type DayHours, type StudyWeek,
 } from '../lib/studyReports';
 import '../styles/study-report.css';
+import { IosBtn } from '../components/ui';
+import { IosSelect } from '../components/IosSelect';
 
 /** Subjects a student reports on (physical education is not reported). */
 export const REPORT_SUBJECTS = () => Object.values(SUBJECTS).filter((s) => s.id !== 'pe');
@@ -189,7 +191,7 @@ export default function StudyReportView() {
                   const taken = rows.filter((x) => x.key !== r.key).map((x) => x.subject);
                   return (
                     <li key={r.key} className="study-row">
-                      <select
+                      <IosSelect
                         className="study-select"
                         aria-label={`درس ${fa(i + 1)}`}
                         value={r.subject}
@@ -201,8 +203,8 @@ export default function StudyReportView() {
                           .map((s) => (
                             <option key={s.id} value={s.id}>{s.name}</option>
                           ))}
-                      </select>
-                      <select
+                      </IosSelect>
+                      <IosSelect
                         className="study-select study-select-hours"
                         aria-label={`ساعت مطالعهٔ ${fa(i + 1)}`}
                         value={r.hours}
@@ -212,8 +214,8 @@ export default function StudyReportView() {
                         {HOUR_OPTIONS.map((h) => (
                           <option key={h} value={String(h)}>{hourLabel(h)}</option>
                         ))}
-                      </select>
-                      <button
+                      </IosSelect>
+                      <IosBtn
                         type="button"
                         className="btn btn-text study-remove"
                         onClick={() => removeRow(r.key)}
@@ -221,7 +223,7 @@ export default function StudyReportView() {
                         disabled={busy}
                       >
                         ✕
-                      </button>
+                      </IosBtn>
                     </li>
                   );
                 })}
@@ -230,11 +232,11 @@ export default function StudyReportView() {
 
             <div className="study-choices">
               {!noStudy && (
-                <button type="button" className="btn btn-tonal" onClick={addRow} disabled={busy}>
+                <IosBtn type="button" className="btn btn-tonal" onClick={addRow} disabled={busy}>
                   + اضافه کردن درسی دیگر
-                </button>
+                </IosBtn>
               )}
-              <button
+              <IosBtn
                 type="button"
                 className={`btn ${noStudy ? 'btn-filled' : 'btn-text'}`}
                 onClick={noStudy ? () => setNoStudy(false) : chooseNoStudy}
@@ -242,16 +244,16 @@ export default function StudyReportView() {
                 disabled={busy}
               >
                 {noStudy ? '✓ امروز مطالعه‌ای نداشتم' : 'اصلاً مطالعه‌ای نداشتم'}
-              </button>
+              </IosBtn>
             </div>
 
             <div className="study-actions">
               <span className="study-note">
                 {todays?.submitted ? 'گزارش امروز ثبت شده است.' : 'هنوز ارسال نشده.'}
               </span>
-              <button type="button" className="btn btn-filled" onClick={submit} disabled={busy}>
+              <IosBtn type="button" className="btn btn-filled" onClick={submit} disabled={busy}>
                 {todays?.submitted ? 'به‌روزرسانی و ارسال' : 'ارسال'}
-              </button>
+              </IosBtn>
             </div>
             <p className="study-note">{deadlineNote}</p>
           </>

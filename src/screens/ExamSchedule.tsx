@@ -1,3 +1,5 @@
+import { GlassInput, GlassTextarea } from '../components/GlassField';
+import { AdminTabs } from '../components/AdminTabs';
 import { useEffect, useState } from 'react';
 import { TopAppBar } from '../components/shell';
 import { snackbar } from '../components/overlays';
@@ -17,6 +19,9 @@ import {
 import type { Route } from '../lib/router';
 import '../styles/admin.css';
 import '../styles/staff-forms.css';
+import { IosBtn } from '../components/ui';
+import { IosSelect } from '../components/IosSelect';
+import { IosCheckbox } from '../components/IosCheckbox';
 
 const WEEKDAYS = ['یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه', 'شنبه'];
 
@@ -45,8 +50,8 @@ function ScheduleItem({ s, onEdit, onDelete }: { s: ExamSchedule; onEdit?: () =>
       {s.notes && <p style={{ margin: 0, whiteSpace: 'pre-wrap' }}>نکات: {s.notes}</p>}
       {(onEdit || onDelete) && (
         <div className="staff-actions">
-          {onEdit && <button type="button" className="btn btn-sm" onClick={onEdit}>ویرایش</button>}
-          {onDelete && <button type="button" className="btn btn-sm" onClick={onDelete}>حذف</button>}
+          {onEdit && <IosBtn type="button" className="btn btn-sm" onClick={onEdit}>ویرایش</IosBtn>}
+          {onDelete && <IosBtn type="button" className="btn btn-sm" onClick={onDelete}>حذف</IosBtn>}
         </div>
       )}
     </li>
@@ -149,14 +154,12 @@ export default function ExamsStaff(_: { route: Route }) {
     <div className="screen">
       <TopAppBar back title="برنامه امتحانی" subtitle="ثبت و مشاهدهٔ برنامه" />
       <div className="content narrow admin-page">
-        <div className="staff-tabs" role="tablist">
-          <button type="button" role="tab" aria-selected={tab === 'new'} className={`staff-tab${tab === 'new' ? ' on' : ''}`} onClick={() => setTab('new')}>
-            {editingId ? 'ویرایش برنامه' : 'ثبت برنامه جدید'}
-          </button>
-          <button type="button" role="tab" aria-selected={tab === 'list'} className={`staff-tab${tab === 'list' ? ' on' : ''}`} onClick={() => setTab('list')}>
-            برنامه‌های ثبت‌شده
-          </button>
-        </div>
+        <AdminTabs
+          label="بخش‌های برنامه امتحانی"
+          value={tab}
+          onChange={setTab}
+          options={[['new', editingId ? 'ویرایش برنامه' : 'ثبت برنامه جدید'], ['list', 'برنامه‌های ثبت‌شده']]}
+        />
 
         {tab === 'new' && (
           <section className="staff-card" aria-label="فرم برنامهٔ امتحانی">
@@ -165,16 +168,16 @@ export default function ExamsStaff(_: { route: Route }) {
             <div className="staff-grid2">
               <label className="staff-field">
                 <span>نوع برنامه</span>
-                <select className="lg-input" value={kind} onChange={(e) => setKind(e.target.value as ExamKind)}>
+                <IosSelect className="lg-input" value={kind} onChange={(e) => setKind(e.target.value as ExamKind)}>
                   {(Object.keys(EXAM_KIND_LABEL) as ExamKind[]).map((k) => (
                     <option key={k} value={k}>{EXAM_KIND_LABEL[k]}</option>
                   ))}
-                </select>
+                </IosSelect>
               </label>
               {kind === 'other' && (
                 <label className="staff-field">
                   <span>عنوان دلخواه</span>
-                  <input className="lg-input" value={kindLabel} maxLength={60} onChange={(e) => setKindLabel(e.target.value)} />
+                  <GlassInput className="lg-input" value={kindLabel} maxLength={60} onChange={(e) => setKindLabel(e.target.value)} />
                 </label>
               )}
             </div>
@@ -186,7 +189,7 @@ export default function ExamsStaff(_: { route: Route }) {
                   <span className="staff-group-label">پایهٔ {g.grade}</span>
                   {g.codes.map((c) => (
                     <label key={c} className="staff-chip">
-                      <input type="checkbox" checked={classes.includes(c)} onChange={() => toggleClass(c)} />
+                      <IosCheckbox checked={classes.includes(c)} onChange={() => toggleClass(c)} />
                       {classLabel(c)}
                     </label>
                   ))}
@@ -200,41 +203,41 @@ export default function ExamsStaff(_: { route: Route }) {
                 <div key={idx} className="staff-day">
                   <label className="staff-field">
                     <span>تاریخ</span>
-                    <input className="lg-input" type="date" value={r.examDate} onChange={(e) => setRow(idx, { examDate: e.target.value })} />
+                    <GlassInput className="lg-input" type="date" value={r.examDate} onChange={(e) => setRow(idx, { examDate: e.target.value })} />
                   </label>
                   <div className="staff-weekday">{r.examDate ? weekdayOf(r.examDate) : 'روز هفته'}</div>
                   <label className="staff-field wide">
                     <span>کتاب / درس</span>
-                    <input className="lg-input" value={r.book} maxLength={200} onChange={(e) => setRow(idx, { book: e.target.value })} />
+                    <GlassInput className="lg-input" value={r.book} maxLength={200} onChange={(e) => setRow(idx, { book: e.target.value })} />
                   </label>
                   <label className="staff-field">
                     <span>از درس</span>
-                    <input className="lg-input" type="text" inputMode="numeric" value={r.lessonFrom} onChange={(e) => setRow(idx, { lessonFrom: e.target.value.replace(/\D/g, '') })} />
+                    <GlassInput className="lg-input" type="text" inputMode="numeric" value={r.lessonFrom} onChange={(e) => setRow(idx, { lessonFrom: e.target.value.replace(/\D/g, '') })} />
                   </label>
                   <label className="staff-field">
                     <span>تا درس</span>
-                    <input className="lg-input" type="text" inputMode="numeric" value={r.lessonTo} onChange={(e) => setRow(idx, { lessonTo: e.target.value.replace(/\D/g, '') })} />
+                    <GlassInput className="lg-input" type="text" inputMode="numeric" value={r.lessonTo} onChange={(e) => setRow(idx, { lessonTo: e.target.value.replace(/\D/g, '') })} />
                   </label>
                   {rows.length > 1 && (
                     <div className="wide">
-                      <button type="button" className="btn btn-sm staff-remove" onClick={() => setRows((rs) => rs.filter((_, i) => i !== idx))}>حذف این روز</button>
+                      <IosBtn type="button" className="btn btn-sm staff-remove" onClick={() => setRows((rs) => rs.filter((_, i) => i !== idx))}>حذف این روز</IosBtn>
                     </div>
                   )}
                 </div>
               ))}
               <div>
-                <button type="button" className="btn btn-sm" onClick={() => setRows((rs) => [...rs, emptyRow()])}>افزودن روز</button>
+                <IosBtn type="button" className="btn btn-sm" onClick={() => setRows((rs) => [...rs, emptyRow()])}>افزودن روز</IosBtn>
               </div>
             </fieldset>
 
             <label className="staff-field">
               <span>نکات</span>
-              <textarea className="lg-input" rows={3} value={notes} maxLength={2000} onChange={(e) => setNotes(e.target.value)} />
+              <GlassTextarea className="lg-input" rows={3} value={notes} maxLength={2000} onChange={(e) => setNotes(e.target.value)} />
             </label>
 
             <div className="staff-actions">
-              <button type="button" className="btn btn-filled" disabled={busy} onClick={save}>{editingId ? 'ذخیرهٔ تغییرات' : 'ثبت برنامه'}</button>
-              {editingId && <button type="button" className="btn" disabled={busy} onClick={resetForm}>انصراف</button>}
+              <IosBtn type="button" className="btn btn-filled" disabled={busy} onClick={save}>{editingId ? 'ذخیرهٔ تغییرات' : 'ثبت برنامه'}</IosBtn>
+              {editingId && <IosBtn type="button" className="btn" disabled={busy} onClick={resetForm}>انصراف</IosBtn>}
             </div>
           </section>
         )}

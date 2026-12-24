@@ -1,3 +1,5 @@
+import { GlassInput } from '../components/GlassField';
+import { AdminTabs, StaffList } from '../components/AdminTabs';
 import { useEffect, useState, type ReactNode } from 'react';
 import '../styles/admin.css';
 import { TopAppBar } from '../components/shell';
@@ -25,6 +27,8 @@ import { useDeputyKind } from '../lib/role';
 import { PERIOD_NAMES } from '../data/mock';
 import type { Route } from '../lib/router';
 import { CtxLi } from '../components/winContext';
+import { IosBtn } from '../components/ui';
+import { IosSelect } from '../components/IosSelect';
 
 /**
  * Deputy panel.
@@ -102,23 +106,10 @@ function DeputyStudent({ student, kind, only, onBack }: { student: StudentListIt
 
   return (
     <Page title={student.fullName} subtitle={kindLabel(kind)}>
-      <button type="button" className="btn btn-sm" onClick={onBack} style={{ marginBottom: 8 }}>
+      <IosBtn type="button" className="btn btn-sm" onClick={onBack} style={{ marginBottom: 8 }}>
         بازگشت به فهرست
-      </button>
-      <div className="admin-tabs" role="tablist" aria-label="بخش‌ها">
-        {tabs.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            role="tab"
-            aria-selected={tab === t.id}
-            className={`admin-tab ${tab === t.id ? 'on' : ''}`}
-            onClick={() => setTab(t.id)}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
+      </IosBtn>
+      <AdminTabs label="بخش‌ها" value={tab} onChange={setTab} options={tabs.map((t) => [t.id, t.label] as [typeof tab, string])} />
       {tab === 'grades' && <GradesView studentId={student.id} />}
       {tab === 'attendance' && <AttendancePanel studentId={student.id} />}
       {tab === 'points' && <PointsPanel studentId={student.id} />}
@@ -134,14 +125,14 @@ function GradesView({ studentId }: { studentId: string }) {
   if (rows === null) return <p>در حال بارگذاری…</p>;
   if (rows.length === 0) return <p className="muted">نمره‌ای ثبت نشده است.</p>;
   return (
-    <ul className="admin-list" aria-label="نمره‌ها (فقط مشاهده)">
+    <StaffList label="نمره‌ها (فقط مشاهده)">
       {rows.map((r) => (
         <li key={r.id} className="admin-row">
           <span>{subjectName(r.subjectId)}{r.title ? ` • ${r.title}` : ''}</span>
           <span className="muted">{r.score} از {r.max} • {r.givenOn}</span>
         </li>
       ))}
-    </ul>
+    </StaffList>
   );
 }
 
@@ -193,32 +184,32 @@ function AttendancePanel({ studentId }: { studentId: string }) {
       <div className="lg-form admin-form">
         <label className="admin-field">
           <span>تاریخ</span>
-          <input type="date" className="lg-input" value={draft.onDate} onChange={(e) => setDraft({ ...draft, onDate: e.target.value })} />
+          <GlassInput type="date" className="lg-input" value={draft.onDate} onChange={(e) => setDraft({ ...draft, onDate: e.target.value })} />
         </label>
         <label className="admin-field">
           <span>زنگ</span>
-          <select className="lg-input" value={draft.period} onChange={(e) => setDraft({ ...draft, period: Number(e.target.value) })}>
+          <IosSelect className="lg-input" value={draft.period} onChange={(e) => setDraft({ ...draft, period: Number(e.target.value) })}>
             {[1, 2, 3, 4].map((p) => (
               <option key={p} value={p}>{PERIOD_NAMES[p]}</option>
             ))}
-          </select>
+          </IosSelect>
         </label>
         <label className="admin-field">
           <span>نوع</span>
-          <select className="lg-input" value={draft.kind} onChange={(e) => setDraft({ ...draft, kind: e.target.value as AttKind })}>
+          <IosSelect className="lg-input" value={draft.kind} onChange={(e) => setDraft({ ...draft, kind: e.target.value as AttKind })}>
             {(Object.keys(ATT_LABEL) as AttKind[]).map((k) => (
               <option key={k} value={k}>{ATT_LABEL[k]}</option>
             ))}
-          </select>
+          </IosSelect>
         </label>
-        <button type="button" className="btn btn-filled ripple" onClick={add}>ثبت</button>
+        <IosBtn type="button" className="btn btn-filled ripple" onClick={add}>ثبت</IosBtn>
       </div>
 
       <h3 className="admin-subject-title">سابقه</h3>
       {rows.length === 0 ? (
         <p className="muted">موردی ثبت نشده است.</p>
       ) : (
-        <ul className="admin-list" aria-label="سابقه‌ی حضور و غیاب">
+        <StaffList label="سابقه‌ی حضور و غیاب">
           {rows.map((r) => (
             <CtxLi
               key={r.id}
@@ -235,15 +226,15 @@ function AttendancePanel({ studentId }: { studentId: string }) {
               ]}
             >
               <span>{r.onDate} • {PERIOD_NAMES[r.period] ?? ''}</span>
-              <select className="lg-input att-kind" value={attKindOf(r)} aria-label={`نوع ${r.onDate} ${PERIOD_NAMES[r.period] ?? ''}`} onChange={(e) => change(r, e.target.value as AttKind)}>
+              <IosSelect className="lg-input att-kind" value={attKindOf(r)} aria-label={`نوع ${r.onDate} ${PERIOD_NAMES[r.period] ?? ''}`} onChange={(e) => change(r, e.target.value as AttKind)}>
                 {(Object.keys(ATT_LABEL) as AttKind[]).map((k) => (
                   <option key={k} value={k}>{ATT_LABEL[k]}</option>
                 ))}
-              </select>
-              <button type="button" className="btn btn-sm" onClick={() => remove(r)}>حذف</button>
+              </IosSelect>
+              <IosBtn type="button" className="btn btn-sm" onClick={() => remove(r)}>حذف</IosBtn>
             </CtxLi>
           ))}
-        </ul>
+        </StaffList>
       )}
     </>
   );
@@ -285,41 +276,41 @@ function PointsPanel({ studentId }: { studentId: string }) {
       <div className="lg-form admin-form">
         <label className="admin-field">
           <span>امتیاز (مثبت یا منفی)</span>
-          <input type="number" className="lg-input" value={draft.delta} onChange={(e) => setDraft({ ...draft, delta: e.target.value })} />
+          <GlassInput type="number" className="lg-input" value={draft.delta} onChange={(e) => setDraft({ ...draft, delta: e.target.value })} />
         </label>
         <label className="admin-field">
           <span>درس</span>
-          <select className="lg-input" value={draft.subject} onChange={(e) => setDraft({ ...draft, subject: e.target.value })}>
+          <IosSelect className="lg-input" value={draft.subject} onChange={(e) => setDraft({ ...draft, subject: e.target.value })}>
             <option value="">مدرسه (انضباطی)</option>
             {Object.values(SUBJECTS).map((sub) => (
               <option key={sub.id} value={sub.id}>{sub.name}</option>
             ))}
-          </select>
+          </IosSelect>
         </label>
         <label className="admin-field">
           <span>دلیل</span>
-          <input type="text" className="lg-input" value={draft.reason} onChange={(e) => setDraft({ ...draft, reason: e.target.value })} />
+          <GlassInput type="text" className="lg-input" value={draft.reason} onChange={(e) => setDraft({ ...draft, reason: e.target.value })} />
         </label>
         <label className="admin-field">
           <span>تاریخ</span>
-          <input type="date" className="lg-input" value={draft.givenOn} onChange={(e) => setDraft({ ...draft, givenOn: e.target.value })} />
+          <GlassInput type="date" className="lg-input" value={draft.givenOn} onChange={(e) => setDraft({ ...draft, givenOn: e.target.value })} />
         </label>
-        <button type="button" className="btn btn-filled ripple" onClick={add}>ثبت</button>
+        <IosBtn type="button" className="btn btn-filled ripple" onClick={add}>ثبت</IosBtn>
       </div>
 
       <h3 className="admin-subject-title">سابقه</h3>
       {rows.length === 0 ? (
         <p className="muted">امتیازی ثبت نشده است.</p>
       ) : (
-        <ul className="admin-list" aria-label="سابقه‌ی امتیازها">
+        <StaffList label="سابقه‌ی امتیازها">
           {rows.map((r) => (
             <li key={r.id} className="admin-row">
               <span>{r.reason}</span>
               <span className="muted">{r.delta > 0 ? `+${r.delta}` : r.delta} • {r.givenOn}</span>
-              <button type="button" className="btn btn-sm" onClick={() => remove(r)}>حذف</button>
+              <IosBtn type="button" className="btn btn-sm" onClick={() => remove(r)}>حذف</IosBtn>
             </li>
           ))}
-        </ul>
+        </StaffList>
       )}
     </>
   );

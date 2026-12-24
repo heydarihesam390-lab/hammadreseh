@@ -1,3 +1,5 @@
+import { GlassTextarea } from '../components/GlassField';
+import { AdminTabs } from '../components/AdminTabs';
 import { useEffect, useMemo, useState } from 'react';
 import { TopAppBar } from '../components/shell';
 import { snackbar } from '../components/overlays';
@@ -16,6 +18,11 @@ import {
 import type { Route } from '../lib/router';
 import '../styles/admin.css';
 import '../styles/staff-forms.css';
+import { IosBtn } from '../components/ui';
+import { IosSelect } from '../components/IosSelect';
+import { Combobox } from 'glisse';
+import { isSafari } from '../lib/browser';
+import { useDesignSystem } from '../ds';
 
 const STATUSES: RequestStatus[] = ['new', 'in_progress', 'answered', 'closed'];
 const CATEGORIES = Object.keys(CATEGORY_LABEL) as RequestCategory[];
@@ -23,6 +30,7 @@ const dateOf = (iso: string) => faDateFull(new Date(iso));
 
 /** Student: submit a request and follow its status. */
 export default function StudentRequests(_: { route: Route }) {
+  const ios = useDesignSystem() === 'iphone';
   const [list, setList] = useState<SupportRequest[] | null>(null);
   const [category, setCategory] = useState<RequestCategory>('education');
   const [body, setBody] = useState('');
@@ -52,16 +60,25 @@ export default function StudentRequests(_: { route: Route }) {
           <h2 className="staff-title">درخواست جدید</h2>
           <label className="staff-field">
             <span>موضوع</span>
-            <select className="lg-input" value={category} onChange={(e) => setCategory(e.target.value as RequestCategory)}>
-              {CATEGORIES.map((c) => <option key={c} value={c}>{CATEGORY_LABEL[c]}</option>)}
-            </select>
+            {ios && !isSafari() ? (
+              <Combobox
+                items={CATEGORIES.map((c) => ({ value: c, label: CATEGORY_LABEL[c] }))}
+                value={category}
+                onValueChange={(v) => v && setCategory(v as RequestCategory)}
+                aria-label="موضوع"
+              />
+            ) : (
+              <IosSelect className="lg-input" value={category} onChange={(e) => setCategory(e.target.value as RequestCategory)}>
+                {CATEGORIES.map((c) => <option key={c} value={c}>{CATEGORY_LABEL[c]}</option>)}
+              </IosSelect>
+            )}
           </label>
           <label className="staff-field">
             <span>متن درخواست</span>
-            <textarea className="lg-input" rows={4} maxLength={2000} value={body} onChange={(e) => setBody(e.target.value)} />
+            <GlassTextarea className="lg-input" rows={4} maxLength={2000} value={body} onChange={(e) => setBody(e.target.value)} />
           </label>
           <div className="staff-actions">
-            <button type="button" className="btn btn-filled" disabled={busy} onClick={send}>ارسال درخواست</button>
+            <IosBtn type="button" className="btn btn-filled" disabled={busy} onClick={send}>ارسال درخواست</IosBtn>
           </div>
         </section>
 
@@ -122,12 +139,12 @@ export function StaffRequests(_: { route: Route }) {
     <div className="screen">
       <TopAppBar back title="درخواست‌ها" subtitle="بررسی و پاسخ" />
       <div className="content narrow admin-page">
-        <div className="staff-tabs" role="tablist" aria-label="فیلتر وضعیت">
-          <button type="button" className={`staff-tab${filter === 'all' ? ' on' : ''}`} onClick={() => setFilter('all')}>همه</button>
-          {STATUSES.map((s) => (
-            <button key={s} type="button" className={`staff-tab${filter === s ? ' on' : ''}`} onClick={() => setFilter(s)}>{STATUS_LABEL[s]}</button>
-          ))}
-        </div>
+        <AdminTabs
+          label="فیلتر وضعیت"
+          value={filter}
+          onChange={setFilter}
+          options={[['all', 'همه'], ...STATUSES.map((st) => [st, STATUS_LABEL[st]] as [typeof st, string])]}
+        />
         {list === null && <p className="staff-empty">در حال بارگذاری…</p>}
         {list && shown.length === 0 && <p className="staff-empty">درخواستی برای نمایش نیست.</p>}
         {list && shown.length > 0 && (
@@ -141,16 +158,16 @@ export function StaffRequests(_: { route: Route }) {
                   <p style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{r.body}</p>
                   <label className="staff-field">
                     <span>وضعیت</span>
-                    <select className="lg-input" value={d.status} onChange={(e) => setDraft(r, { status: e.target.value as RequestStatus })}>
+                    <IosSelect className="lg-input" value={d.status} onChange={(e) => setDraft(r, { status: e.target.value as RequestStatus })}>
                       {STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
-                    </select>
+                    </IosSelect>
                   </label>
                   <label className="staff-field">
                     <span>پاسخ به دانش‌آموز</span>
-                    <textarea className="lg-input" rows={2} maxLength={2000} value={d.reply} onChange={(e) => setDraft(r, { reply: e.target.value })} />
+                    <GlassTextarea className="lg-input" rows={2} maxLength={2000} value={d.reply} onChange={(e) => setDraft(r, { reply: e.target.value })} />
                   </label>
                   <div className="staff-actions">
-                    <button type="button" className="btn btn-sm" onClick={() => save(r)}>ذخیره</button>
+                    <IosBtn type="button" className="btn btn-sm" onClick={() => save(r)}>ذخیره</IosBtn>
                   </div>
                 </li>
               );
