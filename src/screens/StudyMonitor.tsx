@@ -103,7 +103,7 @@ export default function StudyMonitorPage(_: { route: Route }) {
               <>
                 <h3 className="admin-subject-title">دانش‌آموزان {classLabel(classCode)}</h3>
                 {classStudents.length === 0 && <p className="muted">در این کلاس هنوز دانش‌آموزی ثبت نشده است.</p>}
-                <ul className="admin-list" aria-label="دانش‌آموزان">
+                <StaffList label="دانش‌آموزان">
                   {classStudents.map((s) => (
                     <li key={s.id}>
                       <button type="button" className="admin-list-item ripple" onClick={() => setStudentId(s.id)}>
@@ -111,7 +111,7 @@ export default function StudyMonitorPage(_: { route: Route }) {
                       </button>
                     </li>
                   ))}
-                </ul>
+                </StaffList>
               </>
             )}
 
