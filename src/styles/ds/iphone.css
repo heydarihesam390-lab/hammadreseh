@@ -1656,3 +1656,11 @@ html[data-ds='iphone'] .staff-day > *,
 html[data-ds='iphone'] .staff-field { min-width: 0; }
 html[data-ds='iphone'] .staff-field .lg-glass.lg-input,
 html[data-ds='iphone'] .staff-day .lg-glass.lg-input { width: 100%; max-width: 100%; box-sizing: border-box; }
+
+/* Exam form fields: every control fills its column and keeps its own height, so the date box does not spill onto the weekday label and select text is not clipped. */
+html[data-ds='iphone'] .staff-field .lg-glass,
+html[data-ds='iphone'] .staff-day input[type='date'] { width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; }
+html[data-ds='iphone'] .staff-day input[type='date'] { min-height: 44px; font-size: 16px; }
+html[data-ds='iphone'] select.lg-input,
+html[data-ds='iphone'] .lg-input select { height: auto; min-height: 44px; line-height: 1.35; padding-block: 10px; }
+html[data-ds='iphone'] .staff-field .lg-glass input { width: 100%; min-width: 0; box-sizing: border-box; }
