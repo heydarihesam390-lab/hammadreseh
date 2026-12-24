@@ -4,7 +4,7 @@ import { CLASS_CODES, classLabel } from '../lib/classes';
 import { GRADES } from '../lib/staffStudents';
 import '../styles/staff-forms.css';
 import { IosSelect } from './IosSelect';
-import { SegmentedControl } from 'glisse';
+import { GlisseSegments } from './ui';
 import { useDsMeta } from '../ds';
 
 /**
@@ -149,14 +149,15 @@ function Field({ def, value, onChange, disabled }: { def: FieldDef; value: strin
   if (def.kind === 'textarea') {
     control = <GlassTextarea {...common} rows={3} onChange={(e) => onChange(e.target.value)} />;
   } else if (def.kind === 'gender' && family === 'apple') {
-    // iPhone: Glisse SegmentedControl. Options are reversed in the LTR wrapper so پسر stays on the right, as in RTL.
+    // iPhone: shared Glisse segments (GlisseSegments reverses the items for RTL). Listed boy-first so پسر is on the right, as before.
     control = (
-      <div dir="ltr" className={disabled ? 'ios-disabled' : undefined} aria-disabled={disabled || undefined}>
-        <SegmentedControl
-          aria-label={def.label}
-          items={[{ value: 'girl', label: 'دختر' }, { value: 'boy', label: 'پسر' }]}
-          value={value === 'boy' || value === 'girl' ? value : null}
-          onValueChange={(v) => onChange(value === v ? '' : v)}
+      <div className={disabled ? 'ios-disabled' : undefined} aria-disabled={disabled || undefined}>
+        <GlisseSegments
+          label={def.label}
+          items={[{ value: 'boy', label: 'پسر' }, { value: 'girl', label: 'دختر' }]}
+          value={value === 'boy' || value === 'girl' ? value : ''}
+          onChange={(v) => onChange(value === v ? '' : v)}
+          wrapClass=""
         />
       </div>
     );

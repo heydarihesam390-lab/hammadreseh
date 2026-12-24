@@ -1,10 +1,12 @@
 import type { ReactNode } from 'react';
-import { Glass, SegmentedControl } from 'glisse';
+import { Glass } from 'glisse';
 import { useDsMeta } from '../ds';
+import { GlisseSegments } from './ui';
 
 /**
- * Section switch inside a staff panel (admin, deputy, teacher). On iPhone it is a Glisse SegmentedControl;
- * other designs keep the original `.admin-tabs` markup.
+ * Section switch inside a staff panel (admin, deputy, teacher). On iPhone it is the shared Glisse segmented
+ * control (GlisseSegments in ui.tsx, which handles RTL order and the thumb width); other designs keep the
+ * original `.admin-tabs` markup.
  */
 export function AdminTabs<T extends string>({ label, value, options, onChange, className = '' }: {
   label: string;
@@ -16,15 +18,13 @@ export function AdminTabs<T extends string>({ label, value, options, onChange, c
   const { family } = useDsMeta();
   if (family === 'apple') {
     return (
-      <div className={`ios-admin-tabs ${className}`.trim()}>
-        <SegmentedControl
-          aria-label={label}
-          // Glisse lays items out physically left to right; reverse them so the first option sits on the right (RTL), as in ui.tsx.
-          items={[...options].reverse().map(([id, text]) => ({ value: id, label: text }))}
-          value={value}
-          onValueChange={(v) => onChange(v as T)}
-        />
-      </div>
+      <GlisseSegments
+        label={label}
+        items={options.map(([id, text]) => ({ value: id, label: text }))}
+        value={value}
+        onChange={onChange}
+        wrapClass={`ios-admin-tabs ${className}`.trim()}
+      />
     );
   }
   return (
