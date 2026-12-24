@@ -1649,3 +1649,10 @@ html[data-ds='iphone'] .status-card,
 html[data-ds='iphone'] .staff-more {
   border-radius: 26px;
 }
+
+/* Exam-day rows: Glisse inputs have an intrinsic width, which made the grid columns grow past the card edge. */
+html[data-ds='iphone'] .staff-day { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+html[data-ds='iphone'] .staff-day > *,
+html[data-ds='iphone'] .staff-field { min-width: 0; }
+html[data-ds='iphone'] .staff-field .lg-glass.lg-input,
+html[data-ds='iphone'] .staff-day .lg-glass.lg-input { width: 100%; max-width: 100%; box-sizing: border-box; }
