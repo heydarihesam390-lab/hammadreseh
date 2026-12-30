@@ -20,6 +20,8 @@ final class SchoolStore {
     private(set) var goal: Int?
     private(set) var requests: [SchoolRequest] = []
     private(set) var notes: [LessonNote] = []
+    private(set) var advisor: [AdvisorMessage] = []
+    private(set) var advisorBusy = false
     private(set) var suggestPasswordChange = false
     var issue: String?
     private var session: SchoolSession?
@@ -199,6 +201,8 @@ final class SchoolStore {
         goal = nil
         requests = []
         notes = []
+        advisor = []
+        advisorBusy = false
         suggestPasswordChange = false
         issue = nil
     }
@@ -326,6 +330,52 @@ final class SchoolStore {
         LessonNote.upcoming(notes, subjectId: subjectId, from: date)
     }
 
+    /* ---------- AI advisor ---------- */
+
+    /// Sends one message to «مشاور هم‌مدرسه» with an anonymous summary of this account's own data
+    /// and keeps the answer — or a clear reason it could not answer — in the conversation.
+    func sendAdvisorMessage(_ text: String) async {
+        let question = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !question.isEmpty, !advisorBusy else { return }
+        let owner = scope
+        advisor.append(AdvisorMessage(role: .student, text: question))
+        saveLocalProgress()
+        advisorBusy = true
+        defer { advisorBusy = false }
+        do {
+            guard let api = SchoolAPI.configuration else { throw AdvisorError.notConfigured }
+            guard !demo, let stored = session else { throw AdvisorError.notAvailable }
+            var current = stored
+            if (current.expiresAt ?? 0) < Date.now.timeIntervalSince1970 + 60 {
+                current = try await api.refresh(current)
+                guard self.session?.user.id == stored.user.id, !demo else { return }
+                self.session = current
+                SessionVault.save(current)
+            }
+            guard let data else { throw AdvisorError.other }
+            let summary = AdvisorSummary.build(from: data, completed: completed)
+            let suggestion = try await api.advice(summary: summary, message: question, session: current)
+            guard scope == owner else { return }
+            advisor.append(AdvisorMessage(role: .advisor, text: suggestion))
+            saveLocalProgress()
+        } catch {
+            guard scope == owner else { return }
+            let message = (error as? AdvisorError)?.errorDescription
+                ?? (error as? SchoolAPIError)?.errorDescription
+                ?? AdvisorError.other.errorDescription
+                ?? "پیشنهاد دریافت نشد. دوباره تلاش کنید."
+            advisor.append(AdvisorMessage(role: .advisor, text: message, isError: true))
+            saveLocalProgress()
+        }
+    }
+
+    /// Empties the conversation with the advisor for this account.
+    func clearAdvisor() {
+        guard !advisorBusy else { return }
+        advisor = []
+        saveLocalProgress()
+    }
+
     func scheduleReminder(_ assignment: Assignment) async -> String {
         guard !demo, let owner = session?.user.id else { return "برای تنظیم یادآوری وارد حساب مدرسه شوید." }
         guard SchoolReminder.enabled else { return "یادآوری تکالیف در تنظیمات خاموش است." }
@@ -393,11 +443,12 @@ final class SchoolStore {
         goal = value.goal
         requests = value.requests
         notes = value.notes
+        advisor = value.advisor
     }
 
     private func saveLocalProgress() {
         let value = LocalProgress(completed: completed, steps: steps, read: read, study: study,
-                                  plan: plan, goal: goal, requests: requests, notes: notes)
+                                  plan: plan, goal: goal, requests: requests, notes: notes, advisor: advisor)
         guard let scope, let data = try? JSONEncoder().encode(value) else { return }
         UserDefaults.standard.set(data, forKey: "school-progress.\(scope)")
     }
@@ -509,11 +560,12 @@ private struct LocalProgress: Codable {
     var goal: Int?
     var requests: [SchoolRequest] = []
     var notes: [LessonNote] = []
+    var advisor: [AdvisorMessage] = []
 
     /// Written by hand so saved progress from earlier versions, without a plan or a goal, still loads.
     init(completed: Set<String> = [], steps: [String: Set<Int>] = [:], read: Set<String> = [],
          study: [StudyEntry] = [], plan: [StudyPlanItem] = [], goal: Int? = nil,
-         requests: [SchoolRequest] = [], notes: [LessonNote] = []) {
+         requests: [SchoolRequest] = [], notes: [LessonNote] = [], advisor: [AdvisorMessage] = []) {
         self.completed = completed
         self.steps = steps
         self.read = read
@@ -522,6 +574,7 @@ private struct LocalProgress: Codable {
         self.goal = goal
         self.requests = requests
         self.notes = notes
+        self.advisor = advisor
     }
 
     init(from decoder: Decoder) throws {
@@ -534,5 +587,6 @@ private struct LocalProgress: Codable {
         goal = try container.decodeIfPresent(Int.self, forKey: .goal)
         requests = try container.decodeIfPresent([SchoolRequest].self, forKey: .requests) ?? []
         notes = try container.decodeIfPresent([LessonNote].self, forKey: .notes) ?? []
+        advisor = try container.decodeIfPresent([AdvisorMessage].self, forKey: .advisor) ?? []
     }
 }

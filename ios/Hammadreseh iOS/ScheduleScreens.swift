@@ -74,6 +74,7 @@ struct HomeScreen: View {
                 shortcut("اطلاعیه‌ها", "megaphone.fill", .orange, .bulletins)
                 shortcut("درخواست‌ها", "tray.fill", .teal, .requests)
                 shortcut("برنامهٔ امتحانی", "calendar.badge.clock", .indigo, .exams)
+                shortcut("مشاور", "sparkles", .purple, .advisor)
             }.padding(.vertical, 7)
             SectionHeading(title: "امتیازها")
             PointsCard(data: data)

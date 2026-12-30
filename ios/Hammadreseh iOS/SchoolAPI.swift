@@ -38,6 +38,23 @@ enum SchoolAPIError: LocalizedError {
     }
 }
 
+/// Why «مشاور هم‌مدرسه» could not answer; each case carries a clear Persian message for the chat.
+enum AdvisorError: LocalizedError {
+    case notAvailable, notConfigured, offline, consentRequired, sessionExpired, upstream, other
+
+    var errorDescription: String? {
+        switch self {
+        case .notAvailable: "مشاور در حالت نمونه در دسترس نیست؛ برای گفت‌وگو با حساب مدرسه وارد شوید."
+        case .notConfigured: "سرویس مشاور هنوز تنظیم نشده است. کمی بعد دوباره تلاش کنید."
+        case .offline: "اتصال به سرویس مشاور برقرار نشد. اینترنت را بررسی کنید و دوباره تلاش کنید."
+        case .consentRequired: "برای استفاده از مشاور، اجازهٔ دسترسی به داده‌هایتان لازم است."
+        case .sessionExpired: "نشست شما منقضی شده است. دوباره وارد شوید."
+        case .upstream: "سرویس مشاور پاسخ نداد. کمی بعد دوباره تلاش کنید."
+        case .other: "پیشنهاد دریافت نشد. دوباره تلاش کنید."
+        }
+    }
+}
+
 struct SchoolAPI {
     let base: URL
     let key: String
@@ -162,6 +179,50 @@ struct SchoolAPI {
 
     private struct ContentRow<Value: Decodable>: Decodable { let value: Value }
     private struct RoleRow: Decodable { let userId: String }
+
+    /// Asks the school's «مشاور هم‌مدرسه» Edge Function. It checks the student's permission on the
+    /// server and answers with a suggestion built from the anonymous summary and the question.
+    func advice(summary: String, message: String, session: SchoolSession) async throws -> String {
+        var request = URLRequest(url: base.appendingPathComponent("functions/v1/student-advisor"),
+                                 cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 45)
+        request.httpMethod = "POST"
+        request.setValue(key, forHTTPHeaderField: "apikey")
+        request.setValue("Bearer \(session.accessToken)", forHTTPHeaderField: "Authorization")
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try JSONSerialization.data(withJSONObject: ["summary": summary, "message": message])
+        let data: Data
+        let response: URLResponse
+        do {
+            (data, response) = try await Self.transport.data(for: request)
+        } catch {
+            throw AdvisorError.offline
+        }
+        guard let status = (response as? HTTPURLResponse)?.statusCode else { throw AdvisorError.offline }
+        if status == 200, let reply = try? JSONDecoder().decode(AdviceReply.self, from: data),
+           let suggestion = reply.suggestion, !suggestion.isEmpty {
+            return suggestion
+        }
+        let code = (try? JSONDecoder().decode(AdviceFailure.self, from: data))?.error
+        switch code {
+        case "unauthorized": throw AdvisorError.sessionExpired
+        case "consent_required": throw AdvisorError.consentRequired
+        case "not_configured": throw AdvisorError.notConfigured
+        case "upstream_error", "upstream_unreachable", "empty_reply": throw AdvisorError.upstream
+        case "consent_check_failed", "summary_required", "method_not_allowed": throw AdvisorError.other
+        default: break
+        }
+        switch status {
+        case 401: throw AdvisorError.sessionExpired
+        case 403: throw AdvisorError.consentRequired
+        case 404, 500: throw AdvisorError.notConfigured
+        case 502, 503, 504: throw AdvisorError.upstream
+        default: throw AdvisorError.other
+        }
+    }
+
+    private struct AdviceReply: Decodable { let suggestion: String? }
+    private struct AdviceFailure: Decodable { let error: String? }
 
     private static let transport = URLSession(configuration: .ephemeral, delegate: NoRedirects(), delegateQueue: nil)
 

@@ -215,4 +215,24 @@ struct Hammadreseh_iOSTests {
         #expect(WidgetText.range(math) == "۷:۳۰ تا ۹:۰۰")
         #expect(WidgetText.fa(12) == "۱۲")
     }
+
+    @Test func advisorSummaryCarriesTheStudentsOwnData() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = SchoolCalendar.tehran
+        let now = try #require(calendar.date(from: DateComponents(year: 2026, month: 11, day: 21, hour: 10, minute: 0)))
+        let base = SchoolData.sample
+        let summary = AdvisorSummary.build(from: base, completed: [], now: now)
+        #expect(summary.contains("برنامهٔ امروز"))
+        #expect(summary.contains("برنامهٔ فردا"))
+        #expect(summary.contains("تکالیف"))
+        #expect(summary.contains("تمرین‌های فصل مجموعه‌ها"))
+        #expect(summary.contains("نمره‌های ثبت‌شده"))
+        #expect(summary.contains("ریاضی"))
+        #expect(summary.contains("میانگین کل"))
+        #expect(summary.contains("امتیازها"))
+        #expect(summary.count <= 4000)
+        // Homework ticked off is left out of the open list.
+        let done = AdvisorSummary.build(from: base, completed: Set(base.assignments.map(\.id)), now: now)
+        #expect(done.contains("تکالیف: ۰ مورد باز"))
+    }
 }
