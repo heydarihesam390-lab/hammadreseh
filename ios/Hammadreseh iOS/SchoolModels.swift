@@ -91,6 +91,12 @@ struct ScheduleSlot: Identifiable, Hashable {
 struct SchoolCalendar {
     static let weekdays = ["شنبه", "یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه"]
     static let weekdaysShort = ["ش", "ی", "د", "س", "چ", "پ", "ج"]
+    static let monthNames = ["فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور",
+                             "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"]
+    static func monthTitle(month: Int, year: Int) -> String {
+        let name = monthNames.indices.contains(month - 1) ? monthNames[month - 1] : ""
+        return "\(name) \(fa(year))"
+    }
     /// Saturday to Wednesday; Thursday and Friday are the weekend.
     static let schoolDays = 5
     static let tehran = TimeZone(identifier: "Asia/Tehran") ?? .current
@@ -118,6 +124,14 @@ struct SchoolCalendar {
     }
     static func dayLabel(_ raw: String) -> String {
         date(fromDay: raw).map { label($0) } ?? fa(raw)
+    }
+    static func longLabel(_ date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "fa_IR")
+        formatter.calendar = calendar
+        formatter.timeZone = tehran
+        formatter.dateFormat = "EEEE d MMMM yyyy"
+        return formatter.string(from: date)
     }
     static func date(fromDay raw: String) -> Date? {
         let formatter = DateFormatter()
@@ -201,6 +215,68 @@ struct Attendance: Codable, Identifiable {
     let excused: Bool
     let note: String?
     var title: String { kind == "late" ? "تأخیر" : excused ? "غیبت موجه" : "غیبت ناموجه" }
+}
+
+/// What a single day shows in the attendance calendar.
+enum AttendanceState: String, Hashable {
+    case present, late, excused, absent, holiday, future, none
+
+    var title: String {
+        switch self {
+        case .present: "حاضر"
+        case .late: "تأخیر"
+        case .excused: "غیبت موجه"
+        case .absent: "غیبت ناموجه"
+        case .holiday: "تعطیل"
+        case .future: "پیش رو"
+        case .none: "پیش از آغاز سال تحصیلی"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .present: "checkmark.circle.fill"
+        case .late: "clock.fill"
+        case .excused: "checkmark.seal.fill"
+        case .absent: "xmark.circle.fill"
+        case .holiday: "calendar"
+        case .future: "calendar.badge.clock"
+        case .none: "calendar"
+        }
+    }
+}
+
+struct AttendanceCell: Identifiable {
+    let date: Date
+    /// The Jalali day number inside its month.
+    let day: Int
+    let state: AttendanceState
+    /// The school's own record for the day, when one exists.
+    let record: Attendance?
+    var id: Date { date }
+}
+
+/// One Jalali month laid out for the calendar grid.
+struct AttendanceMonth: Identifiable {
+    let year: Int
+    let month: Int
+    /// Empty cells before day 1 (Saturday is column 0).
+    let leading: Int
+    let cells: [AttendanceCell]
+    var id: String { "\(year)-\(month)" }
+
+    private var counted: [AttendanceCell] {
+        cells.filter { $0.state == .present || $0.state == .late || $0.state == .excused || $0.state == .absent }
+    }
+
+    var total: Int { counted.count }
+    var present: Int { counted.filter { $0.state == .present }.count }
+    var late: Int { counted.filter { $0.state == .late }.count }
+    var excused: Int { counted.filter { $0.state == .excused }.count }
+    var absent: Int { counted.filter { $0.state == .absent }.count }
+    /// Present or late counts as attended, as on the home card.
+    var attended: Int { present + late }
+    var rate: Double? { total == 0 ? nil : Double(attended) / Double(total) }
 }
 
 struct PointRecord: Codable, Identifiable, Hashable {
@@ -368,8 +444,47 @@ struct SchoolData: Codable {
         let rate: Double
     }
 
-    /// One state per school day, the same rule the web app uses: the first record of a day wins,
-    /// and a day with no record counts as present.
+    /// Whether the class's weekly timetable has any lesson on that weekday (0 = Saturday … 6 = Friday).
+    /// A timetable with no lessons at all falls back to Saturday–Wednesday, so the calendar is never empty.
+    func hasLessons(on day: Int) -> Bool {
+        guard (0..<7).contains(day) else { return false }
+        let anyLesson = timetable.contains { slots in
+            !slots.isEmpty && slots.contains { !$0.lessons.isEmpty }
+        }
+        guard anyLesson else { return day < SchoolCalendar.schoolDays }
+        guard timetable.indices.contains(day) else { return false }
+        return timetable[day].contains { !$0.lessons.isEmpty }
+    }
+
+    /// A date is a school day when the class has lessons that weekday.
+    func isSchoolDay(_ date: Date) -> Bool {
+        hasLessons(on: SchoolCalendar.schoolDay(date))
+    }
+
+    /// The school's own records for one calendar day, in period order.
+    func attendanceRecords(on date: Date) -> [Attendance] {
+        let key = SchoolCalendar.dayString(date)
+        return attendance.filter { $0.onDate == key }.sorted { $0.period < $1.period }
+    }
+
+    /// The state of one day, the same rule the web app uses: the first record of the day wins,
+    /// a school day with no record counts as present, and a day off is a holiday.
+    func attendanceState(on date: Date, now: Date = .now) -> AttendanceState {
+        let calendar = SchoolCalendar.calendar
+        let day = calendar.startOfDay(for: date)
+        let today = calendar.startOfDay(for: now)
+        let records = attendanceRecords(on: date)
+        if let first = records.first {
+            if first.kind == "late" { return .late }
+            return first.excused ? .excused : .absent
+        }
+        if !isSchoolDay(day) { return .holiday }
+        if day > today { return .future }
+        if day < SchoolCalendar.schoolYearStart(now) { return .none }
+        return .present
+    }
+
+    /// One state per school day, from 1 Mehr until today, newest first.
     var attendanceDays: [AttendanceDay] {
         let start = SchoolCalendar.schoolYearStart()
         let today = SchoolCalendar.calendar.startOfDay(for: .now)
@@ -380,7 +495,7 @@ struct SchoolData: Codable {
         var days: [AttendanceDay] = []
         var cursor = today
         while cursor >= start {
-            if SchoolCalendar.isSchoolDay(cursor) {
+            if isSchoolDay(cursor) {
                 let key = SchoolCalendar.dayString(cursor)
                 if let record = byDay[key] {
                     days.append(AttendanceDay(date: cursor, kind: record))
@@ -405,6 +520,36 @@ struct SchoolData: Codable {
         let attended = present + late
         return AttendanceSummary(total: days.count, present: present, late: late, excused: excused, absent: absent,
                                  rate: days.isEmpty ? 1 : Double(attended) / Double(days.count))
+    }
+
+    /// The Jalali month with the given year and month (1 = فروردین) laid out as a calendar grid.
+    func attendanceMonth(year: Int, month: Int, now: Date = .now) -> AttendanceMonth {
+        let calendar = SchoolCalendar.calendar
+        var components = DateComponents()
+        components.year = year
+        components.month = month
+        components.day = 1
+        guard let first = calendar.date(from: components) else {
+            return AttendanceMonth(year: year, month: month, leading: 0, cells: [])
+        }
+        let count = calendar.range(of: .day, in: .month, for: first)?.count ?? 0
+        var cells: [AttendanceCell] = []
+        for offset in 0..<count {
+            guard let date = calendar.date(byAdding: .day, value: offset, to: first) else { continue }
+            let day = calendar.component(.day, from: date)
+            let records = attendanceRecords(on: date)
+            cells.append(AttendanceCell(date: date, day: day,
+                                        state: attendanceState(on: date, now: now),
+                                        record: records.first))
+        }
+        return AttendanceMonth(year: year, month: month,
+                               leading: SchoolCalendar.schoolDay(first), cells: cells)
+    }
+
+    /// The Jalali month that contains `now`.
+    func attendanceMonth(containing now: Date = .now) -> AttendanceMonth {
+        let parts = SchoolCalendar.calendar.dateComponents([.year, .month], from: now)
+        return attendanceMonth(year: parts.year ?? 1404, month: parts.month ?? 1, now: now)
     }
 
     /// Homework not ticked off whose deadline is today or has passed.
@@ -465,7 +610,33 @@ struct SchoolData: Codable {
                 Bulletin(id: "sample-sports", title: "تمرین مسابقات ورزشی", summary: "زمان تمرین از طریق مسئول ورزش اعلام می‌شود.", body: ["علاقه‌مندان می‌توانند نام خود را در دفتر ورزش ثبت کنند."], tag: "ورزشی", author: "مدرسه", pinned: false, classes: nil)
             ],
             grades: [Grade(id: "sample-grade", subjectId: "math", score: 19, max: 20, title: "ارزشیابی کلاسی", givenOn: "2026-10-14")],
-            attendance: [Attendance(id: "sample-late", onDate: "2026-10-12", period: 1, kind: "late", excused: false, note: nil)],
+            attendance: {
+                // A few records inside the current Jalali month, so the demo calendar has something to show.
+                let calendar = SchoolCalendar.calendar
+                let today = calendar.startOfDay(for: now)
+                var records = [Attendance(id: "sample-late", onDate: "2026-10-12", period: 1, kind: "late", excused: false, note: nil)]
+                let month = calendar.component(.month, from: today)
+                let kinds: [(String, Bool, String)] = [
+                    ("late", false, "دیر رسیدن به مدرسه"),
+                    ("absent", true, "غیبت موجه"),
+                    ("absent", false, "غیبت ناموجه")
+                ]
+                var index = 0
+                var cursor = today
+                while index < kinds.count {
+                    let day = calendar.component(.day, from: cursor)
+                    let weekday = SchoolCalendar.schoolDay(cursor)
+                    if day < calendar.component(.day, from: today) && weekday < SchoolCalendar.schoolDays && calendar.component(.month, from: cursor) == month {
+                        let key = SchoolCalendar.dayString(cursor)
+                        records.append(Attendance(id: "sample-att-\(key)", onDate: key, period: index + 1,
+                                                  kind: kinds[index].0, excused: kinds[index].1, note: kinds[index].2))
+                        index += 1
+                    }
+                    guard let previous = calendar.date(byAdding: .day, value: -1, to: cursor), index < kinds.count else { break }
+                    cursor = previous
+                }
+                return records
+            }(),
             points: [
                 PointRecord(id: "sample-point-study", delta: 16, reason: "گزارش مطالعه", subjectId: nil, givenOn: day(-1)),
                 PointRecord(id: "sample-point-basketball", delta: 1, reason: "پرتاب صحیح بسکتبال", subjectId: "pe", givenOn: day(-6)),

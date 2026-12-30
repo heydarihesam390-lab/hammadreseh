@@ -83,28 +83,3 @@ struct GradesScreen: View {
         n.formatted(.number.precision(.fractionLength(0...2)).locale(Locale(identifier: "fa_IR")))
     }
 }
-
-struct AttendanceScreen: View {
-    @Environment(SchoolStore.self) private var store
-    let records: [Attendance]
-    var body: some View {
-        SchoolPage {
-            if records.isEmpty {
-                EmptyCard(title: "غیبت یا تأخیری ثبت نشده", icon: "person.badge.clock")
-            } else {
-                ForEach(records) { item in
-                    HStack(alignment: .top, spacing: 12) {
-                        SymbolTile(symbol: item.kind == "late" ? "clock" : "calendar.badge.exclamationmark",
-                                   color: item.kind == "late" || item.excused ? .orange : .red, size: 42)
-                        VStack(alignment: .leading, spacing: 5) {
-                            Text(item.title).font(.headline)
-                            Text("\(SchoolCalendar.dayLabel(item.onDate)) • زنگ \(fa(item.period))")
-                                .font(.subheadline).foregroundStyle(.secondary)
-                            if let note = item.note, !note.isEmpty { Text(note) }
-                        }
-                    }.schoolCard()
-                }
-            }
-        }.navigationTitle("حضور و غیاب").refreshable { await store.refresh() }
-    }
-}

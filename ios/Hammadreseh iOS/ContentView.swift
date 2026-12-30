@@ -112,7 +112,7 @@ private extension View {
         navigationDestination(for: SchoolRoute.self) { route in
             switch route {
             case .grades: GradesScreen(grades: data.grades)
-            case .attendance: AttendanceScreen(records: data.attendance)
+            case .attendance: AttendanceScreen(data: data)
             case .study: StudyScreen()
             case .bulletins: BulletinScreen(bulletins: data.bulletins)
             case .points: PointsScreen(data: data)

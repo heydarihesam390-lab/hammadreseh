@@ -29,4 +29,25 @@ struct Hammadreseh_iOSTests {
         #expect(sample.bulletins.allSatisfy { $0.id.hasPrefix("sample-") })
         #expect(SchoolProfile(fullName: "نمونه", className: " کلاس C2 ").classCode == "C2")
     }
+
+    @Test func attendanceCalendarFollowsTimetableAndRecords() throws {
+        let sample = SchoolData.sample
+        let calendar = SchoolCalendar.calendar
+        let now = try #require(ISO8601DateFormatter().date(from: "2026-11-20T10:00:00Z"))
+        // شنبه تا چهارشنبه درس دارد، پنجشنبه و جمعه تعطیل است.
+        #expect(sample.hasLessons(on: 0))
+        #expect(sample.hasLessons(on: 4))
+        #expect(!sample.hasLessons(on: 5))
+        #expect(!sample.hasLessons(on: 6))
+        #expect(sample.attendanceState(on: calendar.startOfDay(for: now)) == .present)
+        let month = sample.attendanceMonth(containing: now)
+        #expect(month.cells.count >= 28)
+        #expect(month.leading >= 0 && month.leading < 7)
+        #expect(month.rate == nil || (month.rate ?? 0) <= 1)
+        // Every cell is in the month it was asked for.
+        #expect(month.cells.allSatisfy { calendar.component(.month, from: $0.date) == month.month })
+        // A late record wins over the default present state.
+        let lateDay = try #require(SchoolCalendar.date(fromDay: "2026-10-12"))
+        #expect(sample.attendanceState(on: lateDay) == .late)
+    }
 }
