@@ -47,39 +47,3 @@ struct ProfileScreen: View {
     }
 }
 
-struct GradesScreen: View {
-    @Environment(SchoolStore.self) private var store
-    @Environment(\.schoolTint) private var tint
-    let grades: [Grade]
-    var body: some View {
-        let grouped = Dictionary(grouping: grades, by: \.subjectId)
-        SchoolPage {
-            if grades.isEmpty {
-                EmptyCard(title: "هنوز نمره‌ای ثبت نشده", icon: "graduationcap")
-            } else {
-                ForEach(grouped.keys.sorted(), id: \.self) { key in
-                    let subject = Subject.forID(key)
-                    VStack(alignment: .leading, spacing: 11) {
-                        Label(subject.name, systemImage: subject.symbol).font(.headline)
-                        ForEach(grouped[key] ?? []) { grade in
-                            Divider()
-                            HStack {
-                                VStack(alignment: .leading, spacing: 5) {
-                                    Text(grade.title ?? "ارزشیابی")
-                                    Text(SchoolCalendar.dayLabel(grade.givenOn)).font(.caption).foregroundStyle(.secondary)
-                                }
-                                Spacer(minLength: 8)
-                                Text("\(score(grade.score)) از \(score(grade.max))")
-                                    .font(.subheadline.bold()).foregroundStyle(tint)
-                            }
-                        }
-                    }.schoolCard()
-                }
-            }
-        }.navigationTitle("کارنامه").refreshable { await store.refresh() }
-    }
-
-    private func score(_ n: Double) -> String {
-        n.formatted(.number.precision(.fractionLength(0...2)).locale(Locale(identifier: "fa_IR")))
-    }
-}

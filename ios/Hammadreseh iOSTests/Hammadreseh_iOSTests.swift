@@ -50,4 +50,54 @@ struct Hammadreseh_iOSTests {
         let lateDay = try #require(SchoolCalendar.date(fromDay: "2026-10-12"))
         #expect(sample.attendanceState(on: lateDay) == .late)
     }
+
+    @Test func reportCardAveragesAndExtremes() throws {
+        let grades = [
+            Grade(id: "g1", subjectId: "math", score: 10, max: 20, title: nil, givenOn: "2026-10-10"),
+            Grade(id: "g2", subjectId: "math", score: 15, max: 20, title: nil, givenOn: "2026-10-11"),
+            Grade(id: "g3", subjectId: "farsi", score: 9, max: 10, title: nil, givenOn: "2026-10-12")
+        ]
+        let base = SchoolData.sample
+        let data = SchoolData(profile: base.profile, timetable: [], assignments: [], bulletins: [],
+                              grades: grades, attendance: [], points: [], exams: [], classmates: [],
+                              classAverages: ["farsi": 15.0])
+        let report = data.gradesReport
+        #expect(report.gradeCount == 3)
+        // Highest average first; a different maximum is normalised to 20 first.
+        #expect(report.subjects.map(\.subjectId) == ["farsi", "math"])
+        #expect(abs(report.subjects[0].average - 18) < 0.0001)
+        #expect(abs(report.subjects[1].average - 12.5) < 0.0001)
+        #expect(abs((report.overall ?? 0) - 43.0 / 3.0) < 0.0001)
+        #expect(report.best?.subjectId == "farsi")
+        #expect(report.weakest?.subjectId == "math")
+        #expect(report.classOverall == 15.0)
+        #expect(report.subjects[0].classAverage == 15.0)
+        #expect(report.subjects[1].classAverage == nil)
+    }
+
+    @Test func reportCardSampleAndSavedData() throws {
+        let sample = SchoolData.sample
+        let report = sample.gradesReport
+        #expect(report.best?.subjectId == "quran")
+        #expect(report.weakest?.subjectId == "english")
+        #expect(report.classOverall != nil)
+        #expect(report.gradeCount == sample.grades.count)
+        // Saved data from an earlier version has no class averages key and still decodes.
+        let encoded = try JSONEncoder().encode(sample)
+        var object = try #require(JSONSerialization.jsonObject(with: encoded) as? [String: Any])
+        object.removeValue(forKey: "classAverages")
+        let old = try JSONSerialization.data(withJSONObject: object)
+        let restored = try JSONDecoder().decode(SchoolData.self, from: old)
+        #expect(restored.classAverages == nil)
+        #expect(restored.gradesReport.classOverall == nil)
+        #expect(restored.gradesReport.overall != nil)
+    }
+
+    @Test func persianOneDecimal() {
+        #expect(faDecimal(18.5) == "۱۸٫۵")
+        #expect(faDecimal(20) == "۲۰٫۰")
+        #expect(gradeComparison(18.2, 16.4) == "۱٫۸ بالاتر از میانگین کلاس")
+        #expect(gradeComparison(15.0, 16.4) == "۱٫۴ پایین‌تر از میانگین کلاس")
+        #expect(gradeComparison(16.4, 16.4) == "برابر میانگین کلاس")
+    }
 }

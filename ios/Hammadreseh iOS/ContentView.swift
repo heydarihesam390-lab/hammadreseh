@@ -111,7 +111,7 @@ private extension View {
     func schoolRoutes(_ data: SchoolData) -> some View {
         navigationDestination(for: SchoolRoute.self) { route in
             switch route {
-            case .grades: GradesScreen(grades: data.grades)
+            case .grades: GradesScreen(data: data)
             case .attendance: AttendanceScreen(data: data)
             case .study: StudyScreen()
             case .bulletins: BulletinScreen(bulletins: data.bulletins)

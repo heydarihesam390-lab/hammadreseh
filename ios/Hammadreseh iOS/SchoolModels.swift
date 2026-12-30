@@ -169,6 +169,11 @@ func fa(_ value: Int) -> String { fa(String(value)) }
 func faSigned(_ value: Int) -> String {
     value > 0 ? "+\(fa(value))" : value < 0 ? "−\(fa(-value))" : fa(0)
 }
+/// A fixed number of decimals with Persian digits and the Persian decimal separator («۱۸٫۳»).
+func faDecimal(_ value: Double, digits: Int = 1) -> String {
+    let text = String(format: "%.\(digits)f", value).replacingOccurrences(of: ".", with: "٫")
+    return fa(text)
+}
 private func forPersianDigits(_ value: String) -> String {
     let digits = Array("۰۱۲۳۴۵۶۷۸۹")
     return String(value.map { char in
@@ -414,6 +419,34 @@ struct SchoolProfile: Codable {
     }
 }
 
+/// One subject's grades with the average the report card shows.
+struct SubjectGradeReport: Identifiable {
+    let subjectId: String
+    let grades: [Grade]
+    /// Mean of the grades on a 20-point scale.
+    let average: Double
+    /// The class's average in this subject, when the school publishes it.
+    let classAverage: Double?
+
+    var id: String { subjectId }
+    var subject: Subject { Subject.forID(subjectId) }
+    var count: Int { grades.count }
+}
+
+/// The report card: per-subject averages, the overall average and the class comparison.
+struct GradesReport {
+    /// Subjects with grades, highest average first.
+    let subjects: [SubjectGradeReport]
+    let gradeCount: Int
+    /// Mean of every grade on a 20-point scale, or nil when nothing is recorded.
+    let overall: Double?
+    /// Mean of the class's averages for the subjects the student has grades in.
+    let classOverall: Double?
+
+    var best: SubjectGradeReport? { subjects.first }
+    var weakest: SubjectGradeReport? { subjects.last }
+}
+
 struct SchoolData: Codable {
     let profile: SchoolProfile
     let timetable: [[Period]]
@@ -427,6 +460,9 @@ struct SchoolData: Codable {
     /// The class roster with everyone's score. Empty when the school has not made it readable,
     /// so no rank is ever invented for a real account.
     let classmates: [Classmate]
+    /// The class's average in each subject, keyed by subject id. The school does not publish it to
+    /// students, so a real account leaves it empty and the report card omits the comparison.
+    var classAverages: [String: Double]? = nil
 
     /// School days from 1 Mehr until today, with what the attendance records say about each.
     struct AttendanceDay: Identifiable {
@@ -560,6 +596,32 @@ struct SchoolData: Codable {
         }
     }
 
+    /// A grade on the 20-point scale, the normalisation the web app's averages use.
+    static func onTwenty(_ grade: Grade) -> Double {
+        grade.max > 0 ? grade.score / grade.max * 20 : 0
+    }
+
+    /// The report card: each subject's average, the overall average and the class comparison
+    /// when the school has published class averages.
+    var gradesReport: GradesReport {
+        let grouped = Dictionary(grouping: grades, by: \.subjectId)
+        let subjects = grouped.map { subjectId, items -> SubjectGradeReport in
+            let values = items.map(Self.onTwenty)
+            let average = values.isEmpty ? 0 : values.reduce(0, +) / Double(values.count)
+            return SubjectGradeReport(subjectId: subjectId, grades: items, average: average,
+                                      classAverage: classAverages?[subjectId])
+        }.sorted {
+            if abs($0.average - $1.average) > 0.0001 { return $0.average > $1.average }
+            return $0.subject.name.localizedCompare($1.subject.name) == .orderedAscending
+        }
+        let all = grades.map(Self.onTwenty)
+        let overall = all.isEmpty ? nil : all.reduce(0, +) / Double(all.count)
+        let published = subjects.compactMap(\.classAverage)
+        let classOverall = published.isEmpty ? nil : published.reduce(0, +) / Double(published.count)
+        return GradesReport(subjects: subjects, gradeCount: grades.count, overall: overall,
+                            classOverall: classOverall)
+    }
+
     var pointsTotal: Int { points.reduce(0) { $0 + $1.delta } }
     var pointsPositive: Int { points.filter { $0.delta > 0 }.reduce(0) { $0 + $1.delta } }
     var pointsNegative: Int { points.filter { $0.delta < 0 }.reduce(0) { $0 + $1.delta } }
@@ -609,7 +671,16 @@ struct SchoolData: Codable {
                 Bulletin(id: "sample-library", title: "کتابخانهٔ مدرسه", summary: "ثبت‌نام امانت کتاب برای این هفته آغاز شد.", body: ["برای دریافت کارت عضویت، در زنگ تفریح به کتابخانه مراجعه کنید."], tag: "مدرسه", author: "کتابخانه", pinned: true, classes: nil),
                 Bulletin(id: "sample-sports", title: "تمرین مسابقات ورزشی", summary: "زمان تمرین از طریق مسئول ورزش اعلام می‌شود.", body: ["علاقه‌مندان می‌توانند نام خود را در دفتر ورزش ثبت کنند."], tag: "ورزشی", author: "مدرسه", pinned: false, classes: nil)
             ],
-            grades: [Grade(id: "sample-grade", subjectId: "math", score: 19, max: 20, title: "ارزشیابی کلاسی", givenOn: "2026-10-14")],
+            grades: [
+                Grade(id: "sample-grade-math-1", subjectId: "math", score: 19, max: 20, title: "ارزشیابی کلاسی", givenOn: day(-9)),
+                Grade(id: "sample-grade-math-2", subjectId: "math", score: 17.5, max: 20, title: "آزمون فصل مجموعه‌ها", givenOn: day(-24)),
+                Grade(id: "sample-grade-farsi", subjectId: "farsi", score: 19.5, max: 20, title: "روخوانی و معنی شعر", givenOn: day(-11)),
+                Grade(id: "sample-grade-science", subjectId: "science", score: 18, max: 20, title: "گزارش آزمایشگاه", givenOn: day(-14)),
+                Grade(id: "sample-grade-quran", subjectId: "quran", score: 20, max: 20, title: "روخوانی", givenOn: day(-16)),
+                Grade(id: "sample-grade-social", subjectId: "social", score: 16.5, max: 20, title: "آزمون فصل اول", givenOn: day(-19)),
+                Grade(id: "sample-grade-english", subjectId: "english", score: 16, max: 20, title: "آزمون واژگان درس ۱", givenOn: day(-7)),
+                Grade(id: "sample-grade-art", subjectId: "art", score: 19, max: 20, title: "طراحی از طبیعت", givenOn: day(-5))
+            ],
             attendance: {
                 // A few records inside the current Jalali month, so the demo calendar has something to show.
                 let calendar = SchoolCalendar.calendar
@@ -674,6 +745,12 @@ struct SchoolData: Codable {
                 Classmate(name: "نیما رستمی", score: -1),
                 Classmate(name: "مهدی زمانی", score: -1),
                 Classmate(name: "سجاد بهرامی", score: -2)
+            ],
+            // Sample class averages, so the demo report card shows the comparison. A real student
+            // account has none, because the school does not publish class averages to students.
+            classAverages: [
+                "math": 16.2, "farsi": 17.1, "science": 15.4, "quran": 18.0,
+                "social": 15.0, "english": 14.8, "art": 18.2
             ]
         )
     }
