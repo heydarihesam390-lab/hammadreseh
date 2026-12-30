@@ -6,6 +6,7 @@ struct SettingsScreen: View {
     @AppStorage("school-accent") private var accent = "indigo"
     @AppStorage("school-text-size") private var textSize = "system"
     @AppStorage(SchoolReminder.enabledKey) private var remindersOn = true
+    @AppStorage(SchoolExamReminder.enabledKey) private var examRemindersOn = true
     @AppStorage(SchoolReminder.minuteKey) private var reminderMinute = 16 * 60
 
     var body: some View {
@@ -62,15 +63,16 @@ struct SettingsScreen: View {
 
             Section {
                 Toggle("یادآوری تکالیف", isOn: $remindersOn)
-                if remindersOn {
+                Toggle("یادآوری امتحان‌ها", isOn: $examRemindersOn)
+                if remindersOn || examRemindersOn {
                     DatePicker("ساعت یادآوری", selection: reminderTime, displayedComponents: .hourAndMinute)
                 }
             } header: {
                 Text("یادآوری")
             } footer: {
                 Text(store.demo
-                     ? "در حالت نمونه یادآوری تنظیم نمی‌شود؛ با حساب مدرسه یک روز پیش از مهلت هر تکلیف، در ساعت انتخابی یادآوری می‌رسد."
-                     : "یک روز پیش از مهلت هر تکلیف، در ساعت انتخابی، روی همین آیفون یادآوری می‌رسد.")
+                     ? "در حالت نمونه یادآوری تنظیم نمی‌شود؛ با حساب مدرسه، یک روز پیش از مهلت هر تکلیف و یک روز پیش از هر امتحان در ساعت انتخابی، و یک ساعت پیش از شروع امتحان یادآوری می‌رسد."
+                     : "یک روز پیش از مهلت هر تکلیف و یک روز پیش از هر امتحان، در ساعت انتخابی، و یک ساعت پیش از شروع امتحان روی همین آیفون یادآوری می‌رسد. امتحانی که ساعتش هنوز اعلام نشده فقط یادآوری روز قبل را دارد.")
             }
 
             Section {
@@ -94,6 +96,7 @@ struct SettingsScreen: View {
         .navigationTitle("تنظیمات")
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: remindersOn) { _, _ in Task { await store.refreshReminders() } }
+        .onChange(of: examRemindersOn) { _, _ in Task { await store.refreshReminders() } }
         .onChange(of: reminderMinute) { _, _ in Task { await store.refreshReminders() } }
     }
 

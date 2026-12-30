@@ -56,6 +56,15 @@ struct HomeScreen: View {
                     }
                 }
             }
+            TimelineView(.everyMinute) { context in
+                let upcomingExams = data.examsSoon(now: context.date)
+                if !upcomingExams.isEmpty {
+                    VStack(alignment: .leading, spacing: 12) {
+                        SectionHeading(title: "امتحان‌های امروز و فردا")
+                        UpcomingExamsCard(items: upcomingExams)
+                    }
+                }
+            }
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 74), spacing: 10)], spacing: 14) {
                 shortcut("کارنامه", "graduationcap.fill", .blue, .grades)
                 shortcut("حضور و غیاب", "person.crop.circle.badge.checkmark", .green, .attendance)

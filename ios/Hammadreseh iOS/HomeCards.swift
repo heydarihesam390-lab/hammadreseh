@@ -72,3 +72,82 @@ struct LatestBulletinCard: View {
         .accessibilityLabel("اطلاعیهٔ \(item.tag)، \(item.title)\(unread ? "، خوانده‌نشده" : "")")
     }
 }
+
+/// Today's and tomorrow's exams, as the home card shows them.
+struct UpcomingExamsCard: View {
+    @Environment(\.schoolTint) private var tint
+    let items: [UpcomingExam]
+
+    var body: some View {
+        NavigationLink(value: SchoolRoute.exams) {
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
+                    if index > 0 { Divider() }
+                    row(item)
+                }
+                HStack(spacing: 4) {
+                    Text("برنامهٔ امتحانی").font(.subheadline.weight(.semibold)).foregroundStyle(tint)
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.forward").font(.caption).foregroundStyle(.tertiary)
+                }
+                .padding(.top, 12)
+            }
+            .schoolCard()
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func row(_ item: UpcomingExam) -> some View {
+        let exam = item.exam
+        let subject = exam.subjectID.map(Subject.forID)
+        let supporting = details(exam)
+        return HStack(alignment: .top, spacing: 12) {
+            if let subject {
+                SymbolTile(symbol: subject.symbol, color: subject.color, size: 38)
+            } else {
+                SymbolTile(symbol: "doc.text", color: .gray, size: 38)
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 7) {
+                    Text(item.isTomorrow ? "فردا" : "امروز")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 2)
+                        .background(item.isTomorrow ? Color.orange : Color.red, in: .capsule)
+                    Text(exam.subjectName).font(.headline)
+                }
+                if !supporting.isEmpty {
+                    Text(supporting).font(.subheadline).foregroundStyle(.secondary)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.vertical, 9)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(accessibilityLabel(item, supporting: supporting))
+    }
+
+    /// The time and room when the school has published them, otherwise the exam's own title.
+    private func details(_ exam: Exam) -> String {
+        var parts: [String] = []
+        if let start = exam.start {
+            if let end = exam.endDate {
+                parts.append("\(SchoolCalendar.time(start)) تا \(SchoolCalendar.time(SchoolCalendar.minutes(end)))")
+            } else {
+                parts.append("ساعت \(SchoolCalendar.time(start))")
+            }
+        }
+        if let room = exam.room?.trimmingCharacters(in: .whitespacesAndNewlines), !room.isEmpty {
+            parts.append(room)
+        }
+        return parts.isEmpty ? exam.title : parts.joined(separator: " • ")
+    }
+
+    private func accessibilityLabel(_ item: UpcomingExam, supporting: String) -> String {
+        let day = item.isTomorrow ? "فردا" : "امروز"
+        return supporting.isEmpty
+            ? "\(day)، امتحان \(item.exam.subjectName)"
+            : "\(day)، امتحان \(item.exam.subjectName)، \(supporting)"
+    }
+}

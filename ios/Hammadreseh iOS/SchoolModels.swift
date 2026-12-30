@@ -408,6 +408,53 @@ struct Exam: Codable, Identifiable, Hashable {
     }
 }
 
+/// The two moments an exam is reminded: the day before at the chosen hour and one hour before the start.
+struct ExamReminderMoment: Equatable {
+    enum Kind: Equatable { case dayBefore, hourBefore }
+    let kind: Kind
+    let date: Date
+}
+
+extension Exam {
+    /// The subject's name for cards and reminders; the exam's own title when no subject is known.
+    var subjectName: String { subjectID.map { Subject.forID($0).name } ?? title }
+
+    /// When this exam's reminders fire. The day before is at the chosen hour; the hour-before
+    /// reminder exists only when the school has published a start time. Past moments are skipped.
+    func reminderMoments(dayBeforeMinute: Int, now: Date = .now) -> [ExamReminderMoment] {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = SchoolCalendar.tehran
+        var moments: [ExamReminderMoment] = []
+        if let dayBefore = calendar.date(byAdding: .day, value: -1, to: date),
+           let moment = calendar.date(bySettingHour: dayBeforeMinute / 60, minute: dayBeforeMinute % 60,
+                                      second: 0, of: dayBefore),
+           moment > now {
+            moments.append(ExamReminderMoment(kind: .dayBefore, date: moment))
+        }
+        if let startDate,
+           let moment = calendar.date(byAdding: .hour, value: -1, to: startDate),
+           moment > now {
+            moments.append(ExamReminderMoment(kind: .hourBefore, date: moment))
+        }
+        return moments
+    }
+
+    /// The reminder text: the subject, the start time and the room, as far as the school has published them.
+    func reminderBody(kind: ExamReminderMoment.Kind) -> String {
+        var parts = [kind == .dayBefore ? "فردا امتحان \(subjectName)" : "امتحان \(subjectName) تا یک ساعت دیگر آغاز می‌شود"]
+        if let start { parts.append("ساعت \(SchoolCalendar.time(start))") }
+        if let room = room?.trimmingCharacters(in: .whitespacesAndNewlines), !room.isEmpty { parts.append(room) }
+        return parts.joined(separator: " • ")
+    }
+}
+
+/// An exam on today's or tomorrow's schedule, for the home card.
+struct UpcomingExam: Identifiable {
+    let exam: Exam
+    let isTomorrow: Bool
+    var id: String { exam.id }
+}
+
 struct SchoolProfile: Codable {
     let fullName: String
     let className: String?
@@ -593,6 +640,25 @@ struct SchoolData: Codable {
         let calendar = SchoolCalendar.calendar
         return assignments.filter {
             !done.contains($0.id) && calendar.isDate($0.dueAt, inSameDayAs: now)
+        }
+    }
+
+    /// Today's and tomorrow's exams, today first and then in start-time order, for the home card.
+    func examsSoon(now: Date = .now) -> [UpcomingExam] {
+        let calendar = SchoolCalendar.calendar
+        let today = calendar.startOfDay(for: now)
+        guard let tomorrow = calendar.date(byAdding: .day, value: 1, to: today) else { return [] }
+        return exams.compactMap { exam -> UpcomingExam? in
+            let day = calendar.startOfDay(for: exam.date)
+            if calendar.isDate(day, inSameDayAs: today) { return UpcomingExam(exam: exam, isTomorrow: false) }
+            if calendar.isDate(day, inSameDayAs: tomorrow) { return UpcomingExam(exam: exam, isTomorrow: true) }
+            return nil
+        }.sorted { first, second in
+            if first.isTomorrow != second.isTomorrow { return !first.isTomorrow }
+            let firstStart = first.exam.start ?? Int.max
+            let secondStart = second.exam.start ?? Int.max
+            if firstStart != secondStart { return firstStart < secondStart }
+            return first.exam.title.localizedCompare(second.exam.title) == .orderedAscending
         }
     }
 

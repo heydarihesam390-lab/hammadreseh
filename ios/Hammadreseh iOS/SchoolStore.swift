@@ -66,6 +66,7 @@ final class SchoolStore {
             adopt(loaded, owner: candidate.user.id)
             startMonitoring()
             suggestPasswordChange = candidate.passwordChangeSuggested && !suggestionDismissed
+            Task { await refreshReminders() }
         } catch {
             issue = message(error)
         }
@@ -115,6 +116,7 @@ final class SchoolStore {
             loadLocalProgress()
             adopt(loaded, owner: owner)
             suggestPasswordChange = current.passwordChangeSuggested && !suggestionDismissed
+            Task { await refreshReminders() }
         } catch {
             guard self.session?.user.id == owner, !demo else { return }
             if let failure = error as? SchoolAPIError {
@@ -295,17 +297,35 @@ final class SchoolStore {
         }
     }
 
-    /// Applies a changed reminder time (or switch) to the reminders already scheduled.
+    /// Rebuilds every pending reminder from the current data: homework when its switch is on and
+    /// exams when theirs is on. Run after the data loads, and when a switch or the chosen hour changes;
+    /// exams that were changed or removed lose their old reminders this way.
     func refreshReminders() async {
         guard !demo, let data else { return }
         let center = UNUserNotificationCenter.current()
         center.removeAllPendingNotificationRequests()
-        guard SchoolReminder.enabled else { return }
-        let settings = await center.notificationSettings()
+        let now = Date.now
+        var requests: [UNNotificationRequest] = []
+        if SchoolReminder.enabled {
+            for item in data.assignments where !completed.contains(item.id) {
+                guard let date = SchoolReminder.date(for: item.dueAt, now: now) else { continue }
+                requests.append(SchoolReminder.request(identifier: item.id, date: date))
+            }
+        }
+        if SchoolExamReminder.enabled {
+            requests.append(contentsOf: SchoolExamReminder.requests(for: data.exams, now: now))
+        }
+        guard !requests.isEmpty else { return }
+        var settings = await center.notificationSettings()
+        if settings.authorizationStatus == .notDetermined {
+            _ = try? await center.requestAuthorization(options: [.alert, .sound])
+            settings = await center.notificationSettings()
+        }
         guard settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional else { return }
-        for item in data.assignments where !completed.contains(item.id) {
-            guard let date = SchoolReminder.date(for: item.dueAt) else { continue }
-            try? await center.add(SchoolReminder.request(identifier: item.id, date: date))
+        // Signing out while the permission prompt was up clears the account; do not add its reminders back.
+        guard session != nil, !demo, data != nil else { return }
+        for request in requests {
+            try? await center.add(request)
         }
     }
 
@@ -353,12 +373,12 @@ enum SchoolReminder {
     }
 
     /// The day before the due date, at the chosen time, or nil when that moment has passed.
-    static func date(for due: Date) -> Date? {
+    static func date(for due: Date, now: Date = .now) -> Date? {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = SchoolCalendar.tehran
         guard let dayBefore = calendar.date(byAdding: .day, value: -1, to: due),
               let date = calendar.date(bySettingHour: minuteOfDay / 60, minute: minuteOfDay % 60, second: 0, of: dayBefore),
-              date > .now else { return nil }
+              date > now else { return nil }
         return date
     }
 
@@ -366,6 +386,40 @@ enum SchoolReminder {
         let content = UNMutableNotificationContent()
         content.title = "یادآوری تکلیف"
         content.body = "مهلت یکی از تکالیف نزدیک است. هم‌مدرسه را باز کنید."
+        content.sound = .default
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = SchoolCalendar.tehran
+        var components = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: date)
+        components.timeZone = SchoolCalendar.tehran
+        return UNNotificationRequest(identifier: identifier, content: content,
+                                     trigger: UNCalendarNotificationTrigger(dateMatching: components, repeats: false))
+    }
+}
+
+/// Local reminders for the exam schedule: the day before at the chosen hour and one hour before the start.
+enum SchoolExamReminder {
+    static let enabledKey = "school-exam-reminder-on"
+    private static let prefix = "exam-reminder-"
+
+    static var enabled: Bool {
+        UserDefaults.standard.object(forKey: enabledKey) as? Bool ?? true
+    }
+
+    /// One request per reminder moment of every exam; past moments and exams without a start time
+    /// simply contribute fewer requests.
+    static func requests(for exams: [Exam], now: Date = .now) -> [UNNotificationRequest] {
+        exams.flatMap { exam in
+            exam.reminderMoments(dayBeforeMinute: SchoolReminder.minuteOfDay, now: now).map { moment in
+                request(identifier: "\(prefix)\(exam.id)-\(moment.kind == .dayBefore ? "day" : "hour")",
+                        body: exam.reminderBody(kind: moment.kind), date: moment.date)
+            }
+        }
+    }
+
+    private static func request(identifier: String, body: String, date: Date) -> UNNotificationRequest {
+        let content = UNMutableNotificationContent()
+        content.title = "یادآوری امتحان"
+        content.body = body
         content.sound = .default
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = SchoolCalendar.tehran

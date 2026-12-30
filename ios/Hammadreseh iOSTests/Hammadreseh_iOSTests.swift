@@ -100,4 +100,53 @@ struct Hammadreseh_iOSTests {
         #expect(gradeComparison(15.0, 16.4) == "۱٫۴ پایین‌تر از میانگین کلاس")
         #expect(gradeComparison(16.4, 16.4) == "برابر میانگین کلاس")
     }
+
+    @Test func examRemindersFallOnTheDayBeforeAndAnHourBefore() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = SchoolCalendar.tehran
+        let examDay = try #require(calendar.date(from: DateComponents(year: 2026, month: 11, day: 21, hour: 0, minute: 0)))
+        let now = try #require(calendar.date(from: DateComponents(year: 2026, month: 11, day: 19, hour: 12, minute: 0)))
+        let exam = Exam(id: "e1", kind: .term1, title: "ریاضی • فصل ۱", subjectID: "math",
+                        date: examDay, start: 8 * 60, minutes: 90, room: "سالن امتحان")
+        let moments = exam.reminderMoments(dayBeforeMinute: 16 * 60, now: now)
+        #expect(moments.map(\.kind) == [.dayBefore, .hourBefore])
+        #expect(calendar.component(.day, from: moments[0].date) == 20)
+        #expect(calendar.component(.hour, from: moments[0].date) == 16)
+        #expect(calendar.component(.hour, from: moments[1].date) == 7)
+        #expect(exam.reminderBody(kind: .dayBefore) == "فردا امتحان ریاضی • ساعت ۸:۰۰ • سالن امتحان")
+        #expect(exam.reminderBody(kind: .hourBefore) == "امتحان ریاضی تا یک ساعت دیگر آغاز می‌شود • ساعت ۸:۰۰ • سالن امتحان")
+        // Past moments are skipped.
+        let eveningBefore = try #require(calendar.date(from: DateComponents(year: 2026, month: 11, day: 20, hour: 18, minute: 0)))
+        #expect(exam.reminderMoments(dayBeforeMinute: 16 * 60, now: eveningBefore).map(\.kind) == [.hourBefore])
+        let afterStart = try #require(calendar.date(from: DateComponents(year: 2026, month: 11, day: 21, hour: 7, minute: 30)))
+        #expect(exam.reminderMoments(dayBeforeMinute: 16 * 60, now: afterStart).isEmpty)
+        // Without a published start time only the day-before reminder remains.
+        let timeless = Exam(id: "e2", kind: .other, title: "علوم", subjectID: "science",
+                            date: examDay, start: nil, minutes: nil, room: nil)
+        #expect(timeless.reminderMoments(dayBeforeMinute: 16 * 60, now: now).map(\.kind) == [.dayBefore])
+        #expect(timeless.reminderBody(kind: .dayBefore) == "فردا امتحان علوم تجربی")
+    }
+
+    @Test func homeCardShowsTodayAndTomorrowExams() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = SchoolCalendar.tehran
+        let now = try #require(calendar.date(from: DateComponents(year: 2026, month: 11, day: 21, hour: 10, minute: 0)))
+        let today = SchoolCalendar.calendar.startOfDay(for: now)
+        let tomorrow = try #require(SchoolCalendar.calendar.date(byAdding: .day, value: 1, to: today))
+        let dayAfter = try #require(SchoolCalendar.calendar.date(byAdding: .day, value: 2, to: today))
+        let yesterday = try #require(SchoolCalendar.calendar.date(byAdding: .day, value: -1, to: today))
+        let exams = [
+            Exam(id: "late", kind: .quiz, title: "دیر", subjectID: "art", date: today, start: 10 * 60, minutes: nil, room: nil),
+            Exam(id: "early", kind: .quiz, title: "صبح", subjectID: "math", date: today, start: 8 * 60, minutes: nil, room: nil),
+            Exam(id: "tomorrow", kind: .term1, title: "فردا", subjectID: "science", date: tomorrow, start: 9 * 60, minutes: nil, room: nil),
+            Exam(id: "after", kind: .term1, title: "بعد", subjectID: "farsi", date: dayAfter, start: nil, minutes: nil, room: nil),
+            Exam(id: "yesterday", kind: .term1, title: "دیروز", subjectID: "quran", date: yesterday, start: nil, minutes: nil, room: nil)
+        ]
+        let base = SchoolData.sample
+        let data = SchoolData(profile: base.profile, timetable: [], assignments: [], bulletins: [],
+                              grades: [], attendance: [], points: [], exams: exams, classmates: [])
+        let soon = data.examsSoon(now: now)
+        #expect(soon.map(\.id) == ["early", "late", "tomorrow"])
+        #expect(soon.map(\.isTomorrow) == [false, false, true])
+    }
 }
