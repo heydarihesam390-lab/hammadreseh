@@ -19,6 +19,7 @@ final class SchoolStore {
     private(set) var plan: [StudyPlanItem] = []
     private(set) var goal: Int?
     private(set) var requests: [SchoolRequest] = []
+    private(set) var notes: [LessonNote] = []
     private(set) var suggestPasswordChange = false
     var issue: String?
     private var session: SchoolSession?
@@ -193,6 +194,7 @@ final class SchoolStore {
         plan = []
         goal = nil
         requests = []
+        notes = []
         suggestPasswordChange = false
         issue = nil
     }
@@ -278,6 +280,48 @@ final class SchoolStore {
         saveLocalProgress()
     }
 
+    /* ---------- Personal lesson notes ---------- */
+
+    /// The note written for a subject on a day, if there is one.
+    func note(subjectId: String, on date: Date) -> LessonNote? {
+        let calendar = SchoolCalendar.calendar
+        return notes.first { $0.subjectId == subjectId && calendar.isDate($0.date, inSameDayAs: date) }
+    }
+
+    func noteText(subjectId: String, on date: Date) -> String {
+        note(subjectId: subjectId, on: date)?.text ?? ""
+    }
+
+    /// Saves the note as it is typed; empty text removes the note for that day.
+    func saveNote(_ text: String, subjectId: String, date: Date) {
+        let calendar = SchoolCalendar.calendar
+        if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            deleteNote(subjectId: subjectId, date: date)
+            return
+        }
+        if let index = notes.firstIndex(where: { $0.subjectId == subjectId && calendar.isDate($0.date, inSameDayAs: date) }) {
+            guard notes[index].text != text else { return }
+            notes[index].text = text
+            notes[index].updatedAt = .now
+        } else {
+            notes.append(LessonNote(subjectId: subjectId, date: calendar.startOfDay(for: date), text: text))
+        }
+        saveLocalProgress()
+    }
+
+    /// Removes the note of a subject on a day.
+    func deleteNote(subjectId: String, date: Date) {
+        let calendar = SchoolCalendar.calendar
+        let before = notes.count
+        notes.removeAll { $0.subjectId == subjectId && calendar.isDate($0.date, inSameDayAs: date) }
+        if notes.count != before { saveLocalProgress() }
+    }
+
+    /// The notes of a subject for today and later, shown as reminders on its homework.
+    func upcomingNotes(for subjectId: String, from date: Date = .now) -> [LessonNote] {
+        LessonNote.upcoming(notes, subjectId: subjectId, from: date)
+    }
+
     func scheduleReminder(_ assignment: Assignment) async -> String {
         guard !demo, let owner = session?.user.id else { return "برای تنظیم یادآوری وارد حساب مدرسه شوید." }
         guard SchoolReminder.enabled else { return "یادآوری تکالیف در تنظیمات خاموش است." }
@@ -344,11 +388,12 @@ final class SchoolStore {
         plan = value.plan
         goal = value.goal
         requests = value.requests
+        notes = value.notes
     }
 
     private func saveLocalProgress() {
         let value = LocalProgress(completed: completed, steps: steps, read: read, study: study,
-                                  plan: plan, goal: goal, requests: requests)
+                                  plan: plan, goal: goal, requests: requests, notes: notes)
         guard let scope, let data = try? JSONEncoder().encode(value) else { return }
         UserDefaults.standard.set(data, forKey: "school-progress.\(scope)")
     }
@@ -459,11 +504,12 @@ private struct LocalProgress: Codable {
     var plan: [StudyPlanItem] = []
     var goal: Int?
     var requests: [SchoolRequest] = []
+    var notes: [LessonNote] = []
 
     /// Written by hand so saved progress from earlier versions, without a plan or a goal, still loads.
     init(completed: Set<String> = [], steps: [String: Set<Int>] = [:], read: Set<String> = [],
          study: [StudyEntry] = [], plan: [StudyPlanItem] = [], goal: Int? = nil,
-         requests: [SchoolRequest] = []) {
+         requests: [SchoolRequest] = [], notes: [LessonNote] = []) {
         self.completed = completed
         self.steps = steps
         self.read = read
@@ -471,6 +517,7 @@ private struct LocalProgress: Codable {
         self.plan = plan
         self.goal = goal
         self.requests = requests
+        self.notes = notes
     }
 
     init(from decoder: Decoder) throws {
@@ -482,5 +529,6 @@ private struct LocalProgress: Codable {
         plan = try container.decodeIfPresent([StudyPlanItem].self, forKey: .plan) ?? []
         goal = try container.decodeIfPresent(Int.self, forKey: .goal)
         requests = try container.decodeIfPresent([SchoolRequest].self, forKey: .requests) ?? []
+        notes = try container.decodeIfPresent([LessonNote].self, forKey: .notes) ?? []
     }
 }

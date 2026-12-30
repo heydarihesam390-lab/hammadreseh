@@ -3,7 +3,7 @@ import SwiftUI
 struct HomeScreen: View {
     @Environment(SchoolStore.self) private var store
     @Environment(\.schoolTint) private var tint
-    @State private var lesson: ScheduleSlot?
+    @State private var lesson: LessonTarget?
     let data: SchoolData
     let openSchedule: () -> Void
     let openHomework: () -> Void
@@ -32,7 +32,9 @@ struct HomeScreen: View {
                             Text("کلاس \(code)").font(.subheadline).foregroundStyle(.secondary)
                         }
                     }
-                    ClassStatus(timetable: data.timetable, now: context.date) { lesson = $0 }
+                    ClassStatus(timetable: data.timetable, now: context.date) { slot, date in
+                        lesson = LessonTarget(slot: slot, date: date)
+                    }
                     SectionHeading(title: "امروز", action: "برنامهٔ هفته", perform: openSchedule)
                     if slots.isEmpty {
                         EmptyCard(title: day >= 5 ? "پایان هفته است" : "برنامه‌ای برای امروز ثبت نشده", icon: "calendar")
@@ -40,7 +42,7 @@ struct HomeScreen: View {
                         ScrollView(.horizontal) {
                             HStack(spacing: 8) {
                                 ForEach(slots) { slot in
-                                    Button { lesson = slot } label: {
+                                    Button { lesson = LessonTarget(slot: slot, date: context.date) } label: {
                                         VStack(alignment: .leading, spacing: 5) {
                                             Text(SchoolCalendar.time(slot.start)).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
                                             Text(Subject.forID(slot.lesson.subjectId).name).font(.subheadline.bold())
@@ -108,7 +110,7 @@ struct HomeScreen: View {
                 }.accessibilityLabel("اطلاعیه‌ها")
             }
         }
-        .sheet(item: $lesson) { LessonSheet(slot: $0) }
+        .sheet(item: $lesson) { LessonSheet(target: $0) }
     }
 
     /// «۳ کلاس امروز • ۱ تکلیف تا امشب» like the web home header.
@@ -138,7 +140,7 @@ struct ClassStatus: View {
     @Environment(\.schoolTint) private var tint
     let timetable: [[Period]]
     let now: Date
-    let select: (ScheduleSlot) -> Void
+    let select: (ScheduleSlot, Date) -> Void
 
     var body: some View {
         let day = SchoolCalendar.schoolDay(now)
@@ -152,7 +154,8 @@ struct ClassStatus: View {
         let label = current != nil ? "در حال برگزاری" : isBreak ? "زنگ تفریح • کلاس بعدی" : later != nil ? "زنگ بعدی" : slots.isEmpty ? "کلاسی برای امروز نیست" : "کلاس‌های امروز تمام شد"
         if let slot = current ?? later ?? nextDay {
             let subject = Subject.forID(slot.lesson.subjectId)
-            Button { select(slot) } label: {
+            let slotDate = current != nil || later != nil ? now : comingDay.map { ClassStatus.comingDate($0, after: day, now: now) } ?? now
+            Button { select(slot, slotDate) } label: {
                 VStack(alignment: .leading, spacing: 11) {
                     HStack(alignment: .top) {
                         VStack(alignment: .leading, spacing: 6) {
@@ -181,6 +184,13 @@ struct ClassStatus: View {
             EmptyCard(title: "برنامهٔ کلاس هنوز ثبت نشده", icon: "calendar.badge.clock")
         }
     }
+
+    /// The day `index` falls on next: later this week when it is still ahead, otherwise its date next week.
+    private static func comingDate(_ index: Int, after day: Int, now: Date) -> Date {
+        let base = SchoolCalendar.weekDate(index, from: now)
+        guard index <= day, let next = SchoolCalendar.calendar.date(byAdding: .day, value: 7, to: base) else { return base }
+        return next
+    }
 }
 
 struct ScheduleScreen: View {
@@ -193,7 +203,7 @@ struct ScheduleScreen: View {
         return today < 5 ? today : 0
     }
     @State private var fullWeek = false
-    @State private var lesson: ScheduleSlot?
+    @State private var lesson: LessonTarget?
     let data: SchoolData
 
     var body: some View {
@@ -206,7 +216,9 @@ struct ScheduleScreen: View {
                 Text("هفتگی").tag(true)
             }.pickerStyle(.segmented)
             TimelineView(.everyMinute) { context in
-                ClassStatus(timetable: data.timetable, now: context.date) { lesson = $0 }
+                ClassStatus(timetable: data.timetable, now: context.date) { slot, date in
+                    lesson = LessonTarget(slot: slot, date: date)
+                }
             }
             if fullWeek {
                 ForEach(0..<5) { index in
@@ -240,17 +252,18 @@ struct ScheduleScreen: View {
         }
         .navigationTitle("برنامهٔ هفتگی")
         .refreshable { await store.refresh() }
-        .sheet(item: $lesson) { LessonSheet(slot: $0) }
+        .sheet(item: $lesson) { LessonSheet(target: $0) }
     }
 
     @ViewBuilder private func lessonRows(_ day: Int) -> some View {
         let slots = ScheduleSlot.forDay(day, in: data.timetable)
+        let date = SchoolCalendar.weekDate(day)
         if slots.isEmpty {
             EmptyCard(title: "کلاسی ثبت نشده", icon: "calendar")
         } else {
             VStack(spacing: 8) {
                 ForEach(slots) { slot in
-                    Button { lesson = slot } label: {
+                    Button { lesson = LessonTarget(slot: slot, date: date) } label: {
                         let subject = Subject.forID(slot.lesson.subjectId)
                         HStack(spacing: 12) {
                             SymbolTile(symbol: subject.symbol, color: subject.color, size: 42)
@@ -271,23 +284,54 @@ struct ScheduleScreen: View {
     }
 }
 
+/// The lesson a sheet shows: the slot and the day it belongs to.
+struct LessonTarget: Identifiable {
+    let slot: ScheduleSlot
+    let date: Date
+    var id: String { "\(slot.id)-\(SchoolCalendar.dayString(date))" }
+}
+
 struct LessonSheet: View {
     @Environment(\.dismiss) private var dismiss
-    let slot: ScheduleSlot
+    @Environment(SchoolStore.self) private var store
+    let target: LessonTarget
+    @State private var text = ""
+    @State private var confirmDelete = false
+
+    private var slot: ScheduleSlot { target.slot }
+    private var subjectId: String { slot.lesson.subjectId }
+
     var body: some View {
-        let subject = Subject.forID(slot.lesson.subjectId)
+        let subject = Subject.forID(subjectId)
         NavigationStack {
             SchoolPage {
                 VStack(alignment: .leading, spacing: 12) {
                     SymbolTile(symbol: subject.symbol, color: subject.color, size: 55)
                     Text(subject.name).font(.title.bold())
-                    Label(slot.time, systemImage: "clock").font(.subheadline)
-                    Text(slot.half == 0 ? "زنگ \(fa(slot.period))" : "زنگ \(fa(slot.period)) • نیم‌زنگ \(fa(slot.half))")
-                        .font(.subheadline).foregroundStyle(.secondary)
+                    if slot.period > 0 {
+                        Label(slot.time, systemImage: "clock").font(.subheadline)
+                        Text(slot.half == 0 ? "زنگ \(fa(slot.period))" : "زنگ \(fa(slot.period)) • نیم‌زنگ \(fa(slot.half))")
+                            .font(.subheadline).foregroundStyle(.secondary)
+                    }
                     if !slot.lesson.topic.isEmpty { Text(slot.lesson.topic).font(.body) }
                     if let teacher = slot.lesson.teacher, !teacher.isEmpty { Label(teacher, systemImage: "person") }
                     if let note = slot.lesson.note, !note.isEmpty { Label(note, systemImage: "note.text") }
                 }.schoolCard()
+                SectionHeading(title: "یادداشت شخصی")
+                VStack(alignment: .leading, spacing: 10) {
+                    Label(SchoolCalendar.label(target.date), systemImage: "calendar")
+                        .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                    TextField("مثلاً: فردا تمرین صفحهٔ ۱۲ را ببرم", text: $text, axis: .vertical)
+                        .lineLimit(3...8)
+                    if !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                        Divider()
+                        Button(role: .destructive) { confirmDelete = true } label: {
+                            Label("حذف یادداشت", systemImage: "trash").font(.subheadline)
+                        }
+                    }
+                }.schoolCard()
+                Text("یادداشت خودکار روی همین دستگاه و جدا برای همین حساب ذخیره می‌شود.")
+                    .font(.footnote).foregroundStyle(.secondary)
             }
             .navigationTitle("جزئیات کلاس")
             .navigationBarTitleDisplayMode(.inline)
@@ -295,5 +339,16 @@ struct LessonSheet: View {
         }
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
+        .onAppear { text = store.noteText(subjectId: subjectId, on: target.date) }
+        .onChange(of: text) { _, value in
+            store.saveNote(value, subjectId: subjectId, date: target.date)
+        }
+        .confirmationDialog("این یادداشت حذف شود؟", isPresented: $confirmDelete, titleVisibility: .visible) {
+            Button("حذف", role: .destructive) {
+                store.deleteNote(subjectId: subjectId, date: target.date)
+                text = ""
+            }
+            Button("انصراف", role: .cancel) {}
+        }
     }
 }

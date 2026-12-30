@@ -75,6 +75,24 @@ struct AssignmentScreen: View {
                     .font(.subheadline).foregroundStyle(.secondary)
                 if !item.description.isEmpty { Text(item.description).padding(.top, 3) }
             }.schoolCard()
+            let reminders = store.upcomingNotes(for: item.subjectId)
+            if !reminders.isEmpty {
+                SectionHeading(title: "یادآوری‌های شما")
+                VStack(alignment: .leading, spacing: 10) {
+                    ForEach(reminders) { note in
+                        VStack(alignment: .leading, spacing: 4) {
+                            Label(SchoolCalendar.label(note.date), systemImage: "calendar")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(.secondary)
+                            Text(note.text)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                        .accessibilityElement(children: .combine)
+                        .accessibilityLabel("یادداشت \(SchoolCalendar.label(note.date)): \(note.text)")
+                        if note.id != reminders.last?.id { Divider() }
+                    }
+                }.schoolCard()
+            }
             if let steps = item.steps, !steps.isEmpty {
                 SectionHeading(title: "مراحل انجام")
                 VStack(alignment: .leading, spacing: 0) {

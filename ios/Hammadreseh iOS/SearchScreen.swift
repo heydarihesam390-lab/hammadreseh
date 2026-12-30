@@ -1,20 +1,20 @@
 import SwiftUI
 
-/// Global search over homework, announcements, exams, the weekly timetable and local requests.
+/// Global search over homework, announcements, exams, the weekly timetable, local requests and notes.
 struct SearchScreen: View {
     @Environment(SchoolStore.self) private var store
     let data: SchoolData
     @State private var query = ""
-    @State private var lesson: ScheduleSlot?
+    @State private var lesson: LessonTarget?
 
     var body: some View {
         let needle = SearchText.key(query)
-        let results = needle.isEmpty ? [] : SearchResult.all(data: data, requests: store.requests)
+        let results = needle.isEmpty ? [] : SearchResult.all(data: data, requests: store.requests, notes: store.notes)
             .filter { $0.searchText.contains(needle) }
         SchoolPage {
             if needle.isEmpty {
                 EmptyCard(title: "جست‌وجو در هم‌مدرسه", icon: "magnifyingglass",
-                          detail: "نام درس، تکلیف، اطلاعیه، امتحان یا درخواست را بنویسید. نیم‌فاصله و اعراب مهم نیستند.")
+                          detail: "نام درس، تکلیف، اطلاعیه، امتحان، یادداشت یا درخواست را بنویسید. نیم‌فاصله و اعراب مهم نیستند.")
                 let hints = suggestions
                 if !hints.isEmpty {
                     SectionHeading(title: "پیشنهادها")
@@ -43,8 +43,8 @@ struct SearchScreen: View {
                                 if let route = item.route {
                                     NavigationLink(value: route) { SearchRowLabel(result: item) }
                                         .buttonStyle(.plain)
-                                } else if let slot = item.slot {
-                                    Button { lesson = slot } label: { SearchRowLabel(result: item) }
+                                } else if let target = item.lessonTarget {
+                                    Button { lesson = target } label: { SearchRowLabel(result: item) }
                                         .buttonStyle(.plain)
                                 }
                             }
@@ -60,7 +60,7 @@ struct SearchScreen: View {
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always),
                     prompt: "جست‌وجوی درس، تکلیف، اطلاعیه…")
         .scrollDismissesKeyboard(.immediately)
-        .sheet(item: $lesson) { LessonSheet(slot: $0) }
+        .sheet(item: $lesson) { LessonSheet(target: $0) }
     }
 
     /// Short terms taken from the student's own data, never invented.
@@ -91,7 +91,7 @@ private struct SearchRowLabel: View {
             SymbolTile(symbol: result.symbol, color: result.color, size: 42)
             VStack(alignment: .leading, spacing: 4) {
                 Text(result.kind.title).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                Text(result.title).font(.headline)
+                Text(result.title).font(.headline).lineLimit(3)
                 if !result.detail.isEmpty {
                     Text(result.detail).font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
                 }
@@ -108,7 +108,7 @@ private struct SearchRowLabel: View {
 /// One searchable row, built from the same data the screens show.
 private struct SearchResult: Identifiable {
     enum Kind: String, CaseIterable {
-        case assignment, bulletin, exam, lesson, request
+        case assignment, bulletin, exam, lesson, request, note
 
         var title: String {
             switch self {
@@ -117,6 +117,7 @@ private struct SearchResult: Identifiable {
             case .exam: "امتحان"
             case .lesson: "درس برنامه"
             case .request: "درخواست"
+            case .note: "یادداشت"
             }
         }
     }
@@ -128,24 +129,24 @@ private struct SearchResult: Identifiable {
     let symbol: String
     let color: Color
     let route: SchoolRoute?
-    let slot: ScheduleSlot?
+    let lessonTarget: LessonTarget?
 
     var searchText: String { SearchText.key("\(kind.title) \(title) \(detail)") }
 
-    static func all(data: SchoolData, requests: [SchoolRequest]) -> [SearchResult] {
+    static func all(data: SchoolData, requests: [SchoolRequest], notes: [LessonNote]) -> [SearchResult] {
         var out: [SearchResult] = []
         for item in data.assignments {
             let subject = Subject.forID(item.subjectId)
             out.append(SearchResult(id: "hw-\(item.id)", kind: .assignment, title: item.title,
                                     detail: "\(subject.name) • \(SchoolCalendar.label(item.dueAt, time: true))",
                                     symbol: subject.symbol, color: subject.color,
-                                    route: .assignment(item.id), slot: nil))
+                                    route: .assignment(item.id), lessonTarget: nil))
         }
         for item in data.bulletins {
             out.append(SearchResult(id: "bl-\(item.id)", kind: .bulletin, title: item.title,
                                     detail: "\(item.tag) • \(item.summary)",
                                     symbol: item.pinned == true ? "pin.fill" : "megaphone.fill", color: .orange,
-                                    route: .bulletin(item.id), slot: nil))
+                                    route: .bulletin(item.id), lessonTarget: nil))
         }
         for item in data.exams {
             let subject = item.subjectID.map(Subject.forID)
@@ -153,7 +154,7 @@ private struct SearchResult: Identifiable {
                                     detail: "\(item.kindTitle) • \(SchoolCalendar.label(item.date))",
                                     symbol: subject?.symbol ?? "pencil.and.outline",
                                     color: subject?.color ?? .indigo,
-                                    route: .exams, slot: nil))
+                                    route: .exams, lessonTarget: nil))
         }
         var seen = Set<String>()
         for day in 0..<SchoolCalendar.schoolDays {
@@ -164,14 +165,28 @@ private struct SearchResult: Identifiable {
                 let topic = slot.lesson.topic.isEmpty ? "روزهای \(SchoolCalendar.weekdays[day])" : slot.lesson.topic
                 out.append(SearchResult(id: "ls-\(pairing)-\(day)", kind: .lesson, title: subject.name,
                                         detail: topic, symbol: subject.symbol, color: subject.color,
-                                        route: nil, slot: slot))
+                                        route: nil,
+                                        lessonTarget: LessonTarget(slot: slot, date: SchoolCalendar.weekDate(day))))
             }
         }
         for item in requests {
             out.append(SearchResult(id: "rq-\(item.id.uuidString)", kind: .request, title: item.subject,
                                     detail: item.detail.isEmpty ? "\(item.kind.title) • \(item.status.title)" : item.detail,
                                     symbol: item.kind.symbol, color: .teal,
-                                    route: .requests, slot: nil))
+                                    route: .requests, lessonTarget: nil))
+        }
+        for note in notes {
+            let trimmed = note.text.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !trimmed.isEmpty else { continue }
+            let subject = Subject.forID(note.subjectId)
+            let slot = ScheduleSlot.forDay(SchoolCalendar.schoolDay(note.date), in: data.timetable)
+                .first { $0.lesson.subjectId == note.subjectId }
+                ?? ScheduleSlot(period: 0, half: 0, start: 0, end: 0,
+                                lesson: Lesson(subjectId: note.subjectId, topic: ""))
+            out.append(SearchResult(id: "nt-\(note.id.uuidString)", kind: .note, title: trimmed,
+                                    detail: "\(subject.name) • \(SchoolCalendar.label(note.date))",
+                                    symbol: subject.symbol, color: subject.color,
+                                    route: nil, lessonTarget: LessonTarget(slot: slot, date: note.date)))
         }
         return out
     }

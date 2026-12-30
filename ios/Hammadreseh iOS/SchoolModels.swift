@@ -355,6 +355,25 @@ struct SchoolRequest: Codable, Identifiable, Hashable {
     var status: Status = .submitted
 }
 
+/// A personal note the student wrote for a subject on a given day, saved on the device.
+struct LessonNote: Codable, Identifiable, Hashable {
+    var id = UUID()
+    var subjectId: String
+    /// Start of the day the note is for.
+    var date: Date
+    var text: String
+    var updatedAt = Date.now
+
+    /// The notes of a subject for today and later, soonest first, shown as reminders on its homework.
+    static func upcoming(_ notes: [LessonNote], subjectId: String, from date: Date = .now) -> [LessonNote] {
+        let calendar = SchoolCalendar.calendar
+        let today = calendar.startOfDay(for: date)
+        return notes
+            .filter { $0.subjectId == subjectId && calendar.startOfDay(for: $0.date) >= today }
+            .sorted { $0.date < $1.date }
+    }
+}
+
 enum ExamKind: String, Codable, Hashable {
     case monthly, term1, term2, quiz, other
 

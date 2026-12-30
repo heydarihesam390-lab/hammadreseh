@@ -149,4 +149,22 @@ struct Hammadreseh_iOSTests {
         #expect(soon.map(\.id) == ["early", "late", "tomorrow"])
         #expect(soon.map(\.isTomorrow) == [false, false, true])
     }
+
+    @Test func lessonNotesAreKeptPerSubjectAndDay() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = SchoolCalendar.tehran
+        let now = try #require(calendar.date(from: DateComponents(year: 2026, month: 11, day: 21, hour: 10, minute: 0)))
+        let today = SchoolCalendar.calendar.startOfDay(for: now)
+        let tomorrow = try #require(SchoolCalendar.calendar.date(byAdding: .day, value: 1, to: today))
+        let twoDaysAgo = try #require(SchoolCalendar.calendar.date(byAdding: .day, value: -2, to: today))
+        let notes = [
+            LessonNote(subjectId: "math", date: today, text: "امروز تمرین"),
+            LessonNote(subjectId: "math", date: tomorrow, text: "فردا تمرین صفحهٔ ۱۲ را ببرم"),
+            LessonNote(subjectId: "math", date: twoDaysAgo, text: "قدیمی"),
+            LessonNote(subjectId: "science", date: tomorrow, text: "آزمایش")
+        ]
+        let upcomingMath = LessonNote.upcoming(notes, subjectId: "math", from: today)
+        #expect(upcomingMath.map(\.text) == ["امروز تمرین", "فردا تمرین صفحهٔ ۱۲ را ببرم"])
+        #expect(LessonNote.upcoming(notes, subjectId: "art", from: today).isEmpty)
+    }
 }
