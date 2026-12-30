@@ -14,6 +14,7 @@ import {
   type StudentDetail,
 } from '../lib/staffStudents';
 import '../styles/staff-students.css';
+import { IosBtn } from '../components/ui';
 
 /**
  * The full profile of one student, for the admin and the deputies. Shown as a tab of the student's page.
@@ -80,7 +81,7 @@ export function StaffStudentProfile({ studentId }: { studentId: string }) {
     return (
       <p role="alert" className="staff-error">
         مشخصات دانش‌آموز بارگذاری نشد.{' '}
-        <button type="button" className="btn btn-text" onClick={() => void load()}>دوباره</button>
+        <IosBtn type="button" className="btn btn-text" onClick={() => void load()}>دوباره</IosBtn>
       </p>
     );
   }
@@ -126,10 +127,10 @@ export function StaffStudentProfile({ studentId }: { studentId: string }) {
         <StudentFields sections={EDIT_SECTIONS} values={values} onChange={set} disabled={busy} />
         {error && <p role="alert" className="staff-error">{error}</p>}
         <div className="staff-actions">
-          <button type="button" className="btn btn-text" disabled={busy} onClick={() => { setEditing(false); setError(null); setValues(toValues(detail)); }}>
+          <IosBtn type="button" className="btn btn-text" disabled={busy} onClick={() => { setEditing(false); setError(null); setValues(toValues(detail)); }}>
             انصراف
-          </button>
-          <button type="submit" className="btn btn-filled" disabled={busy}>{busy ? 'در حال ذخیره…' : 'ذخیره'}</button>
+          </IosBtn>
+          <IosBtn type="submit" className="btn btn-filled" disabled={busy}>{busy ? 'در حال ذخیره…' : 'ذخیره'}</IosBtn>
         </div>
       </form>
     );
@@ -163,7 +164,7 @@ function ProfileView({ detail, onEdit }: { detail: StudentDetail; onEdit: () => 
           </div>
           <p className="muted staff-code-line">کد ملی: <span dir="ltr">{detail.nationalCode ? fa(detail.nationalCode) : 'ثبت نشده'}</span></p>
         </div>
-        <button type="button" className="btn btn-filled" onClick={onEdit}>ویرایش</button>
+        <IosBtn type="button" className="btn btn-filled" onClick={onEdit}>ویرایش</IosBtn>
       </section>
 
       <h3 className="staff-section-title">دانش‌آموز و تماس</h3>

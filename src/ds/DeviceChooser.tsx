@@ -1,3 +1,4 @@
+import { Glass } from 'glisse';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { AnimatePresence, m } from 'motion/react';
 import { ArrowRight, Check, Laptop, Smartphone, X } from './icons';
@@ -5,7 +6,7 @@ import { BrandMark } from '../components/nav-model';
 import { pushOverlay, releaseOverlay } from '../lib/overlay';
 import { useStore } from '../lib/store';
 import { detectPlatform, type Detection } from './detect';
-import { DS_BY_DEVICE, DS_META, chooseDesignSystem, deviceChooser, type DesignSystem, type DeviceKind } from './index';
+import { DS_BY_DEVICE, DS_META, chooseDesignSystem, deviceChooser, useDesignSystem, type DesignSystem, type DeviceKind } from './index';
 import { MiniPreview } from './MiniPreview';
 import { WinTip } from '../components/ui';
 
@@ -129,7 +130,7 @@ export function DeviceChooser({ firstRun = false }: { firstRun?: boolean }) {
               </h1>
               <p className="chooser-lead">ظاهر و رفتار برنامه با دستگاه شما هماهنگ می‌شود. همهٔ امکانات و داده‌ها در هر حالت یکسان‌اند.</p>
               <div className="device-grid">
-                <DeviceCard kind="desktop" icon={<Laptop aria-hidden />} title="کامپیوتر و لپ‌تاپ" sub="Windows 11 یا Windows 10" suggested={det?.device === 'desktop'} selected={device === 'desktop'} onClick={() => goDevice('desktop')} />
+                <DeviceCard kind="desktop" icon={<Laptop aria-hidden />} title="کامپیوتر و لپ‌تاپ" sub="Windows 11" suggested={det?.device === 'desktop'} selected={device === 'desktop'} onClick={() => goDevice('desktop')} />
                 <DeviceCard kind="mobile" icon={<Smartphone aria-hidden />} title="گوشی موبایل" sub="Android یا iPhone" suggested={det?.device === 'mobile'} selected={device === 'mobile'} onClick={() => goDevice('mobile')} />
               </div>
               {det && (
@@ -207,16 +208,32 @@ export function DeviceChooser({ firstRun = false }: { firstRun?: boolean }) {
 }
 
 function DeviceCard({ kind, icon, title, sub, suggested, selected, onClick }: { kind: DeviceKind; icon: React.ReactNode; title: string; sub: string; suggested: boolean; selected: boolean; onClick: () => void }) {
+  const ios = useDesignSystem() === 'iphone';
   return (
     <button type="button" className="device-card" data-kind={kind} data-selected={selected} onClick={onClick} aria-label={`${title}${suggested ? '، پیشنهاد بر اساس دستگاه شما' : ''}`}>
-      <span className="device-icon">{icon}</span>
-      <span className="device-text">
-        <span className="device-title">
-          {title}
-          {suggested && <span className="chooser-tag">پیشنهاد</span>}
-        </span>
-        <span className="device-sub">{sub}</span>
-      </span>
+      {ios ? (
+        <Glass className="ios-card-glass">
+          <span className="device-icon">{icon}</span>
+          <span className="device-text">
+            <span className="device-title">
+              {title}
+              {suggested && <span className="chooser-tag">پیشنهاد</span>}
+            </span>
+            <span className="device-sub">{sub}</span>
+          </span>
+        </Glass>
+      ) : (
+        <>
+          <span className="device-icon">{icon}</span>
+          <span className="device-text">
+            <span className="device-title">
+              {title}
+              {suggested && <span className="chooser-tag">پیشنهاد</span>}
+            </span>
+            <span className="device-sub">{sub}</span>
+          </span>
+        </>
+      )}
     </button>
   );
 }

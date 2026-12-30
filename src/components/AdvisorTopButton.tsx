@@ -12,5 +12,5 @@ export function AdvisorTopButton() {
   const role = useRole();
   const { navigate } = useRouter();
   if (role !== 'student') return null;
-  return <IconButton icon={Sparkles} label="مشاور هم‌مدرسه" onClick={() => navigate('/advisor')} />;
+  return <IconButton glass={false} icon={Sparkles} label="مشاور هم‌مدرسه" onClick={() => navigate('/advisor')} />;
 }

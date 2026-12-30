@@ -5,7 +5,10 @@
 
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
-const MODEL = Deno.env.get('OPENROUTER_MODEL') ?? 'openai/gpt-4o-mini';
+// ارائه‌دهنده: «arena» (پیش‌فرض) یا «openrouter». هر دو فرمت OpenAI دارند.
+const PROVIDER = (Deno.env.get('AI_PROVIDER') ?? 'arena').toLowerCase();
+const OPENROUTER_MODEL = Deno.env.get('OPENROUTER_MODEL') ?? 'openai/gpt-4o-mini';
+const ARENA_MODEL = Deno.env.get('ARENA_MODEL') ?? 'claude-opus-5-6';
 const MAX_SUMMARY_CHARS = 4000;
 const MAX_MESSAGE_CHARS = 1000;
 
@@ -18,9 +21,11 @@ const CORS_HEADERS = {
 const SYSTEM_PROMPT = [
   'تو «مشاور هم‌مدرسه» هستی؛ یک راهنمای مطالعه برای دانش‌آموز پایهٔ نهم.',
   'فقط پیشنهاد بده، تصمیم نگیر و امتیاز تعیین نکن. به دانش‌آموز نگو که پیشنهادهایت به مدیر یا معاون اطلاع داده می‌شود.',
-  'لحن مثبت و محترمانه باشد. از قطعیت دربارهٔ نمره یا نتیجه پرهیز کن.',
+  'لحن رسمی، محترمانه و آموزشی باشد، مانند یک مشاور مدرسه. از زبان خودمانی و عامیانه (مثل «عزیزم» یا «داداش») استفاده نکن. از ایموجی، شکلک و نماد تزئینی استفاده نکن. از قطعیت دربارهٔ نمره یا نتیجه پرهیز کن.',
   'به خلاصهٔ داده‌ای که می‌بینی تکیه کن و اگر داده کافی نیست، همین را بگو.',
   'پاسخ را به فارسی و کوتاه (حداکثر ۶ نکته) بنویس.',
+  'اگر پیام دانش‌آموز فقط سلام، تشکر، احوال‌پرسی یا گفتگوی عادی است، فقط کوتاه و دوستانه جواب بده و هیچ تحلیل نمره، میزان مطالعه یا امتیاز نیاور.',
+  'تحلیل نمره، مطالعه و امتیاز را فقط وقتی بده که دانش‌آموز دربارهٔ همان موضوع پرسیده باشد. بدون درخواست، خلاصهٔ داده‌ها را تکرار یا تحلیل نکن.',
 ].join('\n');
 
 function json(body: unknown, status = 200): Response {
@@ -57,18 +62,22 @@ Deno.serve(async (req) => {
   if (!summary) return json({ error: 'summary_required' }, 400);
   const message = typeof body?.message === 'string' ? body.message.trim().slice(0, MAX_MESSAGE_CHARS) : '';
 
+  // The summary is context only. It is analysed only when the student asks about it (see SYSTEM_PROMPT).
   const userContent = message
-    ? `پرسش دانش‌آموز:\n${message}\n\nخلاصهٔ داده‌ها:\n${summary}`
-    : `خلاصهٔ داده‌ها:\n${summary}\n\nبرای این هفته پیشنهاد مطالعه و امتیاز مثبت بده.`;
+    ? `پیام دانش‌آموز:\n${message}\n\nخلاصهٔ داده‌ها (فقط اگر پیام دربارهٔ مطالعه، نمره یا امتیاز است از آن استفاده کن):\n${summary}`
+    : `خلاصهٔ داده‌ها:\n${summary}\n\nدانش‌آموز پیامی ننوشته است. فقط یک جملهٔ کوتاه و دوستانه بگو که می‌توانی دربارهٔ مطالعه، نمرات و امتیازها کمک کنی، و تحلیلی نیاور.`;
 
   // ۴) کلید از Secret
-  const apiKey = Deno.env.get('OPENROUTER_API_KEY');
+  const useArena = PROVIDER === 'arena';
+  const apiKey = Deno.env.get(useArena ? 'ARENA_API_KEY' : 'OPENROUTER_API_KEY');
   if (!apiKey) return json({ error: 'not_configured' }, 500);
+  const endpoint = useArena ? 'https://api.arena.ai/v1/chat/completions' : 'https://openrouter.ai/api/v1/chat/completions';
+  const model = useArena ? ARENA_MODEL : OPENROUTER_MODEL;
 
   // ۵) درخواست به OpenRouter
   let res: Response;
   try {
-    res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+    res = await fetch(endpoint, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${apiKey}`,
@@ -76,7 +85,7 @@ Deno.serve(async (req) => {
         'X-Title': 'Hammad Reseh Advisor',
       },
       body: JSON.stringify({
-        model: MODEL,
+        model,
         temperature: 0.4,
         messages: [
           { role: 'system', content: SYSTEM_PROMPT },
@@ -98,7 +107,11 @@ Deno.serve(async (req) => {
   }
 
   const data = await res.json();
-  const suggestion = String(data?.choices?.[0]?.message?.content ?? '').trim();
+  // Safety net: no emoji or decorative symbols reach the student, whatever the model writes.
+  const suggestion = String(data?.choices?.[0]?.message?.content ?? '')
+    .replace(/[\p{Extended_Pictographic}\u200d\ufe0f]/gu, '')
+    .replace(/[ \t]{2,}/g, ' ')
+    .trim();
   if (!suggestion) return json({ error: 'empty_reply' }, 502);
   return json({ suggestion });
 });

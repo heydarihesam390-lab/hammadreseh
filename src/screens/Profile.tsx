@@ -1,5 +1,6 @@
 import { WinTip } from '../components/ui';
 import { useState } from 'react';
+import { GlassTile } from '../components/ui';
 import { SunMoon, Sun, Moon, Check, School, UserRound, HeartHandshake, CalendarRange, BookOpenCheck, Megaphone, BellRing, MoonStar, Vibrate, Download, Info, RotateCcw, Type, Sparkles, Smartphone, ChevronLeft } from '../ds/icons';
 import { TopAppBar } from '../components/shell';
 import { Dialog, snackbar } from '../components/overlays';
@@ -24,6 +25,7 @@ import type { Route } from '../lib/router';
 import { useDesignSystem, useDsMeta } from '../ds';
 import { DesignSystemPicker } from '../ds/DesignSystemPicker';
 import { GlassTintSlider } from '../ds/GlassTintSlider';
+import { IosBtn } from '../components/ui';
 
 const ACCENTS: { id: Accent; label: string; color: string }[] = [
   { id: 'indigo', label: 'آبی نیلی', color: '#7f8ff0' },
@@ -84,7 +86,7 @@ export function ProfileScreen(_: { route: Route }) {
       <div className="content narrow">
         <section className="profile-hero" aria-label="مشخصات دانش‌آموز" data-student-only>
           {ds === 'iphone' ? (
-            <button
+            <GlassTile
               type="button"
               className="profile-avatar-btn ripple"
               onClick={() => setAvatarOpen(true)}
@@ -97,7 +99,7 @@ export function ProfileScreen(_: { route: Route }) {
                   <span className="profile-initials">{STUDENT.initials}</span>
                 </Shape>
               )}
-            </button>
+            </GlassTile>
           ) : avatar ? (
             <img className="profile-photo" src={avatar.value} alt="" />
           ) : (
@@ -120,9 +122,9 @@ export function ProfileScreen(_: { route: Route }) {
           <section className="card status-entry" aria-label="وضعیت من">
             <h2 className="t-title-m">وضعیت من</h2>
             <p className="muted">انضباطی و تحصیلی خودم</p>
-            <button type="button" className="btn btn-filled ripple" onClick={() => navigate('/status')}>
+            <IosBtn type="button" className="btn btn-filled ripple" onClick={() => navigate('/status')}>
               نمایش وضعیت من
-            </button>
+            </IosBtn>
           </section>
         )}
         <AvatarPicker open={avatarOpen} onClose={() => setAvatarOpen(false)} />
@@ -238,21 +240,21 @@ export function ProfileScreen(_: { route: Route }) {
         <h2 className="settings-title">برنامه</h2>
         <div className="list-group">
           {role === 'student' && (
-            <button type="button" className="list-item ripple" onClick={() => navigate('/advisor')}>
+            <GlassTile type="button" className="list-item" onClick={() => navigate('/advisor')}>
               <span className="li-leading"><Sparkles aria-hidden /></span>
               <span className="li-text">
                 <span className="li-headline">مشاور هم‌مدرسه</span>
                 <span className="li-supporting">{advisorStatus}</span>
               </span>
               <span className="li-trailing"><ChevronLeft aria-hidden /></span>
-            </button>
+            </GlassTile>
           )}
           {!isNative && (install === 'installed' || isStandalone() ? (
             <Row icon={Smartphone} title="روی این دستگاه نصب شده است" sub="اجرا به‌صورت تمام‌صفحه از صفحهٔ اصلی" />
           ) : install === 'available' ? (
-            <button
+            <GlassTile
               type="button"
-              className="list-item ripple"
+              className="list-item"
               onClick={async () => {
                 const r = await promptInstall();
                 if (r === 'accepted') snackbar.show('هم‌مدرسه روی دستگاه نصب شد.');
@@ -264,33 +266,33 @@ export function ProfileScreen(_: { route: Route }) {
                 <span className="li-supporting">افزودن به صفحهٔ اصلی و استفاده بدون اینترنت</span>
               </span>
               <span className="li-trailing"><ChevronLeft aria-hidden /></span>
-            </button>
+            </GlassTile>
           ) : (
             <Row icon={Download} title="نصب هم‌مدرسه" sub={installHint} />
           ))}
-          <button type="button" className="list-item ripple" onClick={() => setAbout(true)}>
+          <GlassTile type="button" className="list-item" onClick={() => setAbout(true)}>
             <span className="li-leading"><Info aria-hidden /></span>
             <span className="li-text">
               <span className="li-headline">دربارهٔ هم‌مدرسه</span>
               <span className="li-supporting">نسخهٔ {fa(__APP_VERSION__)} • نسخهٔ آزمایشی</span>
             </span>
             <span className="li-trailing"><ChevronLeft aria-hidden /></span>
-          </button>
-          <button type="button" className="list-item ripple" onClick={() => setCopyright(true)}>
+          </GlassTile>
+          <GlassTile type="button" className="list-item" onClick={() => setCopyright(true)}>
             <span className="li-leading"><Copyright aria-hidden /></span>
             <span className="li-text">
               <span className="li-headline">کپی‌رایت‌ها</span>
               <span className="li-supporting">مجوزها، کتابخانه‌ها، نمادها و علامت‌های تجاری</span>
             </span>
             <span className="li-trailing"><ChevronLeft aria-hidden /></span>
-          </button>
-          <button type="button" className="list-item ripple" data-student-only onClick={() => setReset(true)}>
+          </GlassTile>
+          <GlassTile type="button" className="list-item" data-student-only onClick={() => setReset(true)}>
             <span className="li-leading"><RotateCcw aria-hidden /></span>
             <span className="li-text">
               <span className="li-headline">بازنشانی داده‌های نمایشی</span>
               <span className="li-supporting">تکالیف و گزارش‌های ثبت‌شده به حالت اول برمی‌گردند</span>
             </span>
-          </button>
+          </GlassTile>
         </div>
       </div>
 
@@ -304,8 +306,8 @@ export function ProfileScreen(_: { route: Route }) {
         title="داده‌های نمایشی بازنشانی شود؟"
         actions={
           <>
-            <button type="button" className="btn btn-text ripple" onClick={() => setReset(false)}>انصراف</button>
-            <button
+            <IosBtn type="button" className="btn btn-text ripple" onClick={() => setReset(false)}>انصراف</IosBtn>
+            <IosBtn
               type="button"
               className="btn btn-text ripple"
               onClick={() => {
@@ -315,7 +317,7 @@ export function ProfileScreen(_: { route: Route }) {
               }}
             >
               بازنشانی
-            </button>
+            </IosBtn>
           </>
         }
       >

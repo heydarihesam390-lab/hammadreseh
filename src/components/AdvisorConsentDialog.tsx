@@ -3,6 +3,7 @@ import { Dialog, snackbar } from './overlays';
 import { useAdvisorConsent, saveAdvisorConsent, loadAdvisorConsent, clearAdvisorConsent } from '../lib/advisorConsent';
 import { useAuth } from '../lib/auth';
 import { useRole } from '../lib/role';
+import { IosBtn } from './ui';
 
 /**
  * Asks the student whether «مشاور هم‌مدرسه» may analyse their study time, grades and points.
@@ -30,18 +31,18 @@ export function AdvisorConsentDialog({ open, onClose, mandatory = false }: { ope
 
   const actions = mandatory ? (
     <>
-      <button type="button" className="btn btn-text ripple" disabled={busy} onClick={() => answer(false)}>فعلاً نه</button>
-      <button type="button" className="btn btn-filled ripple" disabled={busy} onClick={() => answer(true)}>اجازه می‌دهم</button>
+      <IosBtn type="button" className="btn btn-text ripple" disabled={busy} onClick={() => answer(false)}>فعلاً نه</IosBtn>
+      <IosBtn type="button" className="btn btn-filled ripple" disabled={busy} onClick={() => answer(true)}>اجازه می‌دهم</IosBtn>
     </>
   ) : allowedNow ? (
     <>
-      <button type="button" className="btn btn-text ripple" onClick={onClose}>بستن</button>
-      <button type="button" className="btn btn-filled ripple" disabled={busy} onClick={() => answer(false)}>لغو اجازه</button>
+      <IosBtn type="button" className="btn btn-text ripple" onClick={onClose}>بستن</IosBtn>
+      <IosBtn type="button" className="btn btn-filled ripple" disabled={busy} onClick={() => answer(false)}>لغو اجازه</IosBtn>
     </>
   ) : (
     <>
-      <button type="button" className="btn btn-text ripple" onClick={onClose}>بستن</button>
-      <button type="button" className="btn btn-filled ripple" disabled={busy} onClick={() => answer(true)}>اجازه می‌دهم</button>
+      <IosBtn type="button" className="btn btn-text ripple" onClick={onClose}>بستن</IosBtn>
+      <IosBtn type="button" className="btn btn-filled ripple" disabled={busy} onClick={() => answer(true)}>اجازه می‌دهم</IosBtn>
     </>
   );
 

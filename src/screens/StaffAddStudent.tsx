@@ -6,6 +6,7 @@ import { StudentFields, ADD_SECTIONS, emptyValues, toPayload, validate, type Val
 import { createStudent, type CreatedStudent, type NewStudentInput } from '../lib/staffStudents';
 import { X } from '../ds/icons';
 import '../styles/staff-students.css';
+import { IosBtn } from '../components/ui';
 
 /**
  * «افزودن دانش‌آموز»: for the admin and the deputies. The account is created by the create-student function
@@ -40,9 +41,9 @@ export default function StaffAddStudent({ onClose, onCreated }: { onClose: () =>
         subtitle="ثبت حساب و مشخصات"
         leading={<IconButton icon={X} label="بستن" onClick={onClose} />}
         actions={
-          <button type="submit" form="staff-add-form" className="btn btn-filled staff-save" disabled={busy}>
+          <IosBtn type="submit" form="staff-add-form" className="btn btn-filled staff-save" disabled={busy}>
             {busy ? 'در حال ثبت…' : 'ثبت'}
-          </button>
+          </IosBtn>
         }
       />
       <form id="staff-add-form" className="content narrow admin-page float-space staff-form" onSubmit={submit} noValidate>
@@ -79,8 +80,8 @@ function CreatedDialog({ student, onDone }: { student: CreatedStudent | null; on
       title="دانش‌آموز ثبت شد"
       actions={
         <>
-          <button type="button" className="btn btn-text" onClick={copy}>کپی</button>
-          <button type="button" className="btn btn-filled" onClick={onDone}>متوجه شدم</button>
+          <IosBtn type="button" className="btn btn-text" onClick={copy}>کپی</IosBtn>
+          <IosBtn type="button" className="btn btn-filled" onClick={onDone}>متوجه شدم</IosBtn>
         </>
       }
     >

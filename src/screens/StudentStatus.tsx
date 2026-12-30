@@ -31,6 +31,7 @@ import {
   subjectRank,
   type AttendanceRow,
 } from '../lib/studentStatus';
+import { IosBtn } from '../components/ui';
 
 /**
  * Admin only. /admin/students lists every student (full name only).
@@ -71,7 +72,7 @@ function StudentListScreen() {
           <>
             <div className="staff-actions" style={{ margin: '8px 0 12px' }}>
               <strong>{classLabel(code)}</strong>
-              <button type="button" className="btn btn-sm" onClick={() => { setCode(null); setQuery(''); }}>تغییر کلاس</button>
+              <IosBtn type="button" className="btn btn-sm" onClick={() => { setCode(null); setQuery(''); }}>تغییر کلاس</IosBtn>
             </div>
             <ul className="admin-list" aria-label="فهرست دانش‌آموزان">
               {shown.map((s) => (
@@ -172,7 +173,7 @@ export function StudentDetail({ id, showRank = true, selfView = false }: { id: s
             {!selfView && (
               <div className="class-report-bar no-print">
                 <span className="muted">وضعیت کامل دانش‌آموز</span>
-                <button type="button" className="btn btn-sm" onClick={() => navigate(`/admin/students/${id}/report`)}>گزارش چاپی</button>
+                <IosBtn type="button" className="btn btn-sm" onClick={() => navigate(`/admin/students/${id}/report`)}>گزارش چاپی</IosBtn>
               </div>
             )}
             <div role="tablist" aria-label="بخش‌های وضعیت" className="status-tabs">

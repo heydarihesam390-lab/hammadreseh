@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, m, type PanInfo } from 'motion/react';
+import { GlassTile } from '../components/ui';
 import { CalendarDays, LayoutGrid, Rows3, Coffee, Check, Sunrise, Moon, Palmtree } from '../ds/icons';
 import { TopAppBar } from '../components/shell';
 import { ButtonGroup, LinearProgress, SubjectTile } from '../components/ui';
@@ -66,7 +67,7 @@ export function ScheduleScreen(_: { route: Route }) {
                   const selected = i === day;
                   const isToday = isSchoolToday && i === todayIdx;
                   return (
-                    <button
+                    <GlassTile
                       key={i}
                       type="button"
                       role="tab"
@@ -79,7 +80,7 @@ export function ScheduleScreen(_: { route: Route }) {
                       <span className="dp-name">{WEEKDAYS[i]}</span>
                       <span className="dp-date num">{fa(jParts(date).day)}</span>
                       {isToday && <span className="dp-today" aria-hidden />}
-                    </button>
+                    </GlassTile>
                   );
                 })}
               </div>

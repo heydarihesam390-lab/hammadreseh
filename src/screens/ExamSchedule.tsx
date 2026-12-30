@@ -17,6 +17,9 @@ import {
 import type { Route } from '../lib/router';
 import '../styles/admin.css';
 import '../styles/staff-forms.css';
+import { IosBtn } from '../components/ui';
+import { IosSelect } from '../components/IosSelect';
+import { IosCheckbox } from '../components/IosCheckbox';
 
 const WEEKDAYS = ['یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه', 'شنبه'];
 
@@ -45,8 +48,8 @@ function ScheduleItem({ s, onEdit, onDelete }: { s: ExamSchedule; onEdit?: () =>
       {s.notes && <p style={{ margin: 0, whiteSpace: 'pre-wrap' }}>نکات: {s.notes}</p>}
       {(onEdit || onDelete) && (
         <div className="staff-actions">
-          {onEdit && <button type="button" className="btn btn-sm" onClick={onEdit}>ویرایش</button>}
-          {onDelete && <button type="button" className="btn btn-sm" onClick={onDelete}>حذف</button>}
+          {onEdit && <IosBtn type="button" className="btn btn-sm" onClick={onEdit}>ویرایش</IosBtn>}
+          {onDelete && <IosBtn type="button" className="btn btn-sm" onClick={onDelete}>حذف</IosBtn>}
         </div>
       )}
     </li>
@@ -165,11 +168,11 @@ export default function ExamsStaff(_: { route: Route }) {
             <div className="staff-grid2">
               <label className="staff-field">
                 <span>نوع برنامه</span>
-                <select className="lg-input" value={kind} onChange={(e) => setKind(e.target.value as ExamKind)}>
+                <IosSelect className="lg-input" value={kind} onChange={(e) => setKind(e.target.value as ExamKind)}>
                   {(Object.keys(EXAM_KIND_LABEL) as ExamKind[]).map((k) => (
                     <option key={k} value={k}>{EXAM_KIND_LABEL[k]}</option>
                   ))}
-                </select>
+                </IosSelect>
               </label>
               {kind === 'other' && (
                 <label className="staff-field">
@@ -186,7 +189,7 @@ export default function ExamsStaff(_: { route: Route }) {
                   <span className="staff-group-label">پایهٔ {g.grade}</span>
                   {g.codes.map((c) => (
                     <label key={c} className="staff-chip">
-                      <input type="checkbox" checked={classes.includes(c)} onChange={() => toggleClass(c)} />
+                      <IosCheckbox checked={classes.includes(c)} onChange={() => toggleClass(c)} />
                       {classLabel(c)}
                     </label>
                   ))}
@@ -217,13 +220,13 @@ export default function ExamsStaff(_: { route: Route }) {
                   </label>
                   {rows.length > 1 && (
                     <div className="wide">
-                      <button type="button" className="btn btn-sm staff-remove" onClick={() => setRows((rs) => rs.filter((_, i) => i !== idx))}>حذف این روز</button>
+                      <IosBtn type="button" className="btn btn-sm staff-remove" onClick={() => setRows((rs) => rs.filter((_, i) => i !== idx))}>حذف این روز</IosBtn>
                     </div>
                   )}
                 </div>
               ))}
               <div>
-                <button type="button" className="btn btn-sm" onClick={() => setRows((rs) => [...rs, emptyRow()])}>افزودن روز</button>
+                <IosBtn type="button" className="btn btn-sm" onClick={() => setRows((rs) => [...rs, emptyRow()])}>افزودن روز</IosBtn>
               </div>
             </fieldset>
 
@@ -233,8 +236,8 @@ export default function ExamsStaff(_: { route: Route }) {
             </label>
 
             <div className="staff-actions">
-              <button type="button" className="btn btn-filled" disabled={busy} onClick={save}>{editingId ? 'ذخیرهٔ تغییرات' : 'ثبت برنامه'}</button>
-              {editingId && <button type="button" className="btn" disabled={busy} onClick={resetForm}>انصراف</button>}
+              <IosBtn type="button" className="btn btn-filled" disabled={busy} onClick={save}>{editingId ? 'ذخیرهٔ تغییرات' : 'ثبت برنامه'}</IosBtn>
+              {editingId && <IosBtn type="button" className="btn" disabled={busy} onClick={resetForm}>انصراف</IosBtn>}
             </div>
           </section>
         )}

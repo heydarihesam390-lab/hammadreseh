@@ -4,6 +4,7 @@ import { Dialog, snackbar } from '../components/overlays';
 import { authConfigured, login, logout, useAuth, type AuthError } from '../lib/auth';
 import { useRole } from '../lib/role';
 import { useRouter } from '../lib/router';
+import { IosBtn } from '../components/ui';
 
 /**
  * Account block at the top of the Profile screen. Students sign in with the username and password that the
@@ -61,10 +62,10 @@ export function AccountCard() {
           title="از حساب خارج می‌شوید؟"
           actions={
             <>
-              <button type="button" className="btn btn-text ripple" onClick={() => setConfirmOut(false)}>
+              <IosBtn type="button" className="btn btn-text ripple" onClick={() => setConfirmOut(false)}>
                 انصراف
-              </button>
-              <button
+              </IosBtn>
+              <IosBtn
                 type="button"
                 className="btn btn-text ripple"
                 disabled={busy}
@@ -77,7 +78,7 @@ export function AccountCard() {
                 }}
               >
                 خروج
-              </button>
+              </IosBtn>
             </>
           }
         >
@@ -126,9 +127,9 @@ function LoginDialog({ open, onClose }: { open: boolean; onClose: () => void }) 
       onClose={onClose}
       title="ورود به حساب"
       actions={
-        <button type="button" className="btn btn-text ripple" onClick={onClose}>
+        <IosBtn type="button" className="btn btn-text ripple" onClick={onClose}>
           انصراف
-        </button>
+        </IosBtn>
       }
     >
       {!authConfigured && (
@@ -152,9 +153,9 @@ function LoginDialog({ open, onClose }: { open: boolean; onClose: () => void }) 
             {error.message}
           </p>
         )}
-        <button type="submit" className="btn btn-filled ripple" disabled={busy} style={{ marginTop: 12, width: '100%' }}>
+        <IosBtn type="submit" className="btn btn-filled ripple" disabled={busy} style={{ marginTop: 12, width: '100%' }}>
           {busy ? 'در حال ورود…' : 'ورود'}
-        </button>
+        </IosBtn>
       </form>
     </Dialog>
   );

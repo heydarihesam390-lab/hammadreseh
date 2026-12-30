@@ -9,6 +9,7 @@ import type { Route } from '../lib/router';
 import StaffAddStudent from './StaffAddStudent';
 import { StaffStudentProfile } from './StaffStudentProfile';
 import '../styles/admin.css';
+import { IosBtn } from '../components/ui';
 
 /**
  * «مشخصات دانش‌آموزان»: the full profile of every student, and adding a new student. For the admin and the
@@ -67,9 +68,9 @@ export default function StaffStudentsPage(_: { route: Route }) {
       <TopAppBar back title="مشخصات دانش‌آموزان" subtitle={role === 'admin' ? 'مدیر' : 'معاون'} />
       <div className="content narrow admin-page float-space">
         <div className="staff-toolbar">
-          <button type="button" className="btn btn-filled" onClick={() => setAdding(true)}>
+          <IosBtn type="button" className="btn btn-filled" onClick={() => setAdding(true)}>
             <Plus aria-hidden /> افزودن دانش‌آموز
-          </button>
+          </IosBtn>
         </div>
         {students === null ? (
           <p className="muted">در حال بارگذاری…</p>

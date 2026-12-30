@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState, type KeyboardEvent, type MouseEvent } from 'react';
+import { IosBtn } from './ui';
 
 /*
  * Multi-selection for lists (Windows 11 desktop convention, Explorer / WinUI ListView).
@@ -110,13 +111,13 @@ export function SelectionBar({ count, label, actions, onClear }: {
     <div className="selection-bar" role="toolbar" aria-label="عملیات روی موارد انتخاب‌شده">
       <span className="selection-count t-label-m">{label.replace('{n}', String(count))}</span>
       {actions.map((a) => (
-        <button key={a.id} type="button" className="btn btn-sm" onClick={a.onRun}>
+        <IosBtn key={a.id} type="button" className="btn btn-sm" onClick={a.onRun}>
           {a.label}
-        </button>
+        </IosBtn>
       ))}
-      <button type="button" className="btn btn-text btn-sm" onClick={onClear}>
+      <IosBtn type="button" className="btn btn-text btn-sm" onClick={onClear}>
         لغو انتخاب
-      </button>
+      </IosBtn>
     </div>
   );
 }

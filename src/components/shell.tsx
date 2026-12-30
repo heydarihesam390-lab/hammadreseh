@@ -58,7 +58,7 @@ function MaterialTopAppBar({ title, subtitle, back, actions, variant = 'small', 
     <>
       <header className={`top-bar ${scrolled ? 'scrolled' : ''}`}>
         <div className="top-bar-row">
-          {back && <IconButton icon={ArrowRight} label="بازگشت" onClick={goBack} className="top-bar-back" />}
+          {back && <IconButton icon={ArrowRight} label="بازگشت" onClick={goBack} className="top-bar-back" glass />}
           {leading}
           <h1 className={`top-bar-title ${variant === 'medium' ? 'collapsible' : ''}`} aria-hidden={variant === 'medium' && !scrolled}>
             {title}

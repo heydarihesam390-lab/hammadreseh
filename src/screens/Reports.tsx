@@ -1,5 +1,6 @@
 import { IosRange } from '../ds/IosRange';
 import { AdvisorTopButton } from '../components/AdvisorTopButton';
+import { GlassTile } from '../components/ui';
 import { useState } from 'react';
 import { AnimatePresence, m } from 'motion/react';
 import { Plus, Trash2, Target, CalendarPlus, Repeat, ChevronLeft } from '../ds/icons';
@@ -19,6 +20,8 @@ import { getState, haptic, setData, type StudyPlanItem } from '../lib/store';
 import type { Route } from '../lib/router';
 import { useDesignSystem, useDsMeta } from '../ds';
 import { useMotionProfile } from '../ds/motion';
+import { IosBtn } from '../components/ui';
+import { IosSelect } from '../components/IosSelect';
 
 type Tab = 'plan' | 'log';
 
@@ -55,7 +58,7 @@ export default function Study(_: { route: Route }) {
             <AdvisorTopButton />
             <IconButton icon={Target} label="هدف روزانه" onClick={() => setGoalSheet(true)} />
             {win11 && (
-              <button
+              <IosBtn
                 type="button"
                 className="btn btn-filled win-command-create"
                 aria-label={tab === 'plan' ? 'افزودن جلسهٔ مطالعه به برنامه' : 'گزارش مطالعهٔ امروز'}
@@ -63,7 +66,7 @@ export default function Study(_: { route: Route }) {
               >
                 <Plus aria-hidden />
                 <span>{tab === 'plan' ? 'جلسهٔ تازه' : 'گزارش امروز'}</span>
-              </button>
+              </IosBtn>
             )}
           </>
         }
@@ -83,7 +86,7 @@ export default function Study(_: { route: Route }) {
           <div className="goal-banner">
             <Target aria-hidden size={20} />
             <p className="t-body-m">هنوز هدف روزانه‌ای تعیین نکرده‌اید. مقدارش کاملاً به انتخاب خودتان است.</p>
-            <button type="button" className="btn btn-tonal btn-sm ripple" onClick={() => setGoalSheet(true)}>تعیین هدف</button>
+            <IosBtn type="button" className="btn btn-tonal btn-sm ripple" onClick={() => setGoalSheet(true)}>تعیین هدف</IosBtn>
           </div>
         )}
         <AnimatePresence mode="wait" initial={false}>
@@ -147,7 +150,7 @@ function PlanView({ now, day, setDay, onEdit }: { now: Date; day: number; setDay
           const selected = i === day;
           const count = planForDay(plan, i).length;
           return (
-            <button
+            <GlassTile
               key={i}
               type="button"
               role="tab"
@@ -166,7 +169,7 @@ function PlanView({ now, day, setDay, onEdit }: { now: Date; day: number; setDay
                 {Array.from({ length: Math.min(count, 3) }, (_, k) => <span key={k} />)}
               </span>
               {i === todayIdx && <span className="plan-today t-label-s">امروز</span>}
-            </button>
+            </GlassTile>
           );
         })}
       </div>
@@ -261,13 +264,13 @@ function PlanSheet({ open, onClose, edit, defaultDay }: { open: boolean; onClose
       footer={(requestClose) => (
         <div className="sheet-footer">
           {edit && (
-            <button type="button" className="btn btn-text btn-text-danger ripple sheet-footer-start" onClick={remove}>
+            <IosBtn type="button" className="btn btn-text btn-text-danger ripple sheet-footer-start" onClick={remove}>
               <Trash2 aria-hidden />
               حذف
-            </button>
+            </IosBtn>
           )}
-          <button type="button" className="btn btn-text ripple" onClick={requestClose}>انصراف</button>
-          <button type="button" className="btn btn-filled ripple" onClick={save} disabled={!valid}>ذخیره</button>
+          <IosBtn type="button" className="btn btn-text ripple" onClick={requestClose}>انصراف</IosBtn>
+          <IosBtn type="button" className="btn btn-filled ripple" onClick={save} disabled={!valid}>ذخیره</IosBtn>
         </div>
       )}
     >
@@ -290,20 +293,20 @@ function PlanSheet({ open, onClose, edit, defaultDay }: { open: boolean; onClose
       <div className="time-pick" dir="ltr">
         <div className="field" dir="rtl">
           <label htmlFor="plan-hour">ساعت</label>
-          <select id="plan-hour" value={start.slice(0, 2)} onChange={(e) => setStart(`${e.target.value}:${start.slice(3)}`)}>
+          <IosSelect id="plan-hour" value={start.slice(0, 2)} onChange={(e) => setStart(`${e.target.value}:${start.slice(3)}`)}>
             {Array.from({ length: 24 }, (_, h) => String(h).padStart(2, '0')).map((h) => (
               <option key={h} value={h}>{fa(h)}</option>
             ))}
-          </select>
+          </IosSelect>
         </div>
         <span className="time-colon" aria-hidden>:</span>
         <div className="field" dir="rtl">
           <label htmlFor="plan-min">دقیقه</label>
-          <select id="plan-min" value={start.slice(3)} onChange={(e) => setStart(`${start.slice(0, 2)}:${e.target.value}`)}>
+          <IosSelect id="plan-min" value={start.slice(3)} onChange={(e) => setStart(`${start.slice(0, 2)}:${e.target.value}`)}>
             {Array.from({ length: 12 }, (_, i) => String(i * 5).padStart(2, '0')).map((mm) => (
               <option key={mm} value={mm}>{fa(mm)}</option>
             ))}
-          </select>
+          </IosSelect>
         </div>
       </div>
       <p className="field-hint">پایان جلسه: ساعت <span className="num">{faTime(endOf(start, min))}</span></p>
@@ -348,10 +351,10 @@ function GoalSheet({ open, goal, onClose }: { open: boolean; goal: number | null
       footer={
         <div className="sheet-footer">
           {goal !== null && (
-            <button type="button" className="btn btn-text btn-text-danger ripple sheet-footer-start" onClick={clear}>برداشتن هدف</button>
+            <IosBtn type="button" className="btn btn-text btn-text-danger ripple sheet-footer-start" onClick={clear}>برداشتن هدف</IosBtn>
           )}
-          <button type="button" className="btn btn-text ripple" onClick={onClose}>انصراف</button>
-          <button type="button" className="btn btn-filled ripple" onClick={save}>ذخیره</button>
+          <IosBtn type="button" className="btn btn-text ripple" onClick={onClose}>انصراف</IosBtn>
+          <IosBtn type="button" className="btn btn-filled ripple" onClick={save}>ذخیره</IosBtn>
         </div>
       }
     >

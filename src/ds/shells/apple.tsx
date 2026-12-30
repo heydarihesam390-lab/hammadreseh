@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
-import { m } from 'motion/react';
+import { useEffect } from 'react';
 import { ChevronRight, PanelRight } from '../icons';
 import { useRouter, type TabId, type TabRestore } from '../../lib/router';
 
@@ -9,7 +8,8 @@ import { useScrolled } from '../../components/ui';
 import { destinationsFor, isStaffDock, DestBadge, a11yLabel, useBadges, BrandMark } from '../../components/nav-model';
 import { useRole } from '../../lib/role';
 import type { TopAppBarProps } from '../../components/shell';
-import { useLiquidGlass } from '../useLiquidGlass';
+import { Button as GlisseButton, Glass, TabBar } from 'glisse';
+import { GLISSE_SPEED, kickGlisseTempo } from '../glisseSpeed';
 
 /**
  * iPhone shell — inspired by iOS 26 "Liquid Glass".
@@ -27,8 +27,7 @@ import { useLiquidGlass } from '../useLiquidGlass';
  *  Iconography: Icons8 "Apple SF Symbols"-family glyphs via a sprite mask
  *  (see src/styles/ds/iphone-symbols.css and src/ds/ios-symbols.tsx).
  *  >= 600px: an iPadOS-style floating glass sidebar (a 112px text column < 1200px).
- *  liquidGL (useLiquidGlass) is an optional refraction layer behind the dock; the
- *  dock never depends on it.
+ *  The dock is a Glisse TabBar.
  *
  * Glass is used only on the navigation layer that floats above content; content
  * itself stays on opaque grouped surfaces so it remains readable.
@@ -137,70 +136,6 @@ function useIosTabSelect() {
  * horizontal scrollers (chip rows); typing (software keyboard) doesn't change the state.
  * The dock is never removed or reduced to one item — see `.ios-tabbar[data-compact]` in iphone.css.
  */
-const LENS_SPRING = { type: 'spring', stiffness: 460, damping: 40 } as const;
-const DOCK_TOP = 40; // px from the top where the dock is always expanded
-const DOCK_STEP = 8; // ignore jitter smaller than this
-function useDockCompact(resetKey: string) {
-  const [compact, setCompact] = useState(false);
-  useEffect(() => {
-    setCompact(false);
-    const last = new WeakMap<Element, number>();
-    const page = document.scrollingElement ?? document.documentElement;
-    last.set(page, page.scrollTop);
-    // Returning to a tab restores its saved scroll position. That restore is not a user scroll, so for a short
-    // settle window after each route change the position only becomes the new baseline and never sets the dock state.
-    const settleUntil = performance.now() + DOCK_SETTLE_MS;
-    const onScroll = (e: Event) => {
-      const t = e.target;
-      const el = t === document || t === window ? page : t instanceof Element ? t : null;
-      if (!el) return;
-      if (el !== page) {
-        if (el.closest('.sheet, .menu, [role="dialog"], [role="alertdialog"], .ios-tabbar')) return;
-        if (el.clientHeight < window.innerHeight * 0.5 || el.scrollHeight - el.clientHeight < DOCK_TOP) return;
-      }
-      if (document.documentElement.dataset.kb === 'open') return;
-      const y = el.scrollTop;
-      if (performance.now() < settleUntil) {
-        last.set(el, y);
-        return;
-      }
-      const prev = last.get(el);
-      if (prev === undefined) {
-        last.set(el, y); // first event from this scroller: record a baseline
-        if (y < DOCK_TOP) setCompact(false);
-        return;
-      }
-      if (y < DOCK_TOP) {
-        setCompact(false);
-        last.set(el, y);
-        return;
-      }
-      if (Math.abs(y - prev) < DOCK_STEP) return;
-      setCompact(y > prev);
-      last.set(el, y);
-    };
-    document.addEventListener('scroll', onScroll, { capture: true, passive: true });
-    return () => document.removeEventListener('scroll', onScroll, { capture: true });
-  }, [resetKey]);
-  return compact;
-}
-
-/** Window after a route change in which scroll events only set the baseline (saved-position restore). */
-const DOCK_SETTLE_MS = 800;
-
-/** Same condition under which iphone.css displays the tab bar (phone width, or compact height). */
-const DOCK_SHOWN_MQ = '(max-width: 599.98px), (max-height: 500px)';
-function useMediaQuery(q: string) {
-  const [match, setMatch] = useState(() => typeof window !== 'undefined' && window.matchMedia(q).matches);
-  useEffect(() => {
-    const mq = window.matchMedia(q);
-    const on = () => setMatch(mq.matches);
-    on();
-    mq.addEventListener('change', on);
-    return () => mq.removeEventListener('change', on);
-  }, [q]);
-  return match;
-}
 
 function IosTabBar({ hidden }: { hidden: boolean }) {
   const role = useRole();
@@ -209,44 +144,27 @@ function IosTabBar({ hidden }: { hidden: boolean }) {
   const { route } = useRouter();
   const selectTab = useIosTabSelect();
   const badges = useBadges();
-  const routeKey = `${route.tab}/${route.name}`;
-  const compactOnScroll = useDockCompact(routeKey);
-  // Staff dock stays full size: it is a fixed two-item pill, nothing to collapse.
-  const compact = staff ? false : compactOnScroll;
-  const navRef = useRef<HTMLElement>(null);
-  const lensRef = useRef<HTMLSpanElement>(null);
-  const liquidGlass = useStore((s) => s.prefs.liquidGlass);
-  const dockShown = useMediaQuery(DOCK_SHOWN_MQ);
-  useLiquidGlass(lensRef, navRef, { enabled: dockShown && (liquidGlass ?? true), routeKey });
+  // The dock always shows its full form (icons and names).
+  const compact = false;
+  // Glisse TabBar is laid out with physical left/right, so it is drawn LTR. Its items are reversed so the
+  // first destination (خانه) still sits on the right, as in the RTL app. Labels keep Persian text.
+  const items = [...visibleDests].reverse().map((d) => {
+    const Icon = d.icon;
+    return {
+      value: d.id,
+      label: d.label,
+      icon: (
+        <span className="ios-tab-icon">
+          <Icon aria-hidden />
+          <DestBadge b={badges[d.id]} />
+        </span>
+      ),
+    };
+  });
   return (
-    <nav ref={navRef} className="ios-tabbar" aria-label="ناوبری اصلی" data-hidden={hidden} aria-hidden={hidden} data-compact={compact} data-staff={staff}>
-      <div className="ios-tabbar-glass glass">
-        {/* Empty, decorative liquidGL lens target (see useLiquidGlass). Never holds content. */}
-        <span ref={lensRef} className="ios-dock-lens" aria-hidden />
-        {visibleDests.map((d) => {
-          const Icon = d.icon;
-          const active = route.tab === d.id;
-          return (
-            <button
-              key={d.id}
-              type="button"
-              className="ios-tab sym-fill"
-              aria-current={active ? 'page' : undefined}
-              aria-label={a11yLabel(d, badges[d.id])}
-              tabIndex={hidden ? -1 : 0}
-              onClick={() => selectTab(d.id)}
-            >
-              {active && <m.span layoutId="ios-tab-lens" className="ios-tab-lens" transition={LENS_SPRING} aria-hidden />}
-              <span className="ios-tab-inner">
-                <span className="ios-tab-icon">
-                  <Icon aria-hidden />
-                  <DestBadge b={badges[d.id]} />
-                </span>
-                <span className="ios-tab-label">{d.label}</span>
-              </span>
-            </button>
-          );
-        })}
+    <nav className="ios-tabbar" aria-label="ناوبری اصلی" data-hidden={hidden} aria-hidden={hidden} data-compact={compact} data-staff={staff} {...(hidden ? { inert: '' as unknown as boolean } : {})}>
+      <div dir="ltr">
+        <TabBar items={items} value={route.tab} onValueChange={(id) => { kickGlisseTempo(GLISSE_SPEED.dock); selectTab(id as TabId); }} />
       </div>
     </nav>
   );
@@ -317,9 +235,7 @@ export function IosNavBar({ title, subtitle, back, actions, primary, variant = '
         <div className="ios-navbar-row">
           <div className="ios-nav-side">
             {back && (
-              <button type="button" className="ios-glass-btn glass top-bar-back" aria-label="بازگشت" title="بازگشت" onClick={goBack}>
-                <ChevronRight aria-hidden />
-              </button>
+              <GlisseButton type="button" className="ios-glass-btn top-bar-back" size="lg" aria-label="بازگشت" title="بازگشت" onClick={goBack} icon={<ChevronRight aria-hidden />} />
             )}
             {leading}
           </div>
@@ -327,8 +243,8 @@ export function IosNavBar({ title, subtitle, back, actions, primary, variant = '
             {title}
           </h1>
           <div className="ios-nav-side end">
-            {actions && <div className="ios-glass-group glass top-bar-actions">{actions}</div>}
-            {primary && <div className="ios-glass-group ios-glass-primary glass top-bar-actions">{primary}</div>}
+            {actions && <Glass interactive className="ios-glass-group top-bar-actions">{actions}</Glass>}
+            {primary && <Glass interactive className="ios-glass-group ios-glass-primary top-bar-actions">{primary}</Glass>}
           </div>
         </div>
       </header>

@@ -1,5 +1,6 @@
 import { faNum } from '../lib/format';
 import '../styles/study-report-ios.css';
+import { IosSelect } from '../components/IosSelect';
 
 /* iPhone study-report form, laid out as an iOS grouped list (Apple HIG).
    Each row is label + value + chevron. The value is a native <select>, so iOS opens its own picker.
@@ -65,7 +66,7 @@ export function IosStudyForm({
               <div className="ios-row" role="listitem">
                 <span className="ios-row-label">درس</span>
                 <label className="ios-value">
-                  <select
+                  <IosSelect
                     aria-label={`درس ${faNum(i + 1)}`}
                     value={r.subject}
                     disabled={busy}
@@ -77,14 +78,14 @@ export function IosStudyForm({
                       .map((s) => (
                         <option key={s.id} value={s.id}>{s.name}</option>
                       ))}
-                  </select>
+                  </IosSelect>
                   <Chevron />
                 </label>
               </div>
               <div className="ios-row" role="listitem">
                 <span className="ios-row-label">ساعت مطالعه</span>
                 <label className="ios-value">
-                  <select
+                  <IosSelect
                     aria-label={`ساعت مطالعهٔ ${faNum(i + 1)}`}
                     value={r.hours}
                     disabled={busy || !r.subject}
@@ -94,7 +95,7 @@ export function IosStudyForm({
                     {HOUR_OPTIONS.map((h) => (
                       <option key={h} value={String(h)}>{hourLabel(h)}</option>
                     ))}
-                  </select>
+                  </IosSelect>
                   <Chevron />
                 </label>
               </div>

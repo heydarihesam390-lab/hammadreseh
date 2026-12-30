@@ -112,7 +112,7 @@ export async function detectPlatform(): Promise<Detection> {
 
   switch (os) {
     case 'windows':
-      suggestion = windowsVersion === 10 ? 'windows-10' : 'windows-11';
+      suggestion = 'windows-11'; // Windows 10 is hidden (HIDDEN_DS); its code stays in place
       if (windowsVersion) note = `به نظر می‌رسد از Windows ${windowsVersion === 11 ? '۱۱' : '۱۰'} استفاده می‌کنید.`;
       else {
         note = 'سیستم شما Windows است، اما این مرورگر نسخهٔ آن را اعلام نمی‌کند؛ نسخه را خودتان انتخاب کنید.';

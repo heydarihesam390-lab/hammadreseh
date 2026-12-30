@@ -23,6 +23,7 @@ import {
   type AttendanceRow,
 } from '../lib/studentStatus';
 import '../styles/class-report.css';
+import { IosBtn } from '../components/ui';
 
 /**
  * Printable full status report of one student (admin and deputies, same access as the status page).
@@ -74,7 +75,7 @@ export default function StudentReport({ route }: { route: Route }) {
           <>
             <div className="class-report-bar no-print">
               <span className="muted">پیش‌نمایش گزارش</span>
-              <button type="button" className="btn btn-filled" onClick={() => window.print()}>چاپ گزارش</button>
+              <IosBtn type="button" className="btn btn-filled" onClick={() => window.print()}>چاپ گزارش</IosBtn>
             </div>
             <article className="print-sheet" aria-label="گزارش وضعیت دانش‌آموز برای چاپ">
               <header className="print-head">

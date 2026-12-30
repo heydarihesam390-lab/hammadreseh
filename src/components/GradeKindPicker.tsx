@@ -1,4 +1,5 @@
 import { GRADE_KIND_GROUPS, type GradeKind } from '../lib/gradeKinds';
+import { IosSelect } from './IosSelect';
 
 /**
  * Grade type picker. Same control as the subject selector: a native select, so the device shows its own list.
@@ -8,7 +9,7 @@ export function GradeKindPicker({ value, onChange, invalid = false, idPrefix = '
   return (
     <div className="kind-field">
       <label className="sr-only" htmlFor={`${idPrefix}-select`}>نوع نمره</label>
-      <select
+      <IosSelect
         id={`${idPrefix}-select`}
         className={`lg-input kind-select ${invalid ? 'invalid' : ''}`}
         aria-invalid={invalid || undefined}
@@ -23,7 +24,7 @@ export function GradeKindPicker({ value, onChange, invalid = false, idPrefix = '
             ))}
           </optgroup>
         ))}
-      </select>
+      </IosSelect>
     </div>
   );
 }

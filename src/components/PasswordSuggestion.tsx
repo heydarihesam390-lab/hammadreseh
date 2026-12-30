@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Dialog, snackbar } from './overlays';
 import { GlassInput } from './GlassField';
 import { changePassword, useAuth } from '../lib/auth';
+import { IosBtn } from './ui';
 
 const MIN_LENGTH = 8;
 const LATER_KEY = 'password-suggestion-later';
@@ -50,10 +51,10 @@ export function PasswordSuggestionDialog({ open, onLater, onDone }: { open: bool
       title="تغییر رمز عبور"
       actions={
         <>
-          <button type="button" className="btn btn-text" onClick={onLater} disabled={busy}>بعداً</button>
-          <button type="button" className="btn btn-filled" onClick={submit} disabled={busy}>
+          <IosBtn type="button" className="btn btn-text" onClick={onLater} disabled={busy}>بعداً</IosBtn>
+          <IosBtn type="button" className="btn btn-filled" onClick={submit} disabled={busy}>
             {busy ? 'در حال ذخیره…' : 'تغییر رمز'}
-          </button>
+          </IosBtn>
         </>
       }
     >

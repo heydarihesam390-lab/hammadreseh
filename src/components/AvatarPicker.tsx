@@ -1,11 +1,14 @@
+import { Button as GlisseButton } from 'glisse';
+import { useDesignSystem } from '../ds';
 import { useRef, useState } from 'react';
-import { LiquidPillTarget } from '../ds/LiquidPillTarget';
 import { Dialog, snackbar } from './overlays';
 import { AVATAR_PRESETS, imageFileToAvatar } from '../lib/avatar';
 import { setData, useData, type Avatar } from '../lib/store';
+import { IosBtn } from './ui';
 
 /** Choose the profile picture: a preset emoji or an image from the gallery. Saved with the student's data. */
 export function AvatarPicker({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const ios = useDesignSystem() === 'iphone';
   const current = useData().avatar;
   const fileRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
@@ -35,7 +38,7 @@ export function AvatarPicker({ open, onClose }: { open: boolean; onClose: () => 
       open={open}
       onClose={onClose}
       title="انتخاب آواتار"
-      actions={<button type="button" className="btn btn-text ripple" onClick={onClose}>بستن</button>}
+      actions={<IosBtn type="button" className="btn btn-text ripple" onClick={onClose}>بستن</IosBtn>}
     >
       <div className="avatar-picker">
         <div className="avatar-grid" aria-label="آواتارهای آماده">
@@ -58,14 +61,19 @@ export function AvatarPicker({ open, onClose }: { open: boolean; onClose: () => 
         </div>
         <div className="avatar-actions">
           <input ref={fileRef} id="avatar-file" type="file" accept="image/*" className="visually-hidden" onChange={(e) => onFile(e.target.files?.[0])} />
-          <label htmlFor="avatar-file" className={`btn btn-tonal ripple ds-glass-pill ${busy ? 'is-disabled' : ''}`}>
-            <LiquidPillTarget />
-            انتخاب از گالری
-          </label>
+          {ios ? (
+            <GlisseButton variant="glass" disabled={busy} onClick={() => fileRef.current?.click()}>
+              انتخاب از گالری
+            </GlisseButton>
+          ) : (
+            <label htmlFor="avatar-file" className={`btn btn-tonal ripple ${busy ? 'is-disabled' : ''}`}>
+              انتخاب از گالری
+            </label>
+          )}
           {current && (
-            <button type="button" className="btn btn-text" onClick={() => choose(null)}>
+            <IosBtn type="button" className="btn btn-text" onClick={() => choose(null)}>
               حذف آواتار
-            </button>
+            </IosBtn>
           )}
         </div>
       </div>
