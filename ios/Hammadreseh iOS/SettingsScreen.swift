@@ -3,7 +3,6 @@ import SwiftUI
 struct SettingsScreen: View {
     @Environment(SchoolStore.self) private var store
     @AppStorage("school-appearance") private var appearance = "system"
-    @AppStorage("school-accent") private var accent = "indigo"
     @AppStorage("school-text-size") private var textSize = "system"
     @AppStorage(SchoolReminder.enabledKey) private var remindersOn = true
     @AppStorage(SchoolExamReminder.enabledKey) private var examRemindersOn = true
@@ -27,26 +26,18 @@ struct SettingsScreen: View {
             Section {
                 HStack(spacing: 12) {
                     Circle()
-                        .fill(SchoolAccents.color(accent))
-                        .frame(width: 30, height: 30)
+                        .fill(SchoolAccents.fixed)
+                        .frame(width: 26, height: 26)
                         .accessibilityHidden(true)
-                    Text("پیش‌نمایش")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 7)
-                        .background(SchoolAccents.color(accent), in: .capsule)
+                    Text("رنگ برنامه")
                     Spacer(minLength: 0)
-                    Image(systemName: "checkmark.circle.fill")
-                        .foregroundStyle(SchoolAccents.color(accent))
-                        .accessibilityHidden(true)
+                    Text("نیلی")
+                        .foregroundStyle(.secondary)
                 }
-                .padding(.vertical, 2)
-                SchoolAccentPicker(selection: $accent)
             } header: {
-                Text("رنگ لهجه")
+                Text("رنگ")
             } footer: {
-                Text("رنگ انتخاب‌شده: \(SchoolAccents.name(accent)). این رنگ بی‌درنگ روی همهٔ صفحه‌ها اعمال می‌شود.")
+                Text("رنگ برنامه ثابت و نیلی است و روی همهٔ صفحه‌ها و دکمه‌ها اعمال می‌شود.")
             }
 
             Section {
@@ -123,39 +114,5 @@ struct SettingsScreen: View {
         let short = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0"
         let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "1"
         return "\(fa(short)) (\(fa(build)))"
-    }
-}
-
-private struct SchoolAccentPicker: View {
-    @Binding var selection: String
-    private let columns = Array(repeating: GridItem(.flexible(), spacing: 10), count: 5)
-
-    var body: some View {
-        LazyVGrid(columns: columns, spacing: 12) {
-            ForEach(SchoolAccents.all) { option in
-                Button {
-                    selection = option.id
-                } label: {
-                    ZStack {
-                        Circle().fill(SchoolAccents.color(option.id))
-                        if selection == option.id {
-                            Circle().strokeBorder(Color.primary, lineWidth: 2)
-                                .padding(-4)
-                            Image(systemName: "checkmark")
-                                .font(.caption.bold())
-                                .foregroundStyle(.white)
-                                .shadow(radius: 1)
-                        }
-                    }
-                    .frame(width: 30, height: 30)
-                    .frame(maxWidth: .infinity, minHeight: 44)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(option.name)
-                .accessibilityAddTraits(selection == option.id ? [.isSelected] : [])
-            }
-        }
-        .padding(.vertical, 4)
     }
 }

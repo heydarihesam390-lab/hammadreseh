@@ -3,7 +3,6 @@ import SwiftUI
 struct ContentView: View {
     @State private var store = SchoolStore()
     @AppStorage("school-appearance") private var appearance = "system"
-    @AppStorage("school-accent") private var accent = "indigo"
     @AppStorage("school-text-size") private var textSize = "system"
     @Environment(\.scenePhase) private var phase
 
@@ -23,10 +22,10 @@ struct ContentView: View {
         .environment(store)
         .environment(\.layoutDirection, .rightToLeft)
         .environment(\.locale, Locale(identifier: "fa_IR"))
-        .environment(\.schoolTint, SchoolAccents.color(accent))
+        .environment(\.schoolTint, SchoolAccents.fixed)
         .schoolTextSize(textSize)
         .preferredColorScheme(appearance == "dark" ? .dark : appearance == "light" ? .light : nil)
-        .tint(SchoolAccents.color(accent))
+        .tint(SchoolAccents.fixed)
         .task { await store.restore() }
         .sheet(isPresented: Binding(get: { store.suggestPasswordChange }, set: { if !$0 { store.dismissPasswordSuggestion() } })) {
             ChangePasswordSheet()

@@ -16,7 +16,7 @@ A native SwiftUI student application for iOS 26. It shares the Supabase school b
 - **Study planner:** sessions (subject, weekdays, start, length), a daily goal, a seven-day chart, and a tick that logs the minutes.
 - **Exam schedule:** the school's exams grouped by Jalali day, with today/tomorrow markers, a countdown and past exams marked as held.
 - **Requests:** leave, certificate, grade correction and other requests, stored per account.
-- **Announcements, settings and appearance:** system/light/dark, an accent colour from the iOS system palette, text size, reminder hour, and the About and copyright sections.
+- **Announcements, settings and appearance:** system/light/dark, a fixed indigo accent colour, text size, reminder hour, and the About and copyright sections.
 - **Demo mode** with fictional data, so the app can be tried without a school account or backend.
 
 Persian right-to-left interface, Jalali dates, Tehran school-time conventions, Dynamic Type and light/dark appearance throughout.
@@ -66,7 +66,7 @@ Do not treat encryption or obfuscation inside a client bundle as secret storage:
 - Open the points card, switch to the class ranking and tap «رتبهٔ من».
 - Open Study, set a goal, add a session, tick it and check the chart and the Home card.
 - Open برنامهٔ امتحانی and درخواست‌ها from Home and try the empty states.
-- Change the appearance, accent colour and text size in Account › Settings, then reopen the app to confirm they survived.
+- Change the appearance and text size in Account › Settings, then reopen the app to confirm they survived.
 - Check dark mode and a larger accessibility text size.
 - With a test Supabase account, verify that a wrong password shows «نام کاربری یا رمز عبور درست نیست», that a student can access only the records allowed by RLS, and that a staff account is rejected.
 

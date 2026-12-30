@@ -20,7 +20,7 @@ struct Subject {
         switch id {
         case "math": Subject(name: "ریاضی", symbol: "function", color: .blue, colorName: "blue")
         case "science": Subject(name: "علوم تجربی", symbol: "flask.fill", color: .green, colorName: "green")
-        case "farsi": Subject(name: "ادبیات فارسی", symbol: "feather", color: .pink, colorName: "pink")
+        case "farsi": Subject(name: "ادبیات فارسی", symbol: "text.book.closed.fill", color: .pink, colorName: "pink")
         case "quran": Subject(name: "قرآن", symbol: "book.fill", color: .teal, colorName: "teal")
         case "defense": Subject(name: "آمادگی دفاعی", symbol: "shield.fill", color: .indigo, colorName: "indigo")
         case "religion": Subject(name: "از من تا خدا", symbol: "heart.text.square.fill", color: .brown, colorName: "brown")

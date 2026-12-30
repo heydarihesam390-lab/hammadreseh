@@ -4,39 +4,13 @@ import UIKit
 let schoolCanvas = Color(uiColor: .systemGroupedBackground)
 let schoolSurface = Color(uiColor: .secondarySystemGroupedBackground)
 
-/// The accent colour, chosen in Settings from the iOS system palette.
-/// It lives in the environment so every screen picks a change up at once.
+/// The app's fixed accent colour: system indigo, lifted in dark mode so it stays readable as text.
+/// It lives in the environment so every screen reads the same colour.
 enum SchoolAccents {
-    struct Option: Identifiable {
-        let id: String
-        let name: String
-        let base: UIColor
-    }
-
-    static let all: [Option] = [
-        Option(id: "indigo", name: "نیلی", base: .systemIndigo),
-        Option(id: "blue", name: "آبی", base: .systemBlue),
-        Option(id: "teal", name: "سبزآبی", base: .systemTeal),
-        Option(id: "mint", name: "نعنایی", base: .systemMint),
-        Option(id: "green", name: "سبز", base: .systemGreen),
-        Option(id: "orange", name: "نارنجی", base: .systemOrange),
-        Option(id: "pink", name: "صورتی", base: .systemPink),
-        Option(id: "purple", name: "بنفش", base: .systemPurple),
-        Option(id: "red", name: "قرمز", base: .systemRed),
-        Option(id: "brown", name: "قهوه‌ای", base: .systemBrown)
-    ]
-
-    static func color(_ id: String) -> Color {
-        guard let option = all.first(where: { $0.id == id }) else { return Color(uiColor: .systemIndigo) }
-        return Color(uiColor: UIColor { traits in
-            let base = option.base.resolvedColor(with: traits)
-            return traits.userInterfaceStyle == .dark ? base.lightened(0.3) : base
-        })
-    }
-
-    static func name(_ id: String) -> String {
-        all.first { $0.id == id }?.name ?? "نیلی"
-    }
+    static let fixed = Color(uiColor: UIColor { traits in
+        let base = UIColor.systemIndigo.resolvedColor(with: traits)
+        return traits.userInterfaceStyle == .dark ? base.lightened(0.3) : base
+    })
 }
 
 private extension UIColor {
@@ -52,7 +26,7 @@ private extension UIColor {
 }
 
 private struct SchoolTintKey: EnvironmentKey {
-    static let defaultValue = Color(uiColor: .systemIndigo)
+    static let defaultValue = SchoolAccents.fixed
 }
 
 extension EnvironmentValues {
