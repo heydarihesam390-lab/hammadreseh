@@ -167,4 +167,52 @@ struct Hammadreseh_iOSTests {
         #expect(upcomingMath.map(\.text) == ["امروز تمرین", "فردا تمرین صفحهٔ ۱۲ را ببرم"])
         #expect(LessonNote.upcoming(notes, subjectId: "art", from: today).isEmpty)
     }
+
+    @Test func widgetShowsCurrentNextAndHolidayClass() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = SchoolCalendar.tehran
+        func at(_ day: Int, _ hour: Int, _ minute: Int) throws -> Date {
+            try #require(calendar.date(from: DateComponents(year: 2026, month: 11, day: day, hour: hour, minute: minute)))
+        }
+        // 2026-11-21 is a Saturday (school day 0) and 2026-11-26 is a Thursday (holiday).
+        let math = WidgetLesson(subjectId: "math", name: "ریاضی", symbol: "function", color: "blue",
+                                topic: "", start: 7 * 60 + 30, end: 9 * 60)
+        let art = WidgetLesson(subjectId: "art", name: "هنر", symbol: "paintpalette.fill", color: "cyan",
+                               topic: "", start: 11 * 60, end: 12 * 60 + 30)
+        let schedule = WidgetSchedule(days: [WidgetDay(day: 0, lessons: [art, math]),
+                                             WidgetDay(day: 2, lessons: [art])], updatedAt: .now)
+
+        let beforeSchool = schedule.moment(at: try at(21, 7, 0))
+        #expect(beforeSchool.kind == .nextToday)
+        #expect(beforeSchool.lesson == math)
+        #expect(beforeSchool.minutes == 30)
+        #expect(beforeSchool.dayLabel == nil)
+
+        let duringClass = schedule.moment(at: try at(21, 8, 0))
+        #expect(duringClass.kind == .current)
+        #expect(duringClass.minutes == 60)
+        #expect(duringClass.lesson == math)
+
+        let between = schedule.moment(at: try at(21, 10, 0))
+        #expect(between.kind == .nextToday)
+        #expect(between.lesson == art)
+        #expect(between.minutes == 60)
+
+        let afterSchool = schedule.moment(at: try at(21, 13, 0))
+        #expect(afterSchool.kind == .nextDay)
+        #expect(afterSchool.lesson == art)
+        #expect(afterSchool.dayLabel == "دوشنبه")
+        #expect(afterSchool.minutes == nil)
+
+        let holiday = schedule.moment(at: try at(26, 10, 0))
+        #expect(holiday.kind == .holiday)
+        #expect(holiday.lesson == math)
+        #expect(holiday.dayLabel == "شنبه")
+
+        let empty = WidgetSchedule(days: [], updatedAt: .now).moment(at: try at(21, 8, 0))
+        #expect(empty.kind == .none)
+        #expect(empty.lesson == nil)
+        #expect(WidgetText.range(math) == "۷:۳۰ تا ۹:۰۰")
+        #expect(WidgetText.fa(12) == "۱۲")
+    }
 }

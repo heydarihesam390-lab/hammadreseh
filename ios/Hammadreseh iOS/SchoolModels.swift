@@ -5,6 +5,8 @@ struct Subject {
     let name: String
     let symbol: String
     let color: Color
+    /// The colour's name in the widget snapshot; the widget cannot read SwiftUI colours.
+    let colorName: String
 
     /// Subject identifiers the app knows, for pickers that add a lesson or a study session.
     static let ids = ["farsi", "math", "science", "quran", "defense", "religion",
@@ -16,20 +18,20 @@ struct Subject {
 
     static func forID(_ id: String) -> Subject {
         switch id {
-        case "math": Subject(name: "ریاضی", symbol: "function", color: .blue)
-        case "science": Subject(name: "علوم تجربی", symbol: "flask.fill", color: .green)
-        case "farsi": Subject(name: "ادبیات فارسی", symbol: "feather", color: .pink)
-        case "quran": Subject(name: "قرآن", symbol: "book.fill", color: .teal)
-        case "defense": Subject(name: "آمادگی دفاعی", symbol: "shield.fill", color: .indigo)
-        case "religion": Subject(name: "از من تا خدا", symbol: "heart.text.square.fill", color: .brown)
-        case "writing", "dictation": Subject(name: id == "writing" ? "نگارش" : "املا فارسی", symbol: "pencil.line", color: .purple)
-        case "social": Subject(name: "مطالعات اجتماعی", symbol: "building.columns.fill", color: .orange)
-        case "english": Subject(name: "زبان انگلیسی", symbol: "globe", color: .orange)
-        case "art": Subject(name: "هنر", symbol: "paintpalette.fill", color: .cyan)
-        case "pe": Subject(name: "ورزش", symbol: "dumbbell.fill", color: .green)
-        case "tech": Subject(name: "کار و فناوری", symbol: "wrench.fill", color: .indigo)
-        case "arabic": Subject(name: "زبان عربی", symbol: "character.book.closed.fill", color: .teal)
-        default: Subject(name: "درس", symbol: "book.fill", color: .indigo)
+        case "math": Subject(name: "ریاضی", symbol: "function", color: .blue, colorName: "blue")
+        case "science": Subject(name: "علوم تجربی", symbol: "flask.fill", color: .green, colorName: "green")
+        case "farsi": Subject(name: "ادبیات فارسی", symbol: "feather", color: .pink, colorName: "pink")
+        case "quran": Subject(name: "قرآن", symbol: "book.fill", color: .teal, colorName: "teal")
+        case "defense": Subject(name: "آمادگی دفاعی", symbol: "shield.fill", color: .indigo, colorName: "indigo")
+        case "religion": Subject(name: "از من تا خدا", symbol: "heart.text.square.fill", color: .brown, colorName: "brown")
+        case "writing", "dictation": Subject(name: id == "writing" ? "نگارش" : "املا فارسی", symbol: "pencil.line", color: .purple, colorName: "purple")
+        case "social": Subject(name: "مطالعات اجتماعی", symbol: "building.columns.fill", color: .orange, colorName: "orange")
+        case "english": Subject(name: "زبان انگلیسی", symbol: "globe", color: .orange, colorName: "orange")
+        case "art": Subject(name: "هنر", symbol: "paintpalette.fill", color: .cyan, colorName: "cyan")
+        case "pe": Subject(name: "ورزش", symbol: "dumbbell.fill", color: .green, colorName: "green")
+        case "tech": Subject(name: "کار و فناوری", symbol: "wrench.fill", color: .indigo, colorName: "indigo")
+        case "arabic": Subject(name: "زبان عربی", symbol: "character.book.closed.fill", color: .teal, colorName: "teal")
+        default: Subject(name: "درس", symbol: "book.fill", color: .indigo, colorName: "indigo")
         }
     }
 }

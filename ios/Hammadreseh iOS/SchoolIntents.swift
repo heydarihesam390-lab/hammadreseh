@@ -7,15 +7,22 @@ enum ShortcutPage: Hashable {
     case schedule, homework
 }
 
+/// The lesson a widget asked to open: its weekday and subject.
+struct ShortcutLesson: Equatable {
+    let day: Int
+    let subjectId: String
+}
+
 extension Notification.Name {
     static let schoolShortcut = Notification.Name("ir.hammadreseh.shortcut")
 }
 
-/// Hands a shortcut's page to the open app; the tabs switch to it as soon as they hear.
+/// Hands a shortcut's or widget's request to the open app; the tabs and the schedule act on it.
 final class ShortcutRouter {
     static let shared = ShortcutRouter()
     private let lock = NSLock()
     private var requested: ShortcutPage?
+    private var lesson: ShortcutLesson?
 
     var page: ShortcutPage? {
         lock.lock()
@@ -26,16 +33,38 @@ final class ShortcutRouter {
     func open(_ page: ShortcutPage) {
         lock.lock()
         requested = page
+        lesson = nil
         lock.unlock()
-        DispatchQueue.main.async {
-            NotificationCenter.default.post(name: .schoolShortcut, object: nil)
-        }
+        post()
+    }
+
+    /// Opens the app on the schedule at one lesson of a day.
+    func openLesson(day: Int, subjectId: String) {
+        lock.lock()
+        requested = .schedule
+        lesson = ShortcutLesson(day: day, subjectId: subjectId)
+        lock.unlock()
+        post()
     }
 
     func take(_ page: ShortcutPage) {
         lock.lock()
         if requested == page { requested = nil }
         lock.unlock()
+    }
+
+    func takeLesson() -> ShortcutLesson? {
+        lock.lock()
+        defer { lock.unlock() }
+        let value = lesson
+        lesson = nil
+        return value
+    }
+
+    private func post() {
+        DispatchQueue.main.async {
+            NotificationCenter.default.post(name: .schoolShortcut, object: nil)
+        }
     }
 }
 

@@ -6,7 +6,18 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		0B000000000000000000000B /* HammadresehWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 0B0000000000000000000001 /* HammadresehWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
+		0B000000000000000000000C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 0A0000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 0B0000000000000000000003;
+			remoteInfo = HammadresehWidgets;
+		};
 		0A0000000000000000000021 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 0A0000000000000000000001 /* Project object */;
@@ -23,19 +34,42 @@
 		};
 /* End PBXContainerItemProxy section */
 
+/* Begin PBXCopyFilesBuildPhase section */
+		0B000000000000000000000A /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				0B000000000000000000000B /* HammadresehWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
+		0B0000000000000000000001 /* HammadresehWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = HammadresehWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		0A0000000000000000000003 /* Hammadreseh iOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Hammadreseh iOS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		0A0000000000000000000023 /* Hammadreseh iOSTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "Hammadreseh iOSTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 		0A0000000000000000000033 /* Hammadreseh iOSUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "Hammadreseh iOSUITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+		50D931D8D6BC5F3C5AA5F1C4 /* HammadresehIOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = HammadresehIOS.entitlements; path = HammadresehIOS/HammadresehIOS.entitlements; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		0A0000000000000000000011 /* Exceptions for "Hammadreseh iOS" folder in "Hammadreseh iOS" target */ = {
+		0A0000000000000000000011 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
 			);
 			target = 0A0000000000000000000006 /* Hammadreseh iOS */;
+		};
+		0B000000000000000000009E /* Exceptions for "HammadresehWidgets" folder in "HammadresehWidgets" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 0B0000000000000000000003 /* HammadresehWidgets */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
@@ -43,7 +77,7 @@
 		0A0000000000000000000005 /* Hammadreseh iOS */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
-				0A0000000000000000000011 /* Exceptions for "Hammadreseh iOS" folder in "Hammadreseh iOS" target */,
+				0A0000000000000000000011 /* PBXFileSystemSynchronizedBuildFileExceptionSet */,
 			);
 			path = "Hammadreseh iOS";
 			sourceTree = "<group>";
@@ -56,6 +90,19 @@
 		0A0000000000000000000035 /* Hammadreseh iOSUITests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = "Hammadreseh iOSUITests";
+			sourceTree = "<group>";
+		};
+		0B0000000000000000000002 /* HammadresehWidgets */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				0B000000000000000000009E /* Exceptions for "HammadresehWidgets" folder in "HammadresehWidgets" target */,
+			);
+			path = HammadresehWidgets;
+			sourceTree = "<group>";
+		};
+		0B0000000000000000000080 /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -82,6 +129,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		0B0000000000000000000005 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -91,7 +145,10 @@
 				0A0000000000000000000005 /* Hammadreseh iOS */,
 				0A0000000000000000000025 /* Hammadreseh iOSTests */,
 				0A0000000000000000000035 /* Hammadreseh iOSUITests */,
+				0B0000000000000000000002 /* HammadresehWidgets */,
+				0B0000000000000000000080 /* Shared */,
 				0A0000000000000000000004 /* Products */,
+				50D931D8D6BC5F3C5AA5F1C4 /* HammadresehIOS.entitlements */,
 			);
 			sourceTree = "<group>";
 		};
@@ -101,6 +158,7 @@
 				0A0000000000000000000003 /* Hammadreseh iOS.app */,
 				0A0000000000000000000023 /* Hammadreseh iOSTests.xctest */,
 				0A0000000000000000000033 /* Hammadreseh iOSUITests.xctest */,
+				0B0000000000000000000001 /* HammadresehWidgets.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -115,13 +173,16 @@
 				0A0000000000000000000007 /* Sources */,
 				0A0000000000000000000008 /* Frameworks */,
 				0A0000000000000000000009 /* Resources */,
+				0B000000000000000000000A /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				0B000000000000000000000D /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				0A0000000000000000000005 /* Hammadreseh iOS */,
+				0B0000000000000000000080 /* Shared */,
 			);
 			name = "Hammadreseh iOS";
 			packageProductDependencies = (
@@ -129,6 +190,29 @@
 			productName = "Hammadreseh iOS";
 			productReference = 0A0000000000000000000003 /* Hammadreseh iOS.app */;
 			productType = "com.apple.product-type.application";
+		};
+		0B0000000000000000000003 /* HammadresehWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0B0000000000000000000007 /* Build configuration list for PBXNativeTarget "HammadresehWidgets" */;
+			buildPhases = (
+				0B0000000000000000000004 /* Sources */,
+				0B0000000000000000000005 /* Frameworks */,
+				0B0000000000000000000006 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				0B0000000000000000000002 /* HammadresehWidgets */,
+				0B0000000000000000000080 /* Shared */,
+			);
+			name = HammadresehWidgets;
+			packageProductDependencies = (
+			);
+			productName = HammadresehWidgets;
+			productReference = 0B0000000000000000000001 /* HammadresehWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 		0A0000000000000000000026 /* Hammadreseh iOSTests */ = {
 			isa = PBXNativeTarget;
@@ -197,9 +281,12 @@
 						CreatedOnToolsVersion = 26.0;
 						TestTargetID = 0A0000000000000000000006;
 					};
+					0B0000000000000000000003 = {
+						CreatedOnToolsVersion = 26.0;
+					};
 				};
 			};
-			buildConfigurationList = 0A000000000000000000000A /* Build configuration list for PBXProject "Hammadreseh iOS" */;
+			buildConfigurationList = 0A000000000000000000000A /* Build configuration list for PBXProject "HammadresehIOS" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -216,6 +303,7 @@
 				0A0000000000000000000006 /* Hammadreseh iOS */,
 				0A0000000000000000000026 /* Hammadreseh iOSTests */,
 				0A0000000000000000000036 /* Hammadreseh iOSUITests */,
+				0B0000000000000000000003 /* HammadresehWidgets */,
 			);
 		};
 /* End PBXProject section */
@@ -236,6 +324,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		0A0000000000000000000039 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		0B0000000000000000000006 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -266,6 +361,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		0B0000000000000000000004 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -278,6 +380,11 @@
 			isa = PBXTargetDependency;
 			target = 0A0000000000000000000006 /* Hammadreseh iOS */;
 			targetProxy = 0A0000000000000000000031 /* PBXContainerItemProxy */;
+		};
+		0B000000000000000000000D /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 0B0000000000000000000003 /* HammadresehWidgets */;
+			targetProxy = 0B000000000000000000000C /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -406,6 +513,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = HammadresehIOS/HammadresehIOS.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
@@ -439,6 +547,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = HammadresehIOS/HammadresehIOS.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
@@ -537,10 +646,62 @@
 			};
 			name = Release;
 		};
+		0B0000000000000000000008 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = HammadresehWidgets/HammadresehWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = HammadresehWidgets/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.organizationName.Hammadreseh-iOS.HammadresehWidgets";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		0B0000000000000000000009 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = HammadresehWidgets/HammadresehWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = HammadresehWidgets/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.organizationName.Hammadreseh-iOS.HammadresehWidgets";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		0A000000000000000000000A /* Build configuration list for PBXProject "Hammadreseh iOS" */ = {
+		0A000000000000000000000A /* Build configuration list for PBXProject "HammadresehIOS" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				0A000000000000000000000B /* Debug */,
@@ -572,6 +733,15 @@
 			buildConfigurations = (
 				0A000000000000000000003F /* Debug */,
 				0A0000000000000000000040 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		0B0000000000000000000007 /* Build configuration list for PBXNativeTarget "HammadresehWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0B0000000000000000000008 /* Debug */,
+				0B0000000000000000000009 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

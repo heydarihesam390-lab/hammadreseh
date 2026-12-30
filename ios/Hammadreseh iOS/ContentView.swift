@@ -34,6 +34,20 @@ struct ContentView: View {
         .onChange(of: phase) { _, value in
             if value == .active, store.data != nil { Task { await store.refresh() } }
         }
+        .onOpenURL { openWidgetLink($0) }
+    }
+
+    /// Opens the page the widget asked for: hammadreseh://schedule?day=0&subject=math
+    private func openWidgetLink(_ url: URL) {
+        guard url.scheme?.lowercased() == "hammadreseh", url.host?.lowercased() == "schedule" else { return }
+        let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+        let day = items.first { $0.name == "day" }?.value.flatMap(Int.init)
+        let subject = items.first { $0.name == "subject" }?.value
+        if let day, let subject, !subject.isEmpty {
+            ShortcutRouter.shared.openLesson(day: day, subjectId: subject)
+        } else {
+            ShortcutRouter.shared.open(.schedule)
+        }
     }
 }
 

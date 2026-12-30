@@ -253,6 +253,31 @@ struct ScheduleScreen: View {
         .navigationTitle("برنامهٔ هفتگی")
         .refreshable { await store.refresh() }
         .sheet(item: $lesson) { LessonSheet(target: $0) }
+        .onReceive(NotificationCenter.default.publisher(for: .schoolShortcut)) { _ in openRequestedLesson() }
+        .onAppear { openRequestedLesson() }
+    }
+
+    /// Opens the lesson the widget asked for, on its day, when the tab shows.
+    private func openRequestedLesson() {
+        guard let link = ShortcutRouter.shared.takeLesson(),
+              link.day >= 0, link.day < SchoolCalendar.schoolDays,
+              let slot = ScheduleSlot.forDay(link.day, in: data.timetable)
+                  .first(where: { $0.lesson.subjectId == link.subjectId })
+        else { return }
+        day = link.day
+        fullWeek = false
+        let now = Date.now
+        let today = SchoolCalendar.schoolDay(now)
+        let base = SchoolCalendar.weekDate(link.day, from: now)
+        let date: Date
+        if link.day == today {
+            date = now
+        } else if link.day > today {
+            date = base
+        } else {
+            date = SchoolCalendar.calendar.date(byAdding: .day, value: 7, to: base) ?? base
+        }
+        lesson = LessonTarget(slot: slot, date: date)
     }
 
     @ViewBuilder private func lessonRows(_ day: Int) -> some View {

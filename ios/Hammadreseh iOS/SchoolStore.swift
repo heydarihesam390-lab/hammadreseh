@@ -45,6 +45,7 @@ final class SchoolStore {
             cacheDate = cached.savedAt
             usingCache = true
             restoring = false
+            WidgetSync.publish(cached.data)
             await fetch(api, session: stored, owner: stored.user.id)
         } else {
             await fetch(api, session: stored, owner: stored.user.id)
@@ -142,6 +143,7 @@ final class SchoolStore {
         cacheDate = now
         usingCache = false
         SchoolCache.save(loaded, owner: owner, at: now)
+        WidgetSync.publish(loaded)
     }
 
     /// Refreshes by itself as soon as the connection comes back while saved data is on screen.
@@ -173,6 +175,7 @@ final class SchoolStore {
         cacheDate = nil
         loadLocalProgress()
         data = .sample
+        WidgetSync.publish(.sample)
     }
 
     func signOut() {
@@ -182,6 +185,7 @@ final class SchoolStore {
             SessionVault.clear()
             UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
         }
+        WidgetSync.clear()
         demo = false
         session = nil
         data = nil
