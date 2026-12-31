@@ -9,7 +9,7 @@ A native SwiftUI student application for iOS 26. It shares the Supabase school b
 - **Sign-in with the school account.** The same username and password as the web and Android apps: no email address and no sign-up. The session is kept in the Keychain and renewed before it expires, service error codes are turned into Persian messages, and an account the school created with a first password is offered a password change once after signing in.
 - **Four native tabs:** Home, Schedule, Homework and Account.
 - **Home:** the running or next lesson, the day's lessons, shortcuts, points, the study summary and the nearest homework.
-- **Schedule:** the weekly timetable with half-periods, a live lesson card and a lesson sheet.
+- **Schedule:** the weekly timetable with half-periods, a day view, a week list and a week table, a live lesson card and a lesson sheet.
 - **Homework:** filters, search, steps with a checklist, local reminders and per-item progress.
 - **Grades and attendance** with Jalali dates.
 - **Points:** this term's total, the class rank, the full history with a positive/negative filter and the class ranking with podium, shared ranks and a "my rank" jump.

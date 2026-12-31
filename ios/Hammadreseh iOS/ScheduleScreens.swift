@@ -194,6 +194,8 @@ struct ClassStatus: View {
     }
 }
 
+private enum ScheduleViewMode: Hashable { case day, list, table }
+
 struct ScheduleScreen: View {
     @Environment(SchoolStore.self) private var store
     @Environment(\.schoolTint) private var tint
@@ -203,7 +205,7 @@ struct ScheduleScreen: View {
         let today = SchoolCalendar.schoolDay(.now)
         return today < 5 ? today : 0
     }
-    @State private var fullWeek = false
+    @State private var mode: ScheduleViewMode = .day
     @State private var lesson: LessonTarget?
     let data: SchoolData
 
@@ -212,23 +214,29 @@ struct ScheduleScreen: View {
             if let code = data.profile.classCode {
                 Text("کلاس \(code) • زمان به وقت تهران").font(.subheadline).foregroundStyle(.secondary)
             }
-            Picker("نمای برنامه", selection: $fullWeek) {
-                Text("روزانه").tag(false)
-                Text("هفتگی").tag(true)
+            Picker("نمای برنامه", selection: $mode) {
+                Text("روزانه").tag(ScheduleViewMode.day)
+                Text("هفتگی").tag(ScheduleViewMode.list)
+                Text("جدول").tag(ScheduleViewMode.table)
             }.pickerStyle(.segmented)
             TimelineView(.everyMinute) { context in
                 ClassStatus(timetable: data.timetable, now: context.date) { slot, date in
                     lesson = LessonTarget(slot: slot, date: date)
                 }
             }
-            if fullWeek {
+            switch mode {
+            case .list:
                 ForEach(0..<5) { index in
                     VStack(alignment: .leading, spacing: 8) {
                         SectionHeading(title: SchoolCalendar.weekdays[index])
                         lessonRows(index)
                     }
                 }
-            } else {
+            case .table:
+                WeekTable(timetable: data.timetable) { slot, date in
+                    lesson = LessonTarget(slot: slot, date: date)
+                }
+            case .day:
                 ScrollView(.horizontal) {
                     HStack(spacing: 7) {
                         ForEach(0..<5) { index in
@@ -266,7 +274,7 @@ struct ScheduleScreen: View {
                   .first(where: { $0.lesson.subjectId == link.subjectId })
         else { return }
         day = link.day
-        fullWeek = false
+        mode = .day
         let now = Date.now
         let today = SchoolCalendar.schoolDay(now)
         let base = SchoolCalendar.weekDate(link.day, from: now)
@@ -307,6 +315,198 @@ struct ScheduleScreen: View {
                 }
             }
         }
+    }
+}
+
+/// The week as a Saturday–Wednesday table: periods down the side with their start time, one
+/// column per school day. Every filled cell opens the same lesson sheet as the list.
+private struct WeekTable: View {
+    @Environment(\.schoolTint) private var tint
+    @ScaledMetric(relativeTo: .caption2) private var timeWidth: CGFloat = 36
+    @ScaledMetric(relativeTo: .caption2) private var minCellHeight: CGFloat = 42
+    let timetable: [[Period]]
+    let select: (ScheduleSlot, Date) -> Void
+
+    private let gap: CGFloat = 4
+    private var days: [Int] { Array(0..<SchoolCalendar.schoolDays) }
+    private var slotsByDay: [[ScheduleSlot]] { days.map { ScheduleSlot.forDay($0, in: timetable) } }
+    private var periods: [Int] {
+        let last = slotsByDay.flatMap { $0 }.map(\.period).max() ?? 0
+        return Array(1...max(1, last))
+    }
+
+    var body: some View {
+        if slotsByDay.contains(where: { !$0.isEmpty }) {
+            VStack(alignment: .leading, spacing: 10) {
+                TimelineView(.everyMinute) { context in
+                    grid(now: context.date)
+                }
+                Text("ساعت هر زنگ در هر روز کمی فرق دارد؛ برای دیدن ساعت و جزئیات کلاس روی خانهٔ آن بزنید.")
+                    .font(.footnote).foregroundStyle(.secondary)
+            }
+            .schoolCard(padding: 10)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        } else {
+            EmptyCard(title: "کلاسی ثبت نشده", icon: "calendar")
+        }
+    }
+
+    private func grid(now: Date) -> some View {
+        let minute = SchoolCalendar.minutes(now)
+        let today = SchoolCalendar.schoolDay(now)
+        let todayIndex = today < SchoolCalendar.schoolDays ? today : -1
+        return VStack(spacing: gap) {
+            HStack(alignment: .bottom, spacing: gap) {
+                Image(systemName: "clock")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .frame(width: timeWidth)
+                    .accessibilityHidden(true)
+                ForEach(days, id: \.self) { day in
+                    dayHeader(day, today: todayIndex, now: now)
+                }
+            }
+            ForEach(periods, id: \.self) { period in
+                HStack(alignment: .top, spacing: gap) {
+                    timeCell(period)
+                    ForEach(days, id: \.self) { day in
+                        cell(day: day, period: period, today: todayIndex, minute: minute, now: now)
+                    }
+                }
+            }
+        }
+        .accessibilityElement(children: .contain)
+    }
+
+    /// Day column header: the weekday name, and today / holiday / this week's date beneath it.
+    private func dayHeader(_ day: Int, today: Int, now: Date) -> some View {
+        let isToday = day == today
+        let holiday = slotsByDay[day].isEmpty
+        let date = SchoolCalendar.weekDate(day, from: now)
+        let tag = holiday ? "تعطیل"
+            : isToday ? "امروز"
+            : fa(SchoolCalendar.calendar.component(.day, from: date))
+        return VStack(spacing: 3) {
+            Text(SchoolCalendar.weekdays[day])
+                .font(.caption2.weight(.bold))
+            Text(tag)
+                .font(.caption2.weight(isToday ? .bold : .regular))
+                .monospacedDigit()
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.6)
+        .foregroundStyle(isToday ? Color(uiColor: .systemBackground) : (holiday ? Color.secondary : Color.primary))
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 6)
+        .padding(.horizontal, 2)
+        .background(isToday ? tint : schoolCanvas, in: .rect(cornerRadius: 10))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(SchoolCalendar.weekdays[day] + (isToday ? "، امروز" : "") + (holiday ? "، تعطیل" : ""))
+        .accessibilityAddTraits(isToday ? [.isSelected] : [])
+    }
+
+    /// The period label and the time that period starts, beside every row.
+    private func timeCell(_ period: Int) -> some View {
+        let start = slotsByDay.flatMap { $0 }.filter { $0.period == period }.map(\.start).min()
+        return VStack(spacing: 2) {
+            if let start {
+                Text(SchoolCalendar.time(start))
+                    .font(.caption2.weight(.bold))
+                    .monospacedDigit()
+            }
+            Text("زنگ \(fa(period))")
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.6)
+        .padding(.top, 7)
+        .frame(width: timeWidth)
+        .frame(maxHeight: .infinity, alignment: .top)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(start.map { "زنگ \(fa(period))، ساعت شروع \(SchoolCalendar.time($0))" } ?? "زنگ \(fa(period))")
+    }
+
+    @ViewBuilder
+    private func cell(day: Int, period: Int, today: Int, minute: Int, now: Date) -> some View {
+        let slots = slotsByDay[day].filter { $0.period == period }
+        let isToday = day == today
+        if slots.isEmpty {
+            emptyCell(day: day, period: period, isToday: isToday)
+        } else {
+            let date = SchoolCalendar.weekDate(day, from: now)
+            VStack(spacing: gap) {
+                ForEach(slots) { slot in
+                    lessonButton(slot, day: day, date: date, isToday: isToday, minute: minute)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        }
+    }
+
+    private func emptyCell(day: Int, period: Int, isToday: Bool) -> some View {
+        Text("—")
+            .font(.caption2)
+            .foregroundStyle(.tertiary)
+            .frame(maxWidth: .infinity, minHeight: minCellHeight, maxHeight: .infinity)
+            .background(isToday ? tint.opacity(0.06) : Color.clear, in: .rect(cornerRadius: 10))
+            .overlay {
+                RoundedRectangle(cornerRadius: 10)
+                    .strokeBorder(isToday ? tint.opacity(0.4) : Color.secondary.opacity(0.25),
+                                  style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
+            }
+            .accessibilityLabel("\(SchoolCalendar.weekdays[day])، زنگ \(fa(period)): کلاس ندارد")
+    }
+
+    private func lessonButton(_ slot: ScheduleSlot, day: Int, date: Date, isToday: Bool, minute: Int) -> some View {
+        let subject = Subject.forID(slot.lesson.subjectId)
+        let live = isToday && slot.start <= minute && minute < slot.end
+        let past = isToday && minute >= slot.end
+        let border: Color = live ? tint : (isToday ? tint.opacity(0.55) : Color.clear)
+        return Button { select(slot, date) } label: {
+            VStack(spacing: 2) {
+                Text(subject.name)
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(subject.color)
+                if let teacher = slot.lesson.teacher, !teacher.isEmpty {
+                    Text(teacher)
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+                if live {
+                    Text("اکنون")
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 5)
+                        .padding(.vertical, 1)
+                        .background(tint, in: Capsule())
+                }
+            }
+            .multilineTextAlignment(.center)
+            .lineLimit(3)
+            .minimumScaleFactor(0.6)
+            .padding(.vertical, 6)
+            .padding(.horizontal, 3)
+            .frame(maxWidth: .infinity, minHeight: minCellHeight, maxHeight: .infinity, alignment: .top)
+            .background(subject.color.opacity(live ? 0.3 : 0.14), in: .rect(cornerRadius: 10))
+            .overlay {
+                RoundedRectangle(cornerRadius: 10).strokeBorder(border, lineWidth: live ? 2 : 1.2)
+            }
+            .contentShape(.rect(cornerRadius: 10))
+        }
+        .buttonStyle(.plain)
+        .opacity(past ? 0.65 : 1)
+        .accessibilityLabel(lessonLabel(slot, subject: subject, day: day, live: live))
+    }
+
+    private func lessonLabel(_ slot: ScheduleSlot, subject: Subject, day: Int, live: Bool) -> String {
+        var parts = [SchoolCalendar.weekdays[day], "زنگ \(fa(slot.period))"]
+        if slot.half > 0 { parts.append("نیم‌زنگ \(fa(slot.half))") }
+        parts.append(subject.name)
+        if let teacher = slot.lesson.teacher, !teacher.isEmpty { parts.append(teacher) }
+        parts.append(slot.time)
+        if live { parts.append("در حال برگزاری") }
+        return parts.joined(separator: "، ")
     }
 }
 
