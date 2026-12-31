@@ -4,12 +4,13 @@ struct ContentView: View {
     @State private var store = SchoolStore()
     @AppStorage("school-appearance") private var appearance = "system"
     @AppStorage("school-text-size") private var textSize = "system"
+    @AppStorage("school-language") private var language = SchoolLanguage.fa.rawValue
     @Environment(\.scenePhase) private var phase
 
     var body: some View {
         Group {
             if store.restoring {
-                ProgressView("در حال آماده‌سازی هم‌مدرسه…")
+                ProgressView(L("در حال آماده‌سازی هم‌مدرسه…", "Preparing HamMadreseh…"))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background(schoolCanvas.ignoresSafeArea())
             } else if let data = store.data {
@@ -20,13 +21,21 @@ struct ContentView: View {
             }
         }
         .environment(store)
-        .environment(\.layoutDirection, .rightToLeft)
-        .environment(\.locale, Locale(identifier: "fa_IR"))
+        .environment(\.layoutDirection, SchoolLanguage.isEnglish ? .leftToRight : .rightToLeft)
+        .environment(\.locale, SchoolLanguage.locale)
         .environment(\.schoolTint, SchoolAccents.fixed)
         .schoolTextSize(textSize)
         .preferredColorScheme(appearance == "dark" ? .dark : appearance == "light" ? .light : nil)
         .tint(SchoolAccents.fixed)
-        .task { await store.restore() }
+        .task {
+            SchoolLanguage.store(SchoolLanguage(rawValue: language) ?? .fa)
+            await store.restore()
+        }
+        .onChange(of: language) { _, value in
+            SchoolLanguage.store(SchoolLanguage(rawValue: value) ?? .fa)
+            WidgetSync.reload()
+            Task { await store.refreshReminders() }
+        }
         .sheet(isPresented: Binding(get: { store.suggestPasswordChange }, set: { if !$0 { store.dismissPasswordSuggestion() } })) {
             ChangePasswordSheet()
         }
@@ -63,7 +72,7 @@ private struct SchoolTabs: View {
 
     var body: some View {
         TabView(selection: $tab) {
-            Tab("خانه", systemImage: "house", value: .home) {
+            Tab(L("خانه", "Home"), systemImage: "house", value: .home) {
                 NavigationStack(path: $homePath) {
                     HomeScreen(data: data, openSchedule: { tab = .schedule }, openHomework: {
                         homeworkPath = []
@@ -74,16 +83,16 @@ private struct SchoolTabs: View {
                     .schoolRoutes(data)
                 }
             }
-            Tab("برنامه", systemImage: "calendar", value: .schedule) {
+            Tab(L("برنامه", "Schedule"), systemImage: "calendar", value: .schedule) {
                 NavigationStack { ScheduleScreen(data: data) }
             }
-            Tab("تکالیف", systemImage: "checklist", value: .homework) {
+            Tab(L("تکالیف", "Homework"), systemImage: "checklist", value: .homework) {
                 NavigationStack(path: $homeworkPath) {
                     HomeworkScreen(assignments: data.assignments).schoolRoutes(data)
                 }
             }
             .badge(data.assignments.filter { $0.dueAt <= .now && !store.completed.contains($0.id) }.count)
-            Tab("حساب کاربری", systemImage: "person.crop.circle", value: .profile) {
+            Tab(L("حساب کاربری", "Account"), systemImage: "person.crop.circle", value: .profile) {
                 NavigationStack(path: $profilePath) {
                     ProfileScreen(profile: data.profile).schoolRoutes(data)
                 }
@@ -99,8 +108,8 @@ private struct SchoolTabs: View {
         .animation(.snappy, value: store.usingCache)
         .onReceive(NotificationCenter.default.publisher(for: .schoolShortcut)) { _ in openRequestedPage() }
         .onAppear { openRequestedPage() }
-        .alert("هم‌مدرسه", isPresented: Binding(get: { store.issue != nil }, set: { if !$0 { store.issue = nil } })) {
-            Button("باشه", role: .cancel) {}
+        .alert(L("هم‌مدرسه", "HamMadreseh"), isPresented: Binding(get: { store.issue != nil }, set: { if !$0 { store.issue = nil } })) {
+            Button(L("باشه", "OK"), role: .cancel) {}
         } message: {
             Text(store.issue ?? "")
         }
@@ -136,10 +145,10 @@ private extension View {
             case .advisor: AdvisorScreen()
             case let .assignment(id):
                 if let item = data.assignments.first(where: { $0.id == id }) { AssignmentScreen(item: item) }
-                else { ContentUnavailableView("تکلیف پیدا نشد", systemImage: "checklist") }
+                else { ContentUnavailableView(L("تکلیف پیدا نشد", "Homework Not Found"), systemImage: "checklist") }
             case let .bulletin(id):
                 if let item = data.bulletins.first(where: { $0.id == id }) { BulletinDetail(item: item) }
-                else { ContentUnavailableView("اطلاعیه پیدا نشد", systemImage: "megaphone") }
+                else { ContentUnavailableView(L("اطلاعیه پیدا نشد", "Announcement Not Found"), systemImage: "megaphone") }
             }
         }
     }

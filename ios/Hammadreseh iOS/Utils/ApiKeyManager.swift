@@ -18,7 +18,27 @@ final class ApiKeyManager {
     static let shared = ApiKeyManager()
 
     private var values: [String: String] = [:]
-    private(set) var problem: String?
+    private var problemReason: ProblemReason?
+
+    private enum ProblemReason {
+        case missingFile
+        case unreadable
+        case decryptionFailed(Int)
+    }
+
+    /// The problem in the language chosen in Settings; nil when the configuration loaded.
+    var problem: String? {
+        switch problemReason {
+        case .none: nil
+        case .missingFile:
+            L("پروندهٔ تنظیمات سرویس مدرسه در برنامه نیست.", "The school service configuration file is missing from the app.")
+        case .unreadable:
+            L("پروندهٔ تنظیمات سرویس مدرسه خوانده نشد.", "The school service configuration file could not be read.")
+        case .decryptionFailed(let failed):
+            L("کلیدهای سرویس مدرسه رمزگشایی نشدند (\(failed) مورد).",
+              "The school service keys could not be decrypted (\(failed) items).")
+        }
+    }
 
     private init() {
         load()
@@ -35,13 +55,13 @@ final class ApiKeyManager {
 
     private func load() {
         guard let url = Bundle.main.url(forResource: "ENCRYPTED_KEYS", withExtension: "plist") else {
-            problem = "پروندهٔ تنظیمات سرویس مدرسه در برنامه نیست."
+            problemReason = .missingFile
             return
         }
         guard let data = try? Data(contentsOf: url),
               let plist = try? PropertyListSerialization.propertyList(from: data, options: [], format: nil) as? [String: Any],
               !plist.isEmpty else {
-            problem = "پروندهٔ تنظیمات سرویس مدرسه خوانده نشد."
+            problemReason = .unreadable
             return
         }
         let key = Self.derivedKey(for: Self.projectName)
@@ -58,7 +78,7 @@ final class ApiKeyManager {
             values[name] = text
         }
         if values.isEmpty {
-            problem = "کلیدهای سرویس مدرسه رمزگشایی نشدند (\(failed) مورد)."
+            problemReason = .decryptionFailed(failed)
         }
     }
 

@@ -25,15 +25,18 @@ enum SchoolAPIError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .missingConfig: "اتصال به سرویس مدرسه هنوز تنظیم نشده است. برای دیدن محیط برنامه از حالت نمونه استفاده کنید."
-        case .invalidLogin: "نام کاربری یا رمز عبور درست نیست."
-        case .sessionExpired: "نشست شما پایان یافته است؛ دوباره وارد شوید."
-        case .notStudent: "این نسخهٔ آیفون فعلاً برای حساب دانش‌آموزی است."
-        case .profileMissing: "پروفایل مدرسه پیدا نشد. با مدیر مدرسه تماس بگیرید."
-        case .server: "دریافت اطلاعات انجام نشد. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید."
-        case .rateLimited: "تلاش‌های زیاد. کمی بعد دوباره امتحان کنید."
-        case .weakPassword: "رمز عبور ضعیف است. رمز طولانی‌تری انتخاب کنید."
-        case .emailNotConfirmed: "این حساب هنوز تأیید نشده است. با مدیر مدرسه تماس بگیرید."
+        case .missingConfig: L("اتصال به سرویس مدرسه هنوز تنظیم نشده است. برای دیدن محیط برنامه از حالت نمونه استفاده کنید.",
+                               "The school service connection is not configured yet. Use demo mode to explore the app.")
+        case .invalidLogin: L("نام کاربری یا رمز عبور درست نیست.", "The username or password is incorrect.")
+        case .sessionExpired: L("نشست شما پایان یافته است؛ دوباره وارد شوید.", "Your session has expired. Sign in again.")
+        case .notStudent: L("این نسخهٔ آیفون فعلاً برای حساب دانش‌آموزی است.", "This iPhone app is currently for student accounts only.")
+        case .profileMissing: L("پروفایل مدرسه پیدا نشد. با مدیر مدرسه تماس بگیرید.", "School profile not found. Contact your school administrator.")
+        case .server: L("دریافت اطلاعات انجام نشد. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.",
+                        "Could not load data. Check your internet connection and try again.")
+        case .rateLimited: L("تلاش‌های زیاد. کمی بعد دوباره امتحان کنید.", "Too many attempts. Try again in a little while.")
+        case .weakPassword: L("رمز عبور ضعیف است. رمز طولانی‌تری انتخاب کنید.", "The password is too weak. Choose a longer password.")
+        case .emailNotConfirmed: L("این حساب هنوز تأیید نشده است. با مدیر مدرسه تماس بگیرید.",
+                                   "This account has not been confirmed yet. Contact your school administrator.")
         }
     }
 }
@@ -44,13 +47,18 @@ enum AdvisorError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .notAvailable: "مشاور در حالت نمونه در دسترس نیست؛ برای گفت‌وگو با حساب مدرسه وارد شوید."
-        case .notConfigured: "سرویس مشاور هنوز تنظیم نشده است. کمی بعد دوباره تلاش کنید."
-        case .offline: "اتصال به سرویس مشاور برقرار نشد. اینترنت را بررسی کنید و دوباره تلاش کنید."
-        case .consentRequired: "برای استفاده از مشاور، اجازهٔ دسترسی به داده‌هایتان لازم است."
-        case .sessionExpired: "نشست شما منقضی شده است. دوباره وارد شوید."
-        case .upstream: "سرویس مشاور پاسخ نداد. کمی بعد دوباره تلاش کنید."
-        case .other: "پیشنهاد دریافت نشد. دوباره تلاش کنید."
+        case .notAvailable: L("مشاور در حالت نمونه در دسترس نیست؛ برای گفت‌وگو با حساب مدرسه وارد شوید.",
+                              "The advisor is not available in demo mode; sign in to a school account to chat.")
+        case .notConfigured: L("سرویس مشاور هنوز تنظیم نشده است. کمی بعد دوباره تلاش کنید.",
+                               "The advisor service is not configured yet. Try again shortly.")
+        case .offline: L("اتصال به سرویس مشاور برقرار نشد. اینترنت را بررسی کنید و دوباره تلاش کنید.",
+                         "Could not reach the advisor service. Check your internet connection and try again.")
+        case .consentRequired: L("برای استفاده از مشاور، اجازهٔ دسترسی به داده‌هایتان لازم است.",
+                                 "To use the advisor, permission to access your data is required.")
+        case .sessionExpired: L("نشست شما منقضی شده است. دوباره وارد شوید.", "Your session has expired. Sign in again.")
+        case .upstream: L("سرویس مشاور پاسخ نداد. کمی بعد دوباره تلاش کنید.",
+                          "The advisor service did not respond. Try again shortly.")
+        case .other: L("پیشنهاد دریافت نشد. دوباره تلاش کنید.", "No suggestion was received. Try again.")
         }
     }
 }
@@ -72,7 +80,7 @@ struct SchoolAPI {
     static var configurationProblem: String? {
         if configuration != nil { return nil }
         if let problem = ApiKeyManager.shared.problem { return problem }
-        return "نشانی یا کلید سرویس مدرسه معتبر نیست."
+        return L("نشانی یا کلید سرویس مدرسه معتبر نیست.", "The school service address or key is invalid.")
     }
 
     private static func isLegacyAnonKey(_ key: String) -> Bool {

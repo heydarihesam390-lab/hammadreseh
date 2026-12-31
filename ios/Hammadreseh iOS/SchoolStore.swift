@@ -363,7 +363,7 @@ final class SchoolStore {
             let message = (error as? AdvisorError)?.errorDescription
                 ?? (error as? SchoolAPIError)?.errorDescription
                 ?? AdvisorError.other.errorDescription
-                ?? "پیشنهاد دریافت نشد. دوباره تلاش کنید."
+                ?? L("پیشنهاد دریافت نشد. دوباره تلاش کنید.", "No suggestion was received. Try again.")
             advisor.append(AdvisorMessage(role: .advisor, text: message, isError: true))
             saveLocalProgress()
         }
@@ -377,21 +377,29 @@ final class SchoolStore {
     }
 
     func scheduleReminder(_ assignment: Assignment) async -> String {
-        guard !demo, let owner = session?.user.id else { return "برای تنظیم یادآوری وارد حساب مدرسه شوید." }
-        guard SchoolReminder.enabled else { return "یادآوری تکالیف در تنظیمات خاموش است." }
-        guard let date = SchoolReminder.date(for: assignment.dueAt) else { return "زمان یادآوری (یک روز پیش از مهلت) گذشته است." }
+        guard !demo, let owner = session?.user.id else {
+            return L("برای تنظیم یادآوری وارد حساب مدرسه شوید.", "Sign in to your school account to set a reminder.")
+        }
+        guard SchoolReminder.enabled else {
+            return L("یادآوری تکالیف در تنظیمات خاموش است.", "Homework reminders are off in Settings.")
+        }
+        guard let date = SchoolReminder.date(for: assignment.dueAt) else {
+            return L("زمان یادآوری (یک روز پیش از مهلت) گذشته است.", "The reminder time (one day before the deadline) has passed.")
+        }
         do {
             let center = UNUserNotificationCenter.current()
             guard try await center.requestAuthorization(options: [.alert, .sound]) else {
-                return "برای دریافت یادآوری، اعلان‌های هم‌مدرسه را در تنظیمات آیفون فعال کنید."
+                return L("برای دریافت یادآوری، اعلان‌های هم‌مدرسه را در تنظیمات آیفون فعال کنید.",
+                         "To receive reminders, turn on HamMadreseh notifications in iPhone Settings.")
             }
             guard session?.user.id == owner, !demo, !completed.contains(assignment.id) else {
-                return "یادآوری تنظیم نشد."
+                return L("یادآوری تنظیم نشد.", "Reminder not set.")
             }
             try await center.add(SchoolReminder.request(identifier: assignment.id, date: date))
-            return "یادآوری برای \(SchoolCalendar.label(date, time: true)) تنظیم شد."
+            return L("یادآوری برای \(SchoolCalendar.label(date, time: true)) تنظیم شد.",
+                     "Reminder set for \(SchoolCalendar.label(date, time: true)).")
         } catch {
-            return "یادآوری تنظیم نشد. دوباره تلاش کنید."
+            return L("یادآوری تنظیم نشد. دوباره تلاش کنید.", "Reminder could not be set. Try again.")
         }
     }
 
@@ -484,8 +492,9 @@ enum SchoolReminder {
 
     static func request(identifier: String, date: Date) -> UNNotificationRequest {
         let content = UNMutableNotificationContent()
-        content.title = "یادآوری تکلیف"
-        content.body = "مهلت یکی از تکالیف نزدیک است. هم‌مدرسه را باز کنید."
+        content.title = L("یادآوری تکلیف", "Homework Reminder")
+        content.body = L("مهلت یکی از تکالیف نزدیک است. هم‌مدرسه را باز کنید.",
+                         "A homework deadline is coming up. Open HamMadreseh.")
         content.sound = .default
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = SchoolCalendar.tehran
@@ -518,7 +527,7 @@ enum SchoolExamReminder {
 
     private static func request(identifier: String, body: String, date: Date) -> UNNotificationRequest {
         let content = UNMutableNotificationContent()
-        content.title = "یادآوری امتحان"
+        content.title = L("یادآوری امتحان", "Exam Reminder")
         content.body = body
         content.sound = .default
         var calendar = Calendar(identifier: .gregorian)
@@ -548,7 +557,10 @@ struct StudyPlanItem: Codable, Identifiable, Hashable {
     var start: Int
     var minutes: Int
 
-    var time: String { "\(SchoolCalendar.time(start)) تا \(SchoolCalendar.time(start + minutes))" }
+    var time: String {
+        L("\(SchoolCalendar.time(start)) تا \(SchoolCalendar.time(start + minutes))",
+          "\(SchoolCalendar.time(start)) – \(SchoolCalendar.time(start + minutes))")
+    }
 }
 
 private struct LocalProgress: Codable {

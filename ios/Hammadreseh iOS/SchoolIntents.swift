@@ -78,9 +78,11 @@ private enum ShortcutText {
 
     static func missing() -> String {
         if SessionVault.read() == nil {
-            return "اول برنامه را باز کنید و وارد حساب مدرسه شوید تا داده‌های مدرسه روی دستگاه ذخیره شوند."
+            return L("اول برنامه را باز کنید و وارد حساب مدرسه شوید تا داده‌های مدرسه روی دستگاه ذخیره شوند.",
+                     "Open the app first and sign in to your school account so school data is saved on this device.")
         }
-        return "هنوز داده‌ای از مدرسه روی این دستگاه ذخیره نشده است. اینترنت را وصل کنید و برنامه را یک بار باز کنید."
+        return L("هنوز داده‌ای از مدرسه روی این دستگاه ذخیره نشده است. اینترنت را وصل کنید و برنامه را یک بار باز کنید.",
+                 "No school data is saved on this device yet. Connect to the internet and open the app once.")
     }
 
     static func subject(_ slot: ScheduleSlot) -> String {
@@ -105,18 +107,22 @@ private enum ShortcutText {
         let slots = ScheduleSlot.forDay(day, in: timetable)
 
         if let slot = slots.first(where: { $0.start <= minute && minute < $0.end }) {
-            return "کلاس \(subject(slot)) • ساعت \(slot.time) • \(fa(slot.end - minute)) دقیقهٔ باقی‌مانده."
+            return L("کلاس \(subject(slot)) • ساعت \(slot.time) • \(fa(slot.end - minute)) دقیقهٔ باقی‌مانده.",
+                     "\(subject(slot)) class • \(slot.time) • \(fa(slot.end - minute)) minutes left.")
         }
         if let slot = slots.first(where: { minute < $0.start }) {
-            return "کلاس بعدی: \(subject(slot)) • ساعت \(slot.time) • \(fa(slot.start - minute)) دقیقهٔ دیگر."
+            return L("کلاس بعدی: \(subject(slot)) • ساعت \(slot.time) • \(fa(slot.start - minute)) دقیقهٔ دیگر.",
+                     "Next class: \(subject(slot)) • \(slot.time) • in \(fa(slot.start - minute)) minutes.")
         }
         guard let next = weekClass(after: day, in: timetable) else {
-            return "برنامهٔ کلاسی روی این دستگاه ثبت نشده است."
+            return L("برنامهٔ کلاسی روی این دستگاه ثبت نشده است.", "No timetable is saved on this device.")
         }
         if day < SchoolCalendar.schoolDays {
-            return "کلاس‌های امروز تمام شد. کلاس بعدی: \(SchoolCalendar.weekdays[next.day])، \(subject(next.slot)) • ساعت \(next.slot.time)."
+            return L("کلاس‌های امروز تمام شد. کلاس بعدی: \(SchoolCalendar.weekdays[next.day])، \(subject(next.slot)) • ساعت \(next.slot.time).",
+                     "Today’s classes are over. Next class: \(SchoolCalendar.weekdays[next.day]), \(subject(next.slot)) • \(next.slot.time).")
         }
-        return "امروز تعطیل است. کلاس بعدی هفته: \(SchoolCalendar.weekdays[next.day])، \(subject(next.slot)) • ساعت \(next.slot.time)."
+        return L("امروز تعطیل است. کلاس بعدی هفته: \(SchoolCalendar.weekdays[next.day])، \(subject(next.slot)) • ساعت \(next.slot.time).",
+                 "Today is a holiday. Next class this week: \(SchoolCalendar.weekdays[next.day]), \(subject(next.slot)) • \(next.slot.time).")
     }
 
     static func todaySchedule() -> String {
@@ -125,26 +131,30 @@ private enum ShortcutText {
         let day = SchoolCalendar.schoolDay(.now)
         if day >= SchoolCalendar.schoolDays {
             if let next = weekClass(after: day, in: timetable) {
-                return "امروز (\(SchoolCalendar.weekdays[day])) تعطیل است. کلاس بعدی هفته: \(SchoolCalendar.weekdays[next.day])، \(subject(next.slot)) • ساعت \(next.slot.time)."
+                return L("امروز (\(SchoolCalendar.weekdays[day])) تعطیل است. کلاس بعدی هفته: \(SchoolCalendar.weekdays[next.day])، \(subject(next.slot)) • ساعت \(next.slot.time).",
+                         "Today (\(SchoolCalendar.weekdays[day])) is a holiday. Next class this week: \(SchoolCalendar.weekdays[next.day]), \(subject(next.slot)) • \(next.slot.time).")
             }
-            return "امروز (\(SchoolCalendar.weekdays[day])) تعطیل است و کلاس بعدی در برنامه ثبت نشده است."
+            return L("امروز (\(SchoolCalendar.weekdays[day])) تعطیل است و کلاس بعدی در برنامه ثبت نشده است.",
+                     "Today (\(SchoolCalendar.weekdays[day])) is a holiday and no next class is scheduled.")
         }
         let slots = ScheduleSlot.forDay(day, in: timetable)
-        guard !slots.isEmpty else { return "امروز کلاسی ندارید." }
-        let list = slots.map { "\(subject($0)) \($0.time)" }.joined(separator: "، ")
-        return "برنامهٔ امروز، \(fa(slots.count)) کلاس: \(list)."
+        guard !slots.isEmpty else { return L("امروز کلاسی ندارید.", "You have no classes today.") }
+        let list = slots.map { "\(subject($0)) \($0.time)" }.joined(separator: L("، ", ", "))
+        return L("برنامهٔ امروز، \(fa(slots.count)) کلاس: \(list).",
+                 "Today’s schedule, \(fa(slots.count)) \(slots.count == 1 ? "class" : "classes"): \(list).")
     }
 
     static func openHomework() -> String {
         guard let loaded = load() else { return missing() }
         let done = completed(owner: loaded.owner)
         let open = loaded.data.assignments.filter { !done.contains($0.id) }.sorted { $0.dueAt < $1.dueAt }
-        guard !open.isEmpty else { return "تکلیف بازی ندارید." }
+        guard !open.isEmpty else { return L("تکلیف بازی ندارید.", "You have no open homework.") }
         let now = Date.now
         let list = open.prefix(3).map {
             "\(Subject.forID($0.subjectId).name): \($0.title) (\(dueLabel($0.dueAt, now: now)))"
-        }.joined(separator: "، ")
-        return "\(fa(open.count)) تکلیف باز دارید: \(list)."
+        }.joined(separator: L("، ", ", "))
+        return L("\(fa(open.count)) تکلیف باز دارید: \(list).",
+                 "You have \(fa(open.count)) open \(open.count == 1 ? "assignment" : "assignments"): \(list).")
     }
 
     static func dueLabel(_ date: Date, now: Date) -> String {
@@ -152,13 +162,13 @@ private enum ShortcutText {
         let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: now),
                                           to: calendar.startOfDay(for: date)).day ?? 0
         switch days {
-        case 0: return "امروز"
-        case 1: return "فردا"
-        case 2: return "پس‌فردا"
-        case -1: return "دیروز"
+        case 0: return L("امروز", "today")
+        case 1: return L("فردا", "tomorrow")
+        case 2: return L("پس‌فردا", "in two days")
+        case -1: return L("دیروز", "yesterday")
         default:
             if days > 2, days < 7 { return SchoolCalendar.label(date) }
-            if days < -1, days > -7 { return "\(fa(-days)) روز پیش" }
+            if days < -1, days > -7 { return L("\(fa(-days)) روز پیش", "\(fa(-days)) days ago") }
             return SchoolCalendar.label(date)
         }
     }

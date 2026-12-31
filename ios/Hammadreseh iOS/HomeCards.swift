@@ -7,22 +7,23 @@ struct AttendanceCard: View {
 
     var body: some View {
         let summary = data.attendanceSummary
+        let percent = Int((summary.rate * 100).rounded())
         NavigationLink(value: SchoolRoute.attendance) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
                     VStack(alignment: .leading, spacing: 3) {
-                        Text("نرخ حضور").font(.subheadline).foregroundStyle(.secondary)
-                        Text("\(fa(Int((summary.rate * 100).rounded())))٪").font(.title.bold())
-                            .accessibilityLabel("نرخ حضور \(fa(Int((summary.rate * 100).rounded()))) درصد")
+                        Text(L("نرخ حضور", "Attendance Rate")).font(.subheadline).foregroundStyle(.secondary)
+                        Text(L("\(fa(percent))٪", "\(fa(percent))%")).font(.title.bold())
+                            .accessibilityLabel(L("نرخ حضور \(fa(percent)) درصد", "Attendance rate \(fa(percent)) percent"))
                     }
                     Spacer(minLength: 8)
-                    Text("از \(fa(summary.total)) روز آموزشی").font(.footnote).foregroundStyle(.secondary)
+                    Text(L("از \(fa(summary.total)) روز آموزشی", "of \(fa(summary.total)) school days")).font(.footnote).foregroundStyle(.secondary)
                 }
                 ProgressView(value: summary.rate).tint(tint)
                 HStack(spacing: 14) {
-                    Label("\(fa(summary.present)) حاضر", systemImage: "checkmark.circle")
-                    Label("\(fa(summary.late)) تأخیر", systemImage: "clock")
-                    Label("\(fa(summary.excused + summary.absent)) غیبت", systemImage: "calendar")
+                    Label(L("\(fa(summary.present)) حاضر", "\(fa(summary.present)) Present"), systemImage: "checkmark.circle")
+                    Label(L("\(fa(summary.late)) تأخیر", "\(fa(summary.late)) Late"), systemImage: "clock")
+                    Label(L("\(fa(summary.excused + summary.absent)) غیبت", "\(fa(summary.excused + summary.absent)) Absent"), systemImage: "calendar")
                 }
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -32,7 +33,9 @@ struct AttendanceCard: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("حضور و غیاب: \(fa(summary.total)) روز آموزشی، \(fa(summary.late)) تأخیر، \(fa(summary.excused)) غیبت موجه، \(fa(summary.absent)) غیبت ناموجه")
+        .accessibilityLabel(L(
+            "حضور و غیاب: \(fa(summary.total)) روز آموزشی، \(fa(summary.late)) تأخیر، \(fa(summary.excused)) غیبت موجه، \(fa(summary.absent)) غیبت ناموجه",
+            "Attendance: \(fa(summary.total)) school days, \(fa(summary.late)) late, \(fa(summary.excused)) excused, \(fa(summary.absent)) unexcused"))
     }
 }
 
@@ -50,7 +53,7 @@ struct LatestBulletinCard: View {
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.orange)
                     if unread {
-                        Text("تازه")
+                        Text(L("تازه", "New"))
                             .font(.caption2.bold())
                             .foregroundStyle(.white)
                             .padding(.horizontal, 7).padding(.vertical, 2)
@@ -69,7 +72,8 @@ struct LatestBulletinCard: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("اطلاعیهٔ \(item.tag)، \(item.title)\(unread ? "، خوانده‌نشده" : "")")
+        .accessibilityLabel(L("اطلاعیهٔ \(item.tag)، \(item.title)\(unread ? "، خوانده‌نشده" : "")",
+                              "\(item.tag) announcement, \(item.title)\(unread ? ", unread" : "")"))
     }
 }
 
@@ -86,7 +90,7 @@ struct UpcomingExamsCard: View {
                     row(item)
                 }
                 HStack(spacing: 4) {
-                    Text("برنامهٔ امتحانی").font(.subheadline.weight(.semibold)).foregroundStyle(tint)
+                    Text(L("برنامهٔ امتحانی", "Exam Schedule")).font(.subheadline.weight(.semibold)).foregroundStyle(tint)
                     Spacer(minLength: 0)
                     Image(systemName: "chevron.forward").font(.caption).foregroundStyle(.tertiary)
                 }
@@ -109,7 +113,7 @@ struct UpcomingExamsCard: View {
             }
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 7) {
-                    Text(item.isTomorrow ? "فردا" : "امروز")
+                    Text(item.isTomorrow ? L("فردا", "Tomorrow") : L("امروز", "Today"))
                         .font(.caption.weight(.bold))
                         .foregroundStyle(.white)
                         .padding(.horizontal, 8)
@@ -133,9 +137,10 @@ struct UpcomingExamsCard: View {
         var parts: [String] = []
         if let start = exam.start {
             if let end = exam.endDate {
-                parts.append("\(SchoolCalendar.time(start)) تا \(SchoolCalendar.time(SchoolCalendar.minutes(end)))")
+                parts.append(L("\(SchoolCalendar.time(start)) تا \(SchoolCalendar.time(SchoolCalendar.minutes(end)))",
+                               "\(SchoolCalendar.time(start)) – \(SchoolCalendar.time(SchoolCalendar.minutes(end)))"))
             } else {
-                parts.append("ساعت \(SchoolCalendar.time(start))")
+                parts.append(L("ساعت \(SchoolCalendar.time(start))", "at \(SchoolCalendar.time(start))"))
             }
         }
         if let room = exam.room?.trimmingCharacters(in: .whitespacesAndNewlines), !room.isEmpty {
@@ -145,9 +150,10 @@ struct UpcomingExamsCard: View {
     }
 
     private func accessibilityLabel(_ item: UpcomingExam, supporting: String) -> String {
-        let day = item.isTomorrow ? "فردا" : "امروز"
+        let subject = item.exam.subjectName
+        let day = item.isTomorrow ? L("فردا", "Tomorrow") : L("امروز", "Today")
         return supporting.isEmpty
-            ? "\(day)، امتحان \(item.exam.subjectName)"
-            : "\(day)، امتحان \(item.exam.subjectName)، \(supporting)"
+            ? L("\(day)، امتحان \(subject)", "\(day), \(subject) exam")
+            : L("\(day)، امتحان \(subject)، \(supporting)", "\(day), \(subject) exam, \(supporting)")
     }
 }

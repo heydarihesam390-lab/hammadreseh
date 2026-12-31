@@ -10,14 +10,14 @@ struct StudyCard: View {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     VStack(alignment: .leading, spacing: 3) {
-                        Text("مطالعهٔ امروز").font(.subheadline).foregroundStyle(.secondary)
-                        Text("\(fa(store.minutes(on: .now))) دقیقه").font(.title.bold())
+                        Text(L("مطالعهٔ امروز", "Today’s Study")).font(.subheadline).foregroundStyle(.secondary)
+                        Text(L("\(fa(store.minutes(on: .now))) دقیقه", "\(fa(store.minutes(on: .now))) min")).font(.title.bold())
                     }
                     Spacer(minLength: 6)
                     if let goal = store.goal {
-                        Text("هدف: \(fa(goal)) دقیقه").font(.footnote).foregroundStyle(.secondary)
+                        Text(L("هدف: \(fa(goal)) دقیقه", "Goal: \(fa(goal)) min")).font(.footnote).foregroundStyle(.secondary)
                     } else {
-                        Text("هدفی تعیین نشده").font(.footnote).foregroundStyle(.secondary)
+                        Text(L("هدفی تعیین نشده", "No goal set")).font(.footnote).foregroundStyle(.secondary)
                     }
                 }
                 if let goal = store.goal, goal > 0 {
@@ -42,10 +42,13 @@ struct StudyCard: View {
 
     private var next: String {
         guard let session = store.nextSession() else {
-            return store.plan.isEmpty ? "برنامهٔ مطالعهتان را بچینید" : "برای امروز جلسهای نمانده"
+            return store.plan.isEmpty
+                ? L("برنامهٔ مطالعه‌تان را بچینید", "Plan your study sessions")
+                : L("برای امروز جلسه‌ای نمانده", "No sessions left today")
         }
         let subject = Subject.forID(session.subjectID)
-        return "بعدی: \(subject.name) • ساعت \(SchoolCalendar.time(session.start))"
+        return L("بعدی: \(subject.name) • ساعت \(SchoolCalendar.time(session.start))",
+                 "Next: \(subject.name) • at \(SchoolCalendar.time(session.start))")
     }
 }
 
@@ -60,26 +63,28 @@ struct StudyScreen: View {
     var body: some View {
         SchoolPage {
             summary
-            SectionHeading(title: "هفت روز گذشته")
+            SectionHeading(title: L("هفت روز گذشته", "Last Seven Days"))
             StudyChart(days: recentDays)
             dayPicker
-            SectionHeading(title: "برنامهٔ \(SchoolCalendar.weekdays[day])", action: "جلسهٔ تازه") {
+            SectionHeading(title: L("برنامهٔ \(SchoolCalendar.weekdays[day])", "\(SchoolCalendar.weekdays[day]) Schedule"),
+                           action: L("جلسهٔ تازه", "New Session")) {
                 editing = nil
                 showEditor = true
             }
             sessions
-            Text("برنامه هر هفته تکرار می‌شود؛ با تیک‌زدن یک جلسه، مدت آن در گزارش ثبت می‌شود. همهٔ این داده‌ها فقط روی همین دستگاه می‌مانند.")
+            Text(L("برنامه هر هفته تکرار می‌شود؛ با تیک‌زدن یک جلسه، مدت آن در گزارش ثبت می‌شود. همهٔ این داده‌ها فقط روی همین دستگاه می‌مانند.",
+                   "The plan repeats every week; ticking a session logs its minutes in the report. All of this data stays only on this device."))
                 .font(.footnote).foregroundStyle(.secondary)
         }
-        .navigationTitle("مطالعه")
+        .navigationTitle(L("مطالعه", "Study"))
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button { showGoal = true } label: { Image(systemName: "target") }
-                    .accessibilityLabel("هدف روزانه")
+                    .accessibilityLabel(L("هدف روزانه", "Daily Goal"))
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Button { editing = nil; showEditor = true } label: { Image(systemName: "plus") }
-                    .accessibilityLabel("جلسهٔ مطالعهٔ تازه")
+                    .accessibilityLabel(L("جلسهٔ مطالعهٔ تازه", "New Study Session"))
             }
         }
         .sheet(isPresented: $showEditor, onDismiss: { editing = nil }) {
@@ -92,20 +97,23 @@ struct StudyScreen: View {
         let minutes = store.minutes(on: .now)
         return VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
-                Label("مطالعهٔ امروز", systemImage: "timer").font(.headline).foregroundStyle(tint)
+                Label(L("مطالعهٔ امروز", "Today’s Study"), systemImage: "timer").font(.headline).foregroundStyle(tint)
                 Spacer(minLength: 0)
-                Button(store.goal == nil ? "تعیین هدف" : "ویرایش هدف") { showGoal = true }
+                Button(store.goal == nil ? L("تعیین هدف", "Set Goal") : L("ویرایش هدف", "Edit Goal")) { showGoal = true }
                     .font(.subheadline.weight(.semibold))
                     .frame(minHeight: 44)
             }
-            Text("\(fa(minutes)) دقیقه").font(.largeTitle.bold())
+            Text(L("\(fa(minutes)) دقیقه", "\(fa(minutes)) min")).font(.largeTitle.bold())
             if let goal = store.goal, goal > 0 {
                 ProgressView(value: Double(min(minutes, goal)), total: Double(goal))
                     .tint(tint)
-                Text(minutes >= goal ? "هدف امروز کامل شد." : "\(fa(goal - minutes)) دقیقه تا هدف روزانه")
+                Text(minutes >= goal
+                     ? L("هدف امروز کامل شد.", "Today’s goal is complete.")
+                     : L("\(fa(goal - minutes)) دقیقه تا هدف روزانه", "\(fa(goal - minutes)) min to daily goal"))
                     .font(.footnote).foregroundStyle(.secondary)
             } else {
-                Text("هنوز هدف روزانه‌ای تعیین نکرده‌اید؛ مقدارش به انتخاب خودتان است.")
+                Text(L("هنوز هدف روزانه‌ای تعیین نکرده‌اید؛ مقدارش به انتخاب خودتان است.",
+                       "You have not set a daily goal yet; choose whatever suits you."))
                     .font(.footnote).foregroundStyle(.secondary)
             }
         }
@@ -128,7 +136,7 @@ struct StudyScreen: View {
                     Button { day = index } label: {
                         VStack(spacing: 4) {
                             Text(SchoolCalendar.weekdaysShort[index]).font(.caption.bold())
-                            Text(fa(SchoolCalendar.calendar.component(.day, from: date)))
+                            Text(fa(SchoolCalendar.displayCalendar.component(.day, from: date)))
                                 .font(.title3.bold())
                             if !store.sessions(on: index).isEmpty {
                                 Circle()
@@ -141,7 +149,8 @@ struct StudyScreen: View {
                         .background(day == index ? tint : schoolSurface, in: .rect(cornerRadius: 18))
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("\(SchoolCalendar.weekdays[index])، \(fa(store.sessions(on: index).count)) جلسه")
+                    .accessibilityLabel(L("\(SchoolCalendar.weekdays[index])، \(fa(store.sessions(on: index).count)) جلسه",
+                                          "\(SchoolCalendar.weekdays[index]), \(fa(store.sessions(on: index).count)) sessions"))
                     .accessibilityAddTraits(day == index ? [.isSelected] : [])
                 }
             }
@@ -152,8 +161,9 @@ struct StudyScreen: View {
     @ViewBuilder private var sessions: some View {
         let items = store.sessions(on: day)
         if items.isEmpty {
-            EmptyCard(title: "برای این روز برنامه‌ای نچیده‌اید", icon: "calendar.badge.plus",
-                      detail: "زمان و مدت هر جلسه را خودتان تعیین کنید؛ هر جلسه می‌تواند در چند روز هفته تکرار شود.")
+            EmptyCard(title: L("برای این روز برنامه‌ای نچیده‌اید", "No Sessions Planned for This Day"), icon: "calendar.badge.plus",
+                      detail: L("زمان و مدت هر جلسه را خودتان تعیین کنید؛ هر جلسه می‌تواند در چند روز هفته تکرار شود.",
+                                "Set each session’s time and length yourself; a session can repeat on several days of the week."))
         } else {
             VStack(spacing: 8) {
                 ForEach(items) { item in row(item) }
@@ -176,8 +186,8 @@ struct StudyScreen: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(done ? "برگرداندن به انجام‌نشده" : "انجام شد")
-                .accessibilityHint("\(subject.name)، \(item.time)")
+                .accessibilityLabel(done ? L("برگرداندن به انجام‌نشده", "Mark as not done") : L("انجام شد", "Done"))
+                .accessibilityHint("\(subject.name), \(item.time)")
             } else {
                 SymbolTile(symbol: subject.symbol, color: subject.color, size: 42)
             }
@@ -187,22 +197,22 @@ struct StudyScreen: View {
             } label: {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(subject.name).font(.headline).strikethrough(done)
-                    Text("\(item.time) • \(fa(item.minutes)) دقیقه")
+                    Text(L("\(item.time) • \(fa(item.minutes)) دقیقه", "\(item.time) • \(fa(item.minutes)) min"))
                         .font(.caption).foregroundStyle(.secondary)
                     if item.days.count > 1 {
-                        Text("\(fa(item.days.count)) روز در هفته").font(.caption).foregroundStyle(.secondary)
+                        Text(L("\(fa(item.days.count)) روز در هفته", "\(fa(item.days.count)) days a week")).font(.caption).foregroundStyle(.secondary)
                     }
                 }
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("ویرایش جلسهٔ \(subject.name)، \(item.time)")
+            .accessibilityLabel(L("ویرایش جلسهٔ \(subject.name)، \(item.time)", "Edit session \(subject.name), \(item.time)"))
             Spacer(minLength: 0)
             if tickable {
                 Image(systemName: "chevron.forward").font(.caption).foregroundStyle(.tertiary)
             } else {
-                Text("پیش رو").font(.caption).foregroundStyle(.secondary)
+                Text(L("پیش رو", "Upcoming")).font(.caption).foregroundStyle(.secondary)
             }
         }
         .schoolCard(padding: 12)
@@ -247,8 +257,10 @@ private struct StudyChart: View {
 
     private var summary: String {
         days.map { day in
-            "\(SchoolCalendar.weekdays[SchoolCalendar.schoolDay(day.date)])\(day.isToday ? " (امروز)" : ""): \(fa(day.minutes)) دقیقه"
-        }.joined(separator: "، ")
+            let label = SchoolCalendar.weekdays[SchoolCalendar.schoolDay(day.date)]
+            let suffix = day.isToday ? L(" (امروز)", " (today)") : ""
+            return L("\(label)\(suffix): \(fa(day.minutes)) دقیقه", "\(label)\(suffix): \(fa(day.minutes)) min")
+        }.joined(separator: L("، ", ", "))
     }
 }
 
@@ -276,8 +288,8 @@ struct StudyPlanSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("درس") {
-                    Picker("درس", selection: $subjectID) {
+                Section(L("درس", "Subject")) {
+                    Picker(L("درس", "Subject"), selection: $subjectID) {
                         ForEach(Subject.ids, id: \.self) { id in
                             Text(Subject.forID(id).name).tag(id)
                         }
@@ -286,42 +298,44 @@ struct StudyPlanSheet: View {
                 Section {
                     WeekdayPicker(selection: $days)
                 } header: {
-                    Text("روزهای هفته")
+                    Text(L("روزهای هفته", "Days of the Week"))
                 } footer: {
                     if days.isEmpty {
-                        Text("دست‌کم یک روز را انتخاب کنید.").foregroundStyle(.red)
+                        Text(L("دست‌کم یک روز را انتخاب کنید.", "Choose at least one day.")).foregroundStyle(.red)
                     } else {
-                        Text("جلسه در هر روزی که انتخاب کنید تکرار می‌شود.")
+                        Text(L("جلسه در هر روزی که انتخاب کنید تکرار می‌شود.", "The session repeats on every day you choose."))
                     }
                 }
                 Section {
-                    DatePicker("ساعت شروع", selection: startTime, displayedComponents: .hourAndMinute)
-                    Stepper("مدت: \(fa(minutes)) دقیقه", value: $minutes, in: 10...240, step: 5)
+                    DatePicker(L("ساعت شروع", "Start Time"), selection: startTime, displayedComponents: .hourAndMinute)
+                    Stepper(L("مدت: \(fa(minutes)) دقیقه", "Duration: \(fa(minutes)) min"), value: $minutes, in: 10...240, step: 5)
                 } footer: {
-                    Text("پایان جلسه: \(SchoolCalendar.time(startMinutes + minutes))")
+                    Text(L("پایان جلسه: \(SchoolCalendar.time(startMinutes + minutes))",
+                           "Session ends: \(SchoolCalendar.time(startMinutes + minutes))"))
                 }
                 if item != nil {
                     Section {
-                        Button("حذف جلسه", role: .destructive) { confirmDelete = true }
+                        Button(L("حذف جلسه", "Delete Session"), role: .destructive) { confirmDelete = true }
                     }
                 }
             }
-            .navigationTitle(item == nil ? "جلسهٔ مطالعهٔ تازه" : "ویرایش جلسه")
+            .navigationTitle(item == nil ? L("جلسهٔ مطالعهٔ تازه", "New Study Session") : L("ویرایش جلسه", "Edit Session"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("انصراف") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button(L("انصراف", "Cancel")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("ذخیره") { save() }.disabled(days.isEmpty)
+                    Button(L("ذخیره", "Save")) { save() }.disabled(days.isEmpty)
                 }
             }
-            .confirmationDialog("این جلسه از برنامهٔ هفتگی حذف شود؟", isPresented: $confirmDelete, titleVisibility: .visible) {
-                Button("حذف", role: .destructive) {
+            .confirmationDialog(L("این جلسه از برنامهٔ هفتگی حذف شود؟", "Delete this session from the weekly plan?"), isPresented: $confirmDelete, titleVisibility: .visible) {
+                Button(L("حذف", "Delete"), role: .destructive) {
                     if let item { store.deletePlanItem(item.id) }
                     dismiss()
                 }
-                Button("انصراف", role: .cancel) {}
+                Button(L("انصراف", "Cancel"), role: .cancel) {}
             } message: {
-                Text("زمان‌هایی که تا امروز ثبت کرده‌اید در گزارش مطالعه می‌مانند.")
+                Text(L("زمان‌هایی که تا امروز ثبت کرده‌اید در گزارش مطالعه می‌مانند.",
+                       "Minutes you have already logged stay in your study report."))
             }
         }
         .presentationDetents([.large])
@@ -396,25 +410,26 @@ struct StudyGoalSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    Stepper("هدف روزانه: \(fa(minutes)) دقیقه", value: $minutes, in: 15...360, step: 15)
+                    Stepper(L("هدف روزانه: \(fa(minutes)) دقیقه", "Daily goal: \(fa(minutes)) min"), value: $minutes, in: 15...360, step: 15)
                 } footer: {
-                    Text("این عدد فقط برای مقایسه با مطالعهٔ هر روز، در نمودار و کارت خانه، به کار می‌رود.")
+                    Text(L("این عدد فقط برای مقایسه با مطالعهٔ هر روز، در نمودار و کارت خانه، به کار می‌رود.",
+                           "This number is only used to compare with each day’s study in the chart and home card."))
                 }
                 if store.goal != nil {
                     Section {
-                        Button("برداشتن هدف", role: .destructive) {
+                        Button(L("برداشتن هدف", "Remove Goal"), role: .destructive) {
                             store.setGoal(nil)
                             dismiss()
                         }
                     }
                 }
             }
-            .navigationTitle("هدف مطالعهٔ روزانه")
+            .navigationTitle(L("هدف مطالعهٔ روزانه", "Daily Study Goal"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("انصراف") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button(L("انصراف", "Cancel")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("ذخیره") {
+                    Button(L("ذخیره", "Save")) {
                         store.setGoal(minutes)
                         dismiss()
                     }

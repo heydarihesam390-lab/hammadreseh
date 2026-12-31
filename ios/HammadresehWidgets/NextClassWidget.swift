@@ -75,7 +75,7 @@ struct NextClassWidgetView: View {
                 smallLayout
             }
         }
-        .environment(\.layoutDirection, .rightToLeft)
+        .environment(\.layoutDirection, SchoolLanguage.isEnglish ? .leftToRight : .rightToLeft)
         .containerBackground(for: .widget) {
             Color(uiColor: .secondarySystemGroupedBackground)
         }
@@ -88,26 +88,26 @@ struct NextClassWidgetView: View {
 
     private var title: String {
         switch moment.kind {
-        case .current: return "در حال برگزاری"
-        case .nextToday, .nextDay: return "کلاس بعدی"
-        case .holiday: return "تعطیل • کلاس بعدی هفته"
-        case .none: return "کلاس بعدی"
+        case .current: return L("در حال برگزاری", "In Progress")
+        case .nextToday, .nextDay: return L("کلاس بعدی", "Next Class")
+        case .holiday: return L("تعطیل • کلاس بعدی هفته", "Holiday • Next Class This Week")
+        case .none: return L("کلاس بعدی", "Next Class")
         }
     }
 
     private var minutesText: String? {
         guard let minutes = moment.minutes else { return nil }
         switch moment.kind {
-        case .current: return "\(WidgetText.fa(minutes)) دقیقه مانده"
-        case .nextToday: return "\(WidgetText.fa(minutes)) دقیقه دیگر"
+        case .current: return L("\(WidgetText.fa(minutes)) دقیقه مانده", "\(WidgetText.fa(minutes)) min left")
+        case .nextToday: return L("\(WidgetText.fa(minutes)) دقیقه دیگر", "in \(WidgetText.fa(minutes)) min")
         default: return nil
         }
     }
 
     private var minutesUnit: String? {
         switch moment.kind {
-        case .current: return "دقیقه مانده"
-        case .nextToday: return "دقیقه دیگر"
+        case .current: return L("دقیقه مانده", "min left")
+        case .nextToday: return L("دقیقه دیگر", "min")
         default: return nil
         }
     }
@@ -216,7 +216,7 @@ struct NextClassWidgetView: View {
                         Text(day)
                             .font(.title2.weight(.bold))
                             .foregroundStyle(accent)
-                        Text(moment.kind == .holiday ? "کلاس بعدی هفته" : "کلاس بعدی")
+                        Text(moment.kind == .holiday ? L("کلاس بعدی هفته", "Next Class This Week") : L("کلاس بعدی", "Next Class"))
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(.secondary)
                     }
@@ -244,9 +244,9 @@ struct NextClassWidgetView: View {
     private var emptyState: some View {
         VStack(alignment: .leading, spacing: 6) {
             SymbolBadge(symbol: "calendar.badge.clock", color: .indigo, size: 32)
-            Text("برنامهٔ کلاسی ثبت نشده")
+            Text(L("برنامهٔ کلاسی ثبت نشده", "No Timetable Yet"))
                 .font(.subheadline.weight(.semibold))
-            Text("برنامه را باز کنید و وارد حساب مدرسه شوید.")
+            Text(L("برنامه را باز کنید و وارد حساب مدرسه شوید.", "Open the app and sign in to your school account."))
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .lineLimit(2)
@@ -290,8 +290,9 @@ struct NextClassWidget: Widget {
         StaticConfiguration(kind: WidgetShared.kind, provider: NextClassProvider()) { entry in
             NextClassWidgetView(entry: entry)
         }
-        .configurationDisplayName("کلاس بعدی")
-        .description("درس جاری یا کلاس بعدی امروز را با رنگ درس، ساعت و دقیقه‌های باقی‌مانده نشان می‌دهد.")
+        .configurationDisplayName(L("کلاس بعدی", "Next Class"))
+        .description(L("درس جاری یا کلاس بعدی امروز را با رنگ درس، ساعت و دقیقه‌های باقی‌مانده نشان می‌دهد.",
+                       "Shows the class in progress or the next class today with its subject color, time and minutes left."))
         .supportedFamilies([.systemSmall, .systemMedium])
     }
 }

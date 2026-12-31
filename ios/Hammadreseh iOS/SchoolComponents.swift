@@ -46,11 +46,11 @@ enum SchoolTextSize: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .system: "مطابق سیستم"
-        case .small: "کوچک"
-        case .normal: "معمولی"
-        case .large: "بزرگ"
-        case .larger: "بزرگ‌تر"
+        case .system: L("مطابق سیستم", "System")
+        case .small: L("کوچک", "Small")
+        case .normal: L("معمولی", "Regular")
+        case .large: L("بزرگ", "Large")
+        case .larger: L("بزرگ‌تر", "Larger")
         }
     }
 
@@ -148,7 +148,7 @@ struct OfflineBanner: View {
             Image(systemName: "wifi.slash")
                 .font(.footnote.weight(.semibold))
                 .accessibilityHidden(true)
-            Text("بدون اتصال • آخرین به‌روزرسانی \(updated)")
+            Text(L("بدون اتصال • آخرین به‌روزرسانی \(updated)", "Offline • Last updated \(updated)"))
                 .font(.footnote.weight(.semibold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
@@ -161,6 +161,6 @@ struct OfflineBanner: View {
         .background(Color(uiColor: .secondarySystemGroupedBackground))
         .overlay(alignment: .bottom) { Divider() }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("بدون اتصال. آخرین به‌روزرسانی \(updated)")
+        .accessibilityLabel(L("بدون اتصال. آخرین به‌روزرسانی \(updated)", "Offline. Last updated \(updated)"))
     }
 }

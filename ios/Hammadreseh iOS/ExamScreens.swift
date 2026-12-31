@@ -7,8 +7,9 @@ struct ExamScreen: View {
     var body: some View {
         SchoolPage {
             if exams.isEmpty {
-                EmptyCard(title: "برنامهٔ امتحانی اعلام نشده است", icon: "calendar.badge.exclamationmark",
-                          detail: "وقتی مدرسه برنامهٔ امتحان‌ها را منتشر کند، همین‌جا به ترتیب تاریخ دیده می‌شود.")
+                EmptyCard(title: L("برنامهٔ امتحانی اعلام نشده است", "No Exam Schedule Yet"), icon: "calendar.badge.exclamationmark",
+                          detail: L("وقتی مدرسه برنامهٔ امتحان‌ها را منتشر کند، همین‌جا به ترتیب تاریخ دیده می‌شود.",
+                                    "When the school publishes the exam schedule, it appears here in date order."))
             } else {
                 TimelineView(.everyMinute) { context in
                     VStack(alignment: .leading, spacing: 18) {
@@ -24,11 +25,11 @@ struct ExamScreen: View {
                         }
                     }
                 }
-                Text("زمان‌ها به وقت تهران است.")
+                Text(L("زمان‌ها به وقت تهران است.", "Times are in Tehran time."))
                     .font(.footnote).foregroundStyle(.secondary)
             }
         }
-        .navigationTitle("برنامهٔ امتحانی")
+        .navigationTitle(L("برنامهٔ امتحانی", "Exam Schedule"))
         .refreshable { await store.refresh() }
     }
 
@@ -51,11 +52,11 @@ struct ExamScreen: View {
                 .font(.headline)
                 .accessibilityAddTraits(.isHeader)
             if relative == 0 {
-                Text("امروز").font(.caption.weight(.bold)).foregroundStyle(.white)
+                Text(L("امروز", "Today")).font(.caption.weight(.bold)).foregroundStyle(.white)
                     .padding(.horizontal, 9).padding(.vertical, 3)
                     .background(.red, in: .capsule)
             } else if relative == 1 {
-                Text("فردا").font(.caption.weight(.bold)).foregroundStyle(.white)
+                Text(L("فردا", "Tomorrow")).font(.caption.weight(.bold)).foregroundStyle(.white)
                     .padding(.horizontal, 9).padding(.vertical, 3)
                     .background(.orange, in: .capsule)
             }
@@ -86,7 +87,7 @@ private struct ExamRow: View {
             }
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 6) {
-                    Text(subject?.name ?? "امتحان").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                    Text(subject?.name ?? L("امتحان", "Exam")).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                     Text("•").foregroundStyle(.tertiary).accessibilityHidden(true)
                     Text(exam.kindTitle).font(.caption).foregroundStyle(.secondary)
                 }
@@ -98,7 +99,7 @@ private struct ExamRow: View {
             Spacer(minLength: 8)
             VStack(alignment: .trailing, spacing: 4) {
                 if over {
-                    Label("برگزار شد", systemImage: "checkmark.circle")
+                    Label(L("برگزار شد", "Finished"), systemImage: "checkmark.circle")
                         .labelStyle(.titleAndIcon)
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.secondary)
@@ -120,13 +121,14 @@ private struct ExamRow: View {
         var parts: [String] = []
         if let start = exam.start {
             if let end = exam.endDate {
-                parts.append("\(SchoolCalendar.time(start)) تا \(SchoolCalendar.time(SchoolCalendar.minutes(end)))")
+                parts.append(L("\(SchoolCalendar.time(start)) تا \(SchoolCalendar.time(SchoolCalendar.minutes(end)))",
+                               "\(SchoolCalendar.time(start)) – \(SchoolCalendar.time(SchoolCalendar.minutes(end)))"))
             } else {
-                parts.append("ساعت \(SchoolCalendar.time(start))")
+                parts.append(L("ساعت \(SchoolCalendar.time(start))", "at \(SchoolCalendar.time(start))"))
             }
         }
         if let minutes = exam.minutes {
-            parts.append("\(fa(minutes)) دقیقه")
+            parts.append(L("\(fa(minutes)) دقیقه", "\(fa(minutes)) min"))
         }
         if let room = exam.room, !room.isEmpty {
             parts.append(room)
@@ -138,12 +140,15 @@ private struct ExamRow: View {
     private var countdown: String? {
         guard let start = exam.startDate, start > now else { return nil }
         let minutes = max(Int(start.timeIntervalSince(now) / 60), 1)
-        if minutes < 60 { return "\(fa(minutes)) دقیقه دیگر" }
+        if minutes < 60 { return L("\(fa(minutes)) دقیقه دیگر", "in \(fa(minutes)) min") }
         if minutes < 24 * 60 {
             let rest = minutes % 60
-            return rest == 0 ? "\(fa(minutes / 60)) ساعت دیگر" : "\(fa(minutes / 60)) ساعت و \(fa(rest)) دقیقه دیگر"
+            return rest == 0
+                ? L("\(fa(minutes / 60)) ساعت دیگر", "in \(fa(minutes / 60)) \(minutes / 60 == 1 ? "hour" : "hours")")
+                : L("\(fa(minutes / 60)) ساعت و \(fa(rest)) دقیقه دیگر", "in \(fa(minutes / 60))h \(fa(rest))m")
         }
-        return "\(fa(minutes / (24 * 60))) روز دیگر"
+        let days = minutes / (24 * 60)
+        return L("\(fa(days)) روز دیگر", "in \(fa(days)) \(days == 1 ? "day" : "days")")
     }
 
     private func accessibilityLabel(over: Bool) -> String {
@@ -151,7 +156,7 @@ private struct ExamRow: View {
         if let subjectID = exam.subjectID { parts.insert(Subject.forID(subjectID).name, at: 0) }
         if !details.isEmpty { parts.append(details) }
         parts.append(SchoolCalendar.label(exam.date))
-        parts.append(over ? "برگزار شد" : (countdown ?? "پیش رو"))
-        return parts.joined(separator: "، ")
+        parts.append(over ? L("برگزار شد", "Finished") : (countdown ?? L("پیش رو", "Upcoming")))
+        return parts.joined(separator: L("، ", ", "))
     }
 }

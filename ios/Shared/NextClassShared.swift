@@ -23,7 +23,11 @@ struct WidgetSchedule: Codable {
     let days: [WidgetDay]
     let updatedAt: Date
 
-    static let weekdays = ["شنبه", "یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه"]
+    static var weekdays: [String] {
+        SchoolLanguage.isEnglish
+            ? ["Saturday", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]
+            : ["شنبه", "یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه"]
+    }
     static let schoolDays = 5
     static let tehran = TimeZone(identifier: "Asia/Tehran") ?? .current
 
@@ -110,25 +114,19 @@ enum WidgetShared {
     }
 }
 
-/// Persian text helpers the widget uses; the app has its own copy for the screens.
+/// Text helpers the widget uses; the app has its own copy for the screens.
 enum WidgetText {
-    static func fa(_ value: String) -> String {
-        let digits = Array("۰۱۲۳۴۵۶۷۸۹")
-        return String(value.map { char in
-            guard char.isASCII, let number = char.wholeNumberValue, digits.indices.contains(number) else { return char }
-            return digits[number]
-        })
-    }
+    static func fa(_ value: String) -> String { schoolNumber(value) }
 
-    static func fa(_ value: Int) -> String { fa(String(value)) }
+    static func fa(_ value: Int) -> String { schoolNumber(value) }
 
     /// «۷:۳۰» from minutes after midnight.
     static func time(_ minutes: Int) -> String {
         fa("\(minutes / 60):\(String(format: "%02d", minutes % 60))")
     }
 
-    /// «۷:۳۰ تا ۹:۰۰»
+    /// «۷:۳۰ تا ۹:۰۰» / «7:30 – 9:00»
     static func range(_ lesson: WidgetLesson) -> String {
-        "\(time(lesson.start)) تا \(time(lesson.end))"
+        L("\(time(lesson.start)) تا \(time(lesson.end))", "\(time(lesson.start)) – \(time(lesson.end))")
     }
 }

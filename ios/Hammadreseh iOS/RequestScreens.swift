@@ -6,10 +6,11 @@ struct RequestsScreen: View {
 
     var body: some View {
         SchoolPage {
-            SectionHeading(title: "درخواست‌های من", action: "درخواست تازه") { showForm = true }
+            SectionHeading(title: L("درخواست‌های من", "My Requests"), action: L("درخواست تازه", "New Request")) { showForm = true }
             if store.requests.isEmpty {
-                EmptyCard(title: "هنوز درخواستی ثبت نکرده‌اید", icon: "tray",
-                          detail: "مرخصی، گواهی یا هر درخواست دیگری را از «درخواست تازه» ثبت کنید و وضعیتش را همین‌جا ببینید.")
+                EmptyCard(title: L("هنوز درخواستی ثبت نکرده‌اید", "You Haven’t Submitted a Request Yet"), icon: "tray",
+                          detail: L("مرخصی، گواهی یا هر درخواست دیگری را از «درخواست تازه» ثبت کنید و وضعیتش را همین‌جا ببینید.",
+                                    "Submit a leave, certificate or other request using “New Request,” then check its status here."))
             } else {
                 VStack(spacing: 8) {
                     ForEach(store.requests) { request in
@@ -17,14 +18,15 @@ struct RequestsScreen: View {
                     }
                 }
             }
-            Text("درخواست‌ها فقط روی همین دستگاه ذخیره می‌شوند و به مدرسه ارسال نمی‌شوند.")
+            Text(L("درخواست‌ها فقط روی همین دستگاه ذخیره می‌شوند و به مدرسه ارسال نمی‌شوند.",
+                   "Requests are saved only on this device and are not sent to the school."))
                 .font(.footnote).foregroundStyle(.secondary)
         }
-        .navigationTitle("درخواست‌ها")
+        .navigationTitle(L("درخواست‌ها", "Requests"))
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button { showForm = true } label: { Image(systemName: "plus") }
-                    .accessibilityLabel("درخواست تازه")
+                    .accessibilityLabel(L("درخواست تازه", "New Request"))
             }
         }
         .sheet(isPresented: $showForm) { RequestForm() }
@@ -57,7 +59,8 @@ private struct RequestCard: View {
         }
         .schoolCard()
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(request.kind.title)، \(request.subject)، وضعیت \(request.status.title)، \(SchoolCalendar.label(request.date))")
+        .accessibilityLabel(L("\(request.kind.title)، \(request.subject)، وضعیت \(request.status.title)، \(SchoolCalendar.label(request.date))",
+                              "\(request.kind.title), \(request.subject), status: \(request.status.title), \(SchoolCalendar.label(request.date))"))
     }
 }
 
@@ -103,51 +106,51 @@ struct RequestForm: View {
         NavigationStack {
             Form {
                 Section {
-                    Picker("نوع درخواست", selection: $kind) {
+                    Picker(L("نوع درخواست", "Request Type"), selection: $kind) {
                         ForEach(SchoolRequest.Kind.allCases) { option in
                             Text(option.title).tag(option)
                         }
                     }
-                    DatePicker("تاریخ", selection: $date, displayedComponents: .date)
+                    DatePicker(L("تاریخ", "Date"), selection: $date, displayedComponents: .date)
                 }
                 Section {
-                    TextField("مثلاً مرخصی برای مراسم خانوادگی", text: $subject, axis: .vertical)
+                    TextField(L("مثلاً مرخصی برای مراسم خانوادگی", "e.g. Leave for a family event"), text: $subject, axis: .vertical)
                     if showErrors && subjectText.isEmpty {
-                        Text("موضوع را بنویسید.").font(.footnote).foregroundStyle(.red)
+                        Text(L("موضوع را بنویسید.", "Enter a subject.")).font(.footnote).foregroundStyle(.red)
                     }
                 } header: {
-                    Text("موضوع")
+                    Text(L("موضوع", "Subject"))
                 }
                 Section {
                     TextEditor(text: $detail)
                         .frame(minHeight: 110)
                     if showErrors && detailText.isEmpty {
-                        Text("توضیح درخواست را بنویسید.").font(.footnote).foregroundStyle(.red)
+                        Text(L("توضیح درخواست را بنویسید.", "Enter the request details.")).font(.footnote).foregroundStyle(.red)
                     }
                 } header: {
-                    Text("توضیح")
+                    Text(L("توضیح", "Details"))
                 } footer: {
-                    Text("این درخواست فقط روی همین دستگاه ذخیره می‌شود.")
+                    Text(L("این درخواست فقط روی همین دستگاه ذخیره می‌شود.", "This request is saved only on this device."))
                 }
             }
-            .navigationTitle("درخواست تازه")
+            .navigationTitle(L("درخواست تازه", "New Request"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("انصراف") {
+                    Button(L("انصراف", "Cancel")) {
                         if changed { confirmDiscard = true } else { dismiss() }
                     }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("ذخیره") { save() }
+                    Button(L("ذخیره", "Save")) { save() }
                 }
             }
             .interactiveDismissDisabled(changed)
-            .confirmationDialog("تغییرات ذخیره نشده‌اند", isPresented: $confirmDiscard, titleVisibility: .visible) {
-                Button("صرف‌نظر از تغییرات", role: .destructive) { dismiss() }
-                Button("ادامهٔ ویرایش", role: .cancel) {}
+            .confirmationDialog(L("تغییرات ذخیره نشده‌اند", "Unsaved Changes"), isPresented: $confirmDiscard, titleVisibility: .visible) {
+                Button(L("صرف‌نظر از تغییرات", "Discard Changes"), role: .destructive) { dismiss() }
+                Button(L("ادامهٔ ویرایش", "Continue Editing"), role: .cancel) {}
             } message: {
-                Text("درخواستی که ننوشته‌اید از دست می‌رود.")
+                Text(L("درخواستی که ننوشته‌اید از دست می‌رود.", "Your unsaved request will be lost."))
             }
         }
         .presentationDetents([.large])

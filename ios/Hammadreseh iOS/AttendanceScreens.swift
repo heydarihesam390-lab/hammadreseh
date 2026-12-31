@@ -6,12 +6,13 @@ struct AttendanceScreen: View {
     @Environment(SchoolStore.self) private var store
     @Environment(\.schoolTint) private var tint
     let data: SchoolData
+    @AppStorage("school-language") private var language = SchoolLanguage.fa.rawValue
     @State private var year = currentYear
     @State private var month = currentMonth
     @State private var selected: AttendanceCell?
 
-    private static var currentYear: Int { SchoolCalendar.calendar.component(.year, from: .now) }
-    private static var currentMonth: Int { SchoolCalendar.calendar.component(.month, from: .now) }
+    private static var currentYear: Int { SchoolCalendar.displayCalendar.component(.year, from: .now) }
+    private static var currentMonth: Int { SchoolCalendar.displayCalendar.component(.month, from: .now) }
 
     private var shown: AttendanceMonth {
         data.attendanceMonth(year: year, month: month)
@@ -28,11 +29,16 @@ struct AttendanceScreen: View {
                 legend
             }
             .schoolCard(padding: 14)
-            Text("روزهای مدرسه از برنامهٔ هفتگی همین کلاس می‌آید؛ شنبه تا چهارشنبه تعطیل نیست مگر برنامه‌ای نباشد.")
+            Text(L("روزهای مدرسه از برنامهٔ هفتگی همین کلاس می‌آید؛ شنبه تا چهارشنبه تعطیل نیست مگر برنامه‌ای نباشد.",
+                   "School days come from this class’s weekly timetable; Saturday to Wednesday are school days unless no lessons are scheduled."))
                 .font(.footnote).foregroundStyle(.secondary)
         }
-        .navigationTitle("حضور و غیاب")
+        .navigationTitle(L("حضور و غیاب", "Attendance"))
         .refreshable { await store.refresh() }
+        .onChange(of: language) { _, _ in
+            year = Self.currentYear
+            month = Self.currentMonth
+        }
         .sheet(item: $selected) { cell in
             AttendanceDaySheet(cell: cell, records: data.attendanceRecords(on: cell.date))
         }
@@ -45,26 +51,27 @@ struct AttendanceScreen: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("نرخ حضور ماه").font(.subheadline).foregroundStyle(.secondary)
+                    Text(L("نرخ حضور ماه", "Monthly Attendance Rate")).font(.subheadline).foregroundStyle(.secondary)
                     if let rate = calendar.rate {
-                        Text("\(fa(Int((rate * 100).rounded())))٪")
+                        let percent = Int((rate * 100).rounded())
+                        Text(L("\(fa(percent))٪", "\(fa(percent))%"))
                             .font(.system(size: 40, weight: .bold, design: .rounded))
-                            .accessibilityLabel("نرخ حضور \(fa(Int((rate * 100).rounded()))) درصد")
+                            .accessibilityLabel(L("نرخ حضور \(fa(percent)) درصد", "Attendance rate \(fa(percent)) percent"))
                     } else {
                         Text("—").font(.system(size: 40, weight: .bold, design: .rounded))
-                            .accessibilityLabel("روز آموزشی ثبت‌شده‌ای در این ماه نیست")
+                            .accessibilityLabel(L("روز آموزشی ثبت‌شده‌ای در این ماه نیست", "No recorded school days this month"))
                     }
                 }
                 Spacer(minLength: 8)
-                Text("\(fa(calendar.total)) روز آموزشی")
+                Text(L("\(fa(calendar.total)) روز آموزشی", "\(fa(calendar.total)) school days"))
                     .font(.footnote).foregroundStyle(.secondary)
             }
             ProgressView(value: ratio).tint(tint)
                 .accessibilityHidden(true)
             HStack(spacing: 10) {
-                stat("حاضر", calendar.present, .green)
-                stat("تأخیر", calendar.late, .orange)
-                stat("غیبت", calendar.excused + calendar.absent, .red)
+                stat(L("حاضر", "Present"), calendar.present, .green)
+                stat(L("تأخیر", "Late"), calendar.late, .orange)
+                stat(L("غیبت", "Absent"), calendar.excused + calendar.absent, .red)
             }
         }
         .schoolCard(padding: 20)
@@ -84,7 +91,7 @@ struct AttendanceScreen: View {
         .padding(.vertical, 8)
         .background(color.opacity(0.12), in: .rect(cornerRadius: 14))
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(title) \(fa(value)) روز")
+        .accessibilityLabel(L("\(title) \(fa(value)) روز", "\(title) \(fa(value)) days"))
     }
 
     /* ---------------- Header and navigation ---------------- */
@@ -98,7 +105,7 @@ struct AttendanceScreen: View {
             }
             .buttonStyle(.plain)
             .foregroundStyle(tint)
-            .accessibilityLabel("ماه قبل")
+            .accessibilityLabel(L("ماه قبل", "Previous Month"))
             Spacer(minLength: 4)
             Text(SchoolCalendar.monthTitle(month: month, year: year))
                 .font(.title3.bold())
@@ -111,7 +118,7 @@ struct AttendanceScreen: View {
             }
             .buttonStyle(.plain)
             .foregroundStyle(tint)
-            .accessibilityLabel("ماه بعد")
+            .accessibilityLabel(L("ماه بعد", "Next Month"))
         }
     }
 
@@ -138,14 +145,14 @@ struct AttendanceScreen: View {
     }
 
     private func grid(_ calendar: AttendanceMonth) -> some View {
-        let today = SchoolCalendar.calendar.startOfDay(for: .now)
+        let today = SchoolCalendar.displayCalendar.startOfDay(for: .now)
         let columns = Array(repeating: GridItem(.flexible(), spacing: 6), count: 7)
         return LazyVGrid(columns: columns, spacing: 10) {
             ForEach(0..<calendar.leading, id: \.self) { index in
                 Color.clear.frame(height: 46).id("blank-\(index)")
             }
             ForEach(calendar.cells) { cell in
-                dayCell(cell, isToday: SchoolCalendar.calendar.isDate(cell.date, inSameDayAs: today))
+                dayCell(cell, isToday: SchoolCalendar.displayCalendar.isDate(cell.date, inSameDayAs: today))
             }
         }
     }
@@ -173,7 +180,7 @@ struct AttendanceScreen: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("\(SchoolCalendar.label(cell.date))، \(cell.state.title)")
+        .accessibilityLabel(L("\(SchoolCalendar.label(cell.date))، \(cell.state.title)", "\(SchoolCalendar.label(cell.date)), \(cell.state.title)"))
         .accessibilityAddTraits(isToday ? [.isSelected] : [])
     }
 
@@ -251,7 +258,7 @@ private struct AttendanceDaySheet: View {
                                            color: record.kind == "late" || record.excused ? .orange : .red, size: 40)
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text(record.title).font(.headline)
-                                    Text(record.period > 0 ? "زنگ \(fa(record.period))" : "تمام روز")
+                                    Text(record.period > 0 ? L("زنگ \(fa(record.period))", "Period \(fa(record.period))") : L("تمام روز", "All Day"))
                                         .font(.subheadline).foregroundStyle(.secondary)
                                     if let note = record.note, !note.isEmpty {
                                         Text(note).font(.subheadline)
@@ -265,9 +272,9 @@ private struct AttendanceDaySheet: View {
                     .schoolCard()
                 }
             }
-            .navigationTitle("جزئیات روز")
+            .navigationTitle(L("جزئیات روز", "Day Details"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("بستن") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(L("بستن", "Done")) { dismiss() } } }
         }
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
@@ -285,13 +292,13 @@ private struct AttendanceDaySheet: View {
 
     private var message: String {
         switch cell.state {
-        case .present: "در همهٔ زنگ‌های این روز حاضر بودید."
-        case .late: "در این روز تأخیر ثبت شده است."
-        case .excused: "در این روز غیبت موجه ثبت شده است."
-        case .absent: "در این روز غیبت ناموجه ثبت شده است."
-        case .holiday: "این روز با توجه به برنامهٔ هفتگی کلاس، روز مدرسه نیست."
-        case .future: "این روز هنوز فرا نرسیده است."
-        case .none: "این روز پیش از آغاز سال تحصیلی است."
+        case .present: L("در همهٔ زنگ‌های این روز حاضر بودید.", "You were present in every period that day.")
+        case .late: L("در این روز تأخیر ثبت شده است.", "A late arrival was recorded that day.")
+        case .excused: L("در این روز غیبت موجه ثبت شده است.", "An excused absence was recorded that day.")
+        case .absent: L("در این روز غیبت ناموجه ثبت شده است.", "An unexcused absence was recorded that day.")
+        case .holiday: L("این روز با توجه به برنامهٔ هفتگی کلاس، روز مدرسه نیست.", "This day is not a school day according to the class timetable.")
+        case .future: L("این روز هنوز فرا نرسیده است.", "This day has not arrived yet.")
+        case .none: L("این روز پیش از آغاز سال تحصیلی است.", "This day is before the start of the school year.")
         }
     }
 }

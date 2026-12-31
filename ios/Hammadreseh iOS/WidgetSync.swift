@@ -28,4 +28,9 @@ enum WidgetSync {
         WidgetShared.clear()
         WidgetCenter.shared.reloadTimelines(ofKind: WidgetShared.kind)
     }
+
+    /// Redraws the widget after a language change; the schedule itself stays as it is.
+    static func reload() {
+        WidgetCenter.shared.reloadAllTimelines()
+    }
 }

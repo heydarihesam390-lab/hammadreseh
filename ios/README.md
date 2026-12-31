@@ -17,10 +17,10 @@ A native SwiftUI student application for iOS 26. It shares the Supabase school b
 - **Exam schedule:** the school's exams grouped by Jalali day, with today/tomorrow markers, a countdown and past exams marked as held.
 - **Requests:** leave, certificate, grade correction and other requests, stored per account.
 - **Advisor:** a chat with the school's AI advisor, which reads a summary of this account's homework, today's and tomorrow's schedule, grades and points. The conversation is kept on the device, per account, and can be cleared.
-- **Announcements, settings and appearance:** system/light/dark, a fixed indigo accent colour, text size, reminder hour, and the About and copyright sections.
+- **Announcements, settings, language and appearance:** Persian, English or device language (English switches the layout to left-to-right, uses Latin digits and Gregorian dates, and translates the widget text and reminders while leaving school data untranslated), system/light/dark, a fixed indigo accent colour, text size, reminder hour, and the About and copyright sections.
 - **Demo mode** with fictional data, so the app can be tried without a school account or backend.
 
-Persian right-to-left interface, Jalali dates, Tehran school-time conventions, Dynamic Type and light/dark appearance throughout.
+Persian right-to-left (or English left-to-right) interface, Jalali or Gregorian dates, Tehran school-time conventions, Dynamic Type and light/dark appearance throughout.
 
 Homeworks progress, announcements read state, the study plan, requests and the chosen appearance are stored on the device and are not synchronized with the web application. Assignment reminders use local iOS notifications; remote push notifications are not configured. Staff dashboards are not part of this app.
 

@@ -19,44 +19,52 @@ enum AdvisorSummary {
         var lines: [String] = []
 
         let today = SchoolCalendar.schoolDay(now)
-        lines.append("برنامهٔ امروز (\(SchoolCalendar.weekdays[today])): \(lessons(on: today, in: data.timetable))")
+        lines.append(L("برنامهٔ امروز (\(SchoolCalendar.weekdays[today])): \(lessons(on: today, in: data.timetable))",
+                       "Today’s schedule (\(SchoolCalendar.weekdays[today])): \(lessons(on: today, in: data.timetable))"))
         let tomorrowDate = SchoolCalendar.calendar.date(byAdding: .day, value: 1, to: now) ?? now
         let tomorrow = SchoolCalendar.schoolDay(tomorrowDate)
-        lines.append("برنامهٔ فردا (\(SchoolCalendar.weekdays[tomorrow])): \(lessons(on: tomorrow, in: data.timetable))")
+        lines.append(L("برنامهٔ فردا (\(SchoolCalendar.weekdays[tomorrow])): \(lessons(on: tomorrow, in: data.timetable))",
+                       "Tomorrow’s schedule (\(SchoolCalendar.weekdays[tomorrow])): \(lessons(on: tomorrow, in: data.timetable))"))
 
         let open = data.assignments.filter { !completed.contains($0.id) }.sorted { $0.dueAt < $1.dueAt }
-        lines.append("تکالیف: \(fa(open.count)) مورد باز از \(fa(data.assignments.count)) تکلیف")
+        lines.append(L("تکالیف: \(fa(open.count)) مورد باز از \(fa(data.assignments.count)) تکلیف",
+                       "Homework: \(fa(open.count)) open of \(fa(data.assignments.count))"))
         for item in open.prefix(10) {
-            lines.append("- \(Subject.forID(item.subjectId).name): \(item.title) (مهلت: \(dueLabel(item.dueAt, now: now)))")
+            lines.append(L("- \(Subject.forID(item.subjectId).name): \(item.title) (مهلت: \(dueLabel(item.dueAt, now: now)))",
+                           "- \(Subject.forID(item.subjectId).name): \(item.title) (due: \(dueLabel(item.dueAt, now: now)))"))
         }
 
         let report = data.gradesReport
         if let overall = report.overall {
-            lines.append("میانگین کل نمره‌ها: \(faDecimal(overall)) از ۲۰")
-            lines.append("نمره‌های ثبت‌شده:")
+            lines.append(L("میانگین کل نمره‌ها: \(faDecimal(overall)) از ۲۰",
+                           "Overall grade average: \(faDecimal(overall)) out of 20"))
+            lines.append(L("نمره‌های ثبت‌شده:", "Recorded grades:"))
             for subject in report.subjects {
-                lines.append("- \(subject.subject.name): میانگین \(faDecimal(subject.average)) از ۲۰ (\(fa(subject.count)) نمره)")
+                lines.append(L("- \(subject.subject.name): میانگین \(faDecimal(subject.average)) از ۲۰ (\(fa(subject.count)) نمره)",
+                               "- \(subject.subject.name): average \(faDecimal(subject.average)) out of 20 (\(fa(subject.count)) grades)"))
             }
         } else {
-            lines.append("نمره‌ها: هنوز نمره‌ای ثبت نشده است.")
+            lines.append(L("نمره‌ها: هنوز نمره‌ای ثبت نشده است.", "Grades: none recorded yet."))
         }
 
-        lines.append("امتیازها: مجموع \(faSigned(data.pointsTotal))")
+        lines.append(L("امتیازها: مجموع \(faSigned(data.pointsTotal))", "Points: total \(faSigned(data.pointsTotal))"))
         for point in data.points.prefix(6) {
             lines.append("- \(point.reason) (\(faSigned(point.delta)))")
         }
         if let rank = data.myRank {
-            lines.append("رتبه در کلاس: \(fa(rank.rank)) از \(fa(data.ranking.count))")
+            lines.append(L("رتبه در کلاس: \(fa(rank.rank)) از \(fa(data.ranking.count))",
+                           "Class rank: \(fa(rank.rank)) of \(fa(data.ranking.count))"))
         }
         return String(lines.joined(separator: "\n").prefix(3900))
     }
 
     private static func lessons(on day: Int, in timetable: [[Period]]) -> String {
         let slots = ScheduleSlot.forDay(day, in: timetable)
-        guard !slots.isEmpty else { return "کلاسی نیست" }
+        guard !slots.isEmpty else { return L("کلاسی نیست", "No classes") }
         return slots.map {
-            "\(Subject.forID($0.lesson.subjectId).name) \(SchoolCalendar.time($0.start)) تا \(SchoolCalendar.time($0.end))"
-        }.joined(separator: "، ")
+            L("\(Subject.forID($0.lesson.subjectId).name) \(SchoolCalendar.time($0.start)) تا \(SchoolCalendar.time($0.end))",
+              "\(Subject.forID($0.lesson.subjectId).name) \(SchoolCalendar.time($0.start))–\(SchoolCalendar.time($0.end))")
+        }.joined(separator: L("، ", ", "))
     }
 
     private static func dueLabel(_ date: Date, now: Date) -> String {
@@ -64,10 +72,10 @@ enum AdvisorSummary {
         let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: now),
                                           to: calendar.startOfDay(for: date)).day ?? 0
         switch days {
-        case 0: return "امروز"
-        case 1: return "فردا"
-        case 2: return "پس‌فردا"
-        case -1: return "دیروز"
+        case 0: return L("امروز", "today")
+        case 1: return L("فردا", "tomorrow")
+        case 2: return L("پس‌فردا", "in two days")
+        case -1: return L("دیروز", "yesterday")
         default: return SchoolCalendar.label(date)
         }
     }
@@ -82,11 +90,11 @@ struct AdvisorScreen: View {
     @State private var confirmClear = false
     @FocusState private var writing: Bool
 
-    private static let suggestions = [
-        "برنامهٔ فردا را بگو",
-        "برای امتحان چطور بخوانم؟",
-        "نمره‌هایم را بررسی کن"
-    ]
+    private static var suggestions: [String] {
+        [L("برنامهٔ فردا را بگو", "Tell me tomorrow’s schedule"),
+         L("برای امتحان چطور بخوانم؟", "How should I study for an exam?"),
+         L("نمره‌هایم را بررسی کن", "Review my grades")]
+    }
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -121,22 +129,22 @@ struct AdvisorScreen: View {
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(tint)
                         .accessibilityHidden(true)
-                    Text("مشاور هم‌مدرسه").font(.headline)
+                    Text(L("مشاور هم‌مدرسه", "HamMadreseh Advisor")).font(.headline)
                 }
                 .accessibilityElement(children: .combine)
                 .accessibilityAddTraits(.isHeader)
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Button { confirmClear = true } label: { Image(systemName: "trash") }
-                    .accessibilityLabel("پاک کردن گفت‌وگو")
+                    .accessibilityLabel(L("پاک کردن گفت‌وگو", "Clear Conversation"))
                     .disabled(store.advisor.isEmpty || store.advisorBusy)
             }
         }
-        .confirmationDialog("این گفت‌وگو پاک شود؟", isPresented: $confirmClear, titleVisibility: .visible) {
-            Button("پاک کردن", role: .destructive) { store.clearAdvisor() }
-            Button("انصراف", role: .cancel) {}
+        .confirmationDialog(L("این گفت‌وگو پاک شود؟", "Clear this conversation?"), isPresented: $confirmClear, titleVisibility: .visible) {
+            Button(L("پاک کردن", "Clear"), role: .destructive) { store.clearAdvisor() }
+            Button(L("انصراف", "Cancel"), role: .cancel) {}
         } message: {
-            Text("همهٔ پیام‌های این گفت‌وگو از همین دستگاه پاک می‌شود.")
+            Text(L("همهٔ پیام‌های این گفت‌وگو از همین دستگاه پاک می‌شود.", "All messages in this conversation will be removed from this device."))
         }
     }
 
@@ -166,9 +174,9 @@ struct AdvisorScreen: View {
             HStack(spacing: 12) {
                 SymbolTile(symbol: "sparkles", color: tint, size: 52)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("مشاور هم‌مدرسه").font(.title3.bold()).accessibilityAddTraits(.isHeader)
-                    Text("دربارهٔ برنامه، تکالیف، نمره‌ها و امتیازهای خودت بپرس.")
-                        .font(.subheadline).foregroundStyle(.secondary)
+                    Text(L("مشاور هم‌مدرسه", "HamMadreseh Advisor")).font(.title3.bold()).accessibilityAddTraits(.isHeader)
+                    Text(L("دربارهٔ برنامه، تکالیف، نمره‌ها و امتیازهای خودت بپرس.",
+                           "Ask about your own schedule, homework, grades and points."))
                 }
             }
             VStack(alignment: .leading, spacing: 8) {
@@ -192,7 +200,8 @@ struct AdvisorScreen: View {
                     .disabled(store.advisorBusy)
                 }
             }
-            Text("گفت‌وگو فقط روی همین دستگاه و برای همین حساب نگه داشته می‌شود.")
+            Text(L("گفت‌وگو فقط روی همین دستگاه و برای همین حساب نگه داشته می‌شود.",
+                   "The conversation is kept only on this device and for this account."))
                 .font(.footnote).foregroundStyle(.secondary)
         }
         .schoolCard(padding: 18)
@@ -203,7 +212,7 @@ struct AdvisorScreen: View {
         HStack {
             HStack(spacing: 8) {
                 ProgressView().controlSize(.small)
-                Text("در حال نوشتن…").font(.subheadline).foregroundStyle(.secondary)
+                Text(L("در حال نوشتن…", "Writing…")).font(.subheadline).foregroundStyle(.secondary)
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
@@ -211,12 +220,12 @@ struct AdvisorScreen: View {
             Spacer(minLength: 44)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("در حال نوشتن…")
+        .accessibilityLabel(L("در حال نوشتن…", "Writing…"))
     }
 
     private var composer: some View {
         HStack(alignment: .bottom, spacing: 8) {
-            TextField("پیام به مشاور…", text: $draft)
+            TextField(L("پیام به مشاور…", "Message the advisor…"), text: $draft)
                 .focused($writing)
                 .padding(.horizontal, 15)
                 .padding(.vertical, 10)
@@ -226,7 +235,7 @@ struct AdvisorScreen: View {
                 }
                 .submitLabel(.send)
                 .onSubmit { send() }
-                .accessibilityLabel("پیام به مشاور")
+                .accessibilityLabel(L("پیام به مشاور", "Message the advisor"))
             Button { send() } label: {
                 Image(systemName: "arrow.up")
                     .font(.system(size: 16, weight: .bold))
@@ -236,7 +245,7 @@ struct AdvisorScreen: View {
             }
             .buttonStyle(.plain)
             .disabled(!canSend)
-            .accessibilityLabel("ارسال")
+            .accessibilityLabel(L("ارسال", "Send"))
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 8)
@@ -276,7 +285,8 @@ private struct AdvisorBubble: View {
         }
         .frame(maxWidth: .infinity, alignment: mine ? .trailing : .leading)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel((mine ? "پیام شما" : "پاسخ مشاور") + "، " + message.text)
+        .accessibilityLabel(L((mine ? "پیام شما" : "پاسخ مشاور") + "، " + message.text,
+                              (mine ? "Your message" : "Advisor reply") + ", " + message.text))
     }
 
     private func bubbleColor(mine: Bool) -> Color {

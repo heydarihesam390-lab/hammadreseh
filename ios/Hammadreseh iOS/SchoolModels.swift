@@ -18,20 +18,22 @@ struct Subject {
 
     static func forID(_ id: String) -> Subject {
         switch id {
-        case "math": Subject(name: "ریاضی", symbol: "function", color: .blue, colorName: "blue")
-        case "science": Subject(name: "علوم تجربی", symbol: "flask.fill", color: .green, colorName: "green")
-        case "farsi": Subject(name: "ادبیات فارسی", symbol: "text.book.closed.fill", color: .pink, colorName: "pink")
-        case "quran": Subject(name: "قرآن", symbol: "book.fill", color: .teal, colorName: "teal")
-        case "defense": Subject(name: "آمادگی دفاعی", symbol: "shield.fill", color: .indigo, colorName: "indigo")
-        case "religion": Subject(name: "از من تا خدا", symbol: "heart.text.square.fill", color: .brown, colorName: "brown")
-        case "writing", "dictation": Subject(name: id == "writing" ? "نگارش" : "املا فارسی", symbol: "pencil.line", color: .purple, colorName: "purple")
-        case "social": Subject(name: "مطالعات اجتماعی", symbol: "building.columns.fill", color: .orange, colorName: "orange")
-        case "english": Subject(name: "زبان انگلیسی", symbol: "globe", color: .orange, colorName: "orange")
-        case "art": Subject(name: "هنر", symbol: "paintpalette.fill", color: .cyan, colorName: "cyan")
-        case "pe": Subject(name: "ورزش", symbol: "dumbbell.fill", color: .green, colorName: "green")
-        case "tech": Subject(name: "کار و فناوری", symbol: "wrench.fill", color: .indigo, colorName: "indigo")
-        case "arabic": Subject(name: "زبان عربی", symbol: "character.book.closed.fill", color: .teal, colorName: "teal")
-        default: Subject(name: "درس", symbol: "book.fill", color: .indigo, colorName: "indigo")
+        case "math": Subject(name: L("ریاضی", "Math"), symbol: "function", color: .blue, colorName: "blue")
+        case "science": Subject(name: L("علوم تجربی", "Science"), symbol: "flask.fill", color: .green, colorName: "green")
+        case "farsi": Subject(name: L("ادبیات فارسی", "Persian Literature"), symbol: "text.book.closed.fill", color: .pink, colorName: "pink")
+        case "quran": Subject(name: L("قرآن", "Quran"), symbol: "book.fill", color: .teal, colorName: "teal")
+        case "defense": Subject(name: L("آمادگی دفاعی", "Defense Readiness"), symbol: "shield.fill", color: .indigo, colorName: "indigo")
+        case "religion": Subject(name: L("از من تا خدا", "Religious Studies"), symbol: "heart.text.square.fill", color: .brown, colorName: "brown")
+        case "writing", "dictation":
+            Subject(name: id == "writing" ? L("نگارش", "Writing") : L("املا فارسی", "Dictation"),
+                    symbol: "pencil.line", color: .purple, colorName: "purple")
+        case "social": Subject(name: L("مطالعات اجتماعی", "Social Studies"), symbol: "building.columns.fill", color: .orange, colorName: "orange")
+        case "english": Subject(name: L("زبان انگلیسی", "English"), symbol: "globe", color: .orange, colorName: "orange")
+        case "art": Subject(name: L("هنر", "Art"), symbol: "paintpalette.fill", color: .cyan, colorName: "cyan")
+        case "pe": Subject(name: L("ورزش", "Physical Education"), symbol: "dumbbell.fill", color: .green, colorName: "green")
+        case "tech": Subject(name: L("کار و فناوری", "Technology"), symbol: "wrench.fill", color: .indigo, colorName: "indigo")
+        case "arabic": Subject(name: L("زبان عربی", "Arabic"), symbol: "character.book.closed.fill", color: .teal, colorName: "teal")
+        default: Subject(name: L("درس", "Subject"), symbol: "book.fill", color: .indigo, colorName: "indigo")
         }
     }
 }
@@ -64,7 +66,7 @@ struct ScheduleSlot: Identifiable, Hashable {
     let end: Int
     let lesson: Lesson
     var id: String { "\(period)-\(half)" }
-    var time: String { "\(SchoolCalendar.time(start)) تا \(SchoolCalendar.time(end))" }
+    var time: String { L("\(SchoolCalendar.time(start)) تا \(SchoolCalendar.time(end))", "\(SchoolCalendar.time(start)) – \(SchoolCalendar.time(end))") }
 
     static func forDay(_ day: Int, in timetable: [[Period]]) -> [ScheduleSlot] {
         let hours: [(Int, Int)]
@@ -91,10 +93,23 @@ struct ScheduleSlot: Identifiable, Hashable {
 }
 
 struct SchoolCalendar {
-    static let weekdays = ["شنبه", "یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه"]
-    static let weekdaysShort = ["ش", "ی", "د", "س", "چ", "پ", "ج"]
-    static let monthNames = ["فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور",
-                             "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"]
+    static var weekdays: [String] {
+        SchoolLanguage.isEnglish
+            ? ["Saturday", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]
+            : ["شنبه", "یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه"]
+    }
+    static var weekdaysShort: [String] {
+        SchoolLanguage.isEnglish
+            ? ["Sat", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri"]
+            : ["ش", "ی", "د", "س", "چ", "پ", "ج"]
+    }
+    static var monthNames: [String] {
+        SchoolLanguage.isEnglish
+            ? ["January", "February", "March", "April", "May", "June",
+               "July", "August", "September", "October", "November", "December"]
+            : ["فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور",
+               "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"]
+    }
     static func monthTitle(month: Int, year: Int) -> String {
         let name = monthNames.indices.contains(month - 1) ? monthNames[month - 1] : ""
         return "\(name) \(fa(year))"
@@ -104,6 +119,12 @@ struct SchoolCalendar {
     static let tehran = TimeZone(identifier: "Asia/Tehran") ?? .current
     static var calendar: Calendar {
         var cal = Calendar(identifier: .persian)
+        cal.timeZone = tehran
+        return cal
+    }
+    /// The calendar the screens lay out: Jalali in Persian, Gregorian in English.
+    static var displayCalendar: Calendar {
+        var cal = Calendar(identifier: SchoolLanguage.isEnglish ? .gregorian : .persian)
         cal.timeZone = tehran
         return cal
     }
@@ -118,10 +139,14 @@ struct SchoolCalendar {
     static func time(_ minutes: Int) -> String { fa("\(minutes / 60):\(String(format: "%02d", minutes % 60))") }
     static func label(_ date: Date, time: Bool = false) -> String {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "fa_IR")
-        formatter.calendar = calendar
+        formatter.locale = SchoolLanguage.locale
+        formatter.calendar = SchoolLanguage.isEnglish ? displayCalendar : calendar
         formatter.timeZone = tehran
-        formatter.dateFormat = time ? "d MMMM، HH:mm" : "EEEE d MMMM"
+        if SchoolLanguage.isEnglish {
+            formatter.dateFormat = time ? "EEEE, MMMM d • HH:mm" : "EEEE, MMMM d"
+        } else {
+            formatter.dateFormat = time ? "d MMMM، HH:mm" : "EEEE d MMMM"
+        }
         return formatter.string(from: date)
     }
     static func dayLabel(_ raw: String) -> String {
@@ -129,10 +154,10 @@ struct SchoolCalendar {
     }
     static func longLabel(_ date: Date) -> String {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "fa_IR")
-        formatter.calendar = calendar
+        formatter.locale = SchoolLanguage.locale
+        formatter.calendar = SchoolLanguage.isEnglish ? displayCalendar : calendar
         formatter.timeZone = tehran
-        formatter.dateFormat = "EEEE d MMMM yyyy"
+        formatter.dateFormat = SchoolLanguage.isEnglish ? "EEEE, MMMM d, yyyy" : "EEEE d MMMM yyyy"
         return formatter.string(from: date)
     }
     static func date(fromDay raw: String) -> Date? {
@@ -165,23 +190,20 @@ struct SchoolCalendar {
 }
 
 func fa(_ value: String) -> String {
-    forPersianDigits(value)
+    schoolNumber(value)
 }
 func fa(_ value: Int) -> String { fa(String(value)) }
 func faSigned(_ value: Int) -> String {
-    value > 0 ? "+\(fa(value))" : value < 0 ? "−\(fa(-value))" : fa(0)
+    if SchoolLanguage.isEnglish {
+        return value > 0 ? "+\(value)" : value < 0 ? "-\(-value)" : "0"
+    }
+    return value > 0 ? "+\(fa(value))" : value < 0 ? "−\(fa(-value))" : fa(0)
 }
 /// A fixed number of decimals with Persian digits and the Persian decimal separator («۱۸٫۳»).
 func faDecimal(_ value: Double, digits: Int = 1) -> String {
-    let text = String(format: "%.\(digits)f", value).replacingOccurrences(of: ".", with: "٫")
-    return fa(text)
-}
-private func forPersianDigits(_ value: String) -> String {
-    let digits = Array("۰۱۲۳۴۵۶۷۸۹")
-    return String(value.map { char in
-        guard char.isASCII, let n = char.wholeNumberValue, digits.indices.contains(n) else { return char }
-        return digits[n]
-    })
+    let text = String(format: "%.\(digits)f", value)
+    guard !SchoolLanguage.isEnglish else { return text }
+    return fa(text.replacingOccurrences(of: ".", with: "٫"))
 }
 
 struct Assignment: Codable, Identifiable, Hashable {
@@ -221,7 +243,10 @@ struct Attendance: Codable, Identifiable {
     let kind: String
     let excused: Bool
     let note: String?
-    var title: String { kind == "late" ? "تأخیر" : excused ? "غیبت موجه" : "غیبت ناموجه" }
+    var title: String {
+        kind == "late" ? L("تأخیر", "Late")
+            : excused ? L("غیبت موجه", "Excused absence") : L("غیبت ناموجه", "Unexcused absence")
+    }
 }
 
 /// What a single day shows in the attendance calendar.
@@ -230,13 +255,13 @@ enum AttendanceState: String, Hashable {
 
     var title: String {
         switch self {
-        case .present: "حاضر"
-        case .late: "تأخیر"
-        case .excused: "غیبت موجه"
-        case .absent: "غیبت ناموجه"
-        case .holiday: "تعطیل"
-        case .future: "پیش رو"
-        case .none: "پیش از آغاز سال تحصیلی"
+        case .present: L("حاضر", "Present")
+        case .late: L("تأخیر", "Late")
+        case .excused: L("غیبت موجه", "Excused absence")
+        case .absent: L("غیبت ناموجه", "Unexcused absence")
+        case .holiday: L("تعطیل", "Holiday")
+        case .future: L("پیش رو", "Upcoming")
+        case .none: L("پیش از آغاز سال تحصیلی", "Before the school year")
         }
     }
 
@@ -318,10 +343,10 @@ struct SchoolRequest: Codable, Identifiable, Hashable {
 
         var title: String {
             switch self {
-            case .leave: "مرخصی"
-            case .certificate: "گواهی"
-            case .grade: "اصلاح نمره"
-            case .other: "سایر"
+            case .leave: L("مرخصی", "Leave")
+            case .certificate: L("گواهی", "Certificate")
+            case .grade: L("اصلاح نمره", "Grade Correction")
+            case .other: L("سایر", "Other")
             }
         }
 
@@ -340,9 +365,9 @@ struct SchoolRequest: Codable, Identifiable, Hashable {
 
         var title: String {
             switch self {
-            case .submitted: "ثبت‌شده"
-            case .reviewing: "در بررسی"
-            case .done: "انجام‌شده"
+            case .submitted: L("ثبت‌شده", "Submitted")
+            case .reviewing: L("در بررسی", "Under Review")
+            case .done: L("انجام‌شده", "Done")
             }
         }
     }
@@ -381,11 +406,11 @@ enum ExamKind: String, Codable, Hashable {
 
     var title: String {
         switch self {
-        case .monthly: "امتحان ماهانه"
-        case .term1: "امتحان ترم اول"
-        case .term2: "امتحان ترم دوم"
-        case .quiz: "امتحان تستی"
-        case .other: "سایر"
+        case .monthly: L("امتحان ماهانه", "Monthly Exam")
+        case .term1: L("امتحان ترم اول", "Term 1 Exam")
+        case .term2: L("امتحان ترم دوم", "Term 2 Exam")
+        case .quiz: L("امتحان تستی", "Quiz")
+        case .other: L("سایر", "Other")
         }
     }
 }
@@ -462,8 +487,12 @@ extension Exam {
 
     /// The reminder text: the subject, the start time and the room, as far as the school has published them.
     func reminderBody(kind: ExamReminderMoment.Kind) -> String {
-        var parts = [kind == .dayBefore ? "فردا امتحان \(subjectName)" : "امتحان \(subjectName) تا یک ساعت دیگر آغاز می‌شود"]
-        if let start { parts.append("ساعت \(SchoolCalendar.time(start))") }
+        var parts = [kind == .dayBefore
+            ? L("فردا امتحان \(subjectName)", "\(subjectName) exam tomorrow")
+            : L("امتحان \(subjectName) تا یک ساعت دیگر آغاز می‌شود", "\(subjectName) exam starts in one hour")]
+        if let start {
+            parts.append(L("ساعت \(SchoolCalendar.time(start))", "at \(SchoolCalendar.time(start))"))
+        }
         if let room = room?.trimmingCharacters(in: .whitespacesAndNewlines), !room.isEmpty { parts.append(room) }
         return parts.joined(separator: " • ")
     }
@@ -628,7 +657,7 @@ struct SchoolData: Codable {
 
     /// The Jalali month with the given year and month (1 = فروردین) laid out as a calendar grid.
     func attendanceMonth(year: Int, month: Int, now: Date = .now) -> AttendanceMonth {
-        let calendar = SchoolCalendar.calendar
+        let calendar = SchoolCalendar.displayCalendar
         var components = DateComponents()
         components.year = year
         components.month = month
@@ -650,9 +679,9 @@ struct SchoolData: Codable {
                                leading: SchoolCalendar.schoolDay(first), cells: cells)
     }
 
-    /// The Jalali month that contains `now`.
+    /// The displayed month that contains `now`.
     func attendanceMonth(containing now: Date = .now) -> AttendanceMonth {
-        let parts = SchoolCalendar.calendar.dateComponents([.year, .month], from: now)
+        let parts = SchoolCalendar.displayCalendar.dateComponents([.year, .month], from: now)
         return attendanceMonth(year: parts.year ?? 1404, month: parts.month ?? 1, now: now)
     }
 

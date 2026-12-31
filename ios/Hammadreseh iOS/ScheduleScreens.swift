@@ -18,26 +18,27 @@ struct HomeScreen: View {
                 VStack(alignment: .leading, spacing: 18) {
                     VStack(alignment: .leading, spacing: 6) {
                         if store.demo {
-                            Label("حالت نمونه", systemImage: "sparkles")
+                            Label(L("حالت نمونه", "Demo Mode"), systemImage: "sparkles")
                                 .font(.caption.bold()).foregroundStyle(tint)
                                 .padding(.horizontal, 10).padding(.vertical, 5)
                                 .background(tint.opacity(0.12), in: Capsule())
                         }
                         Text(SchoolCalendar.label(context.date)).font(.subheadline).foregroundStyle(.secondary)
-                        Text("روز بخیر، \(data.profile.fullName.split(separator: " ").first.map(String.init) ?? "دوست من")")
+                        let firstName = data.profile.fullName.split(separator: " ").first.map(String.init)
+                        Text(L("روز بخیر، \(firstName ?? "دوست من")", "Hello, \(firstName ?? "friend")"))
                             .font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
                         Text(summary(context.date, slots: slots))
                             .font(.subheadline).foregroundStyle(.secondary)
                         if let code = data.profile.classCode {
-                            Text("کلاس \(code)").font(.subheadline).foregroundStyle(.secondary)
+                            Text(L("کلاس \(code)", "Class \(code)")).font(.subheadline).foregroundStyle(.secondary)
                         }
                     }
                     ClassStatus(timetable: data.timetable, now: context.date) { slot, date in
                         lesson = LessonTarget(slot: slot, date: date)
                     }
-                    SectionHeading(title: "امروز", action: "برنامهٔ هفته", perform: openSchedule)
+                    SectionHeading(title: L("امروز", "Today"), action: L("برنامهٔ هفته", "Week Schedule"), perform: openSchedule)
                     if slots.isEmpty {
-                        EmptyCard(title: day >= 5 ? "پایان هفته است" : "برنامه‌ای برای امروز ثبت نشده", icon: "calendar")
+                        EmptyCard(title: day >= 5 ? L("پایان هفته است", "It’s the weekend") : L("برنامه‌ای برای امروز ثبت نشده", "No schedule for today"), icon: "calendar")
                     } else {
                         ScrollView(.horizontal) {
                             HStack(spacing: 8) {
@@ -62,34 +63,34 @@ struct HomeScreen: View {
                 let upcomingExams = data.examsSoon(now: context.date)
                 if !upcomingExams.isEmpty {
                     VStack(alignment: .leading, spacing: 12) {
-                        SectionHeading(title: "امتحان‌های امروز و فردا")
+                        SectionHeading(title: L("امتحان‌های امروز و فردا", "Today’s and Tomorrow’s Exams"))
                         UpcomingExamsCard(items: upcomingExams)
                     }
                 }
             }
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 74), spacing: 10)], spacing: 14) {
-                shortcut("کارنامه", "graduationcap.fill", .blue, .grades)
-                shortcut("حضور و غیاب", "person.crop.circle.badge.checkmark", .green, .attendance)
-                shortcut("مطالعه", "list.bullet.clipboard.fill", tint, .study)
-                shortcut("اطلاعیه‌ها", "megaphone.fill", .orange, .bulletins)
-                shortcut("درخواست‌ها", "tray.fill", .teal, .requests)
-                shortcut("برنامهٔ امتحانی", "calendar.badge.clock", .indigo, .exams)
-                shortcut("مشاور", "sparkles", .purple, .advisor)
+                shortcut(L("کارنامه", "Report Card"), "graduationcap.fill", .blue, .grades)
+                shortcut(L("حضور و غیاب", "Attendance"), "person.crop.circle.badge.checkmark", .green, .attendance)
+                shortcut(L("مطالعه", "Study"), "list.bullet.clipboard.fill", tint, .study)
+                shortcut(L("اطلاعیه‌ها", "Announcements"), "megaphone.fill", .orange, .bulletins)
+                shortcut(L("درخواست‌ها", "Requests"), "tray.fill", .teal, .requests)
+                shortcut(L("برنامهٔ امتحانی", "Exam Schedule"), "calendar.badge.clock", .indigo, .exams)
+                shortcut(L("مشاور", "Advisor"), "sparkles", .purple, .advisor)
             }.padding(.vertical, 7)
-            SectionHeading(title: "امتیازها")
+            SectionHeading(title: L("امتیازها", "Points"))
             PointsCard(data: data)
-            SectionHeading(title: "مطالعه")
+            SectionHeading(title: L("مطالعه", "Study"))
             TimelineView(.everyMinute) { _ in StudyCard() }
-            SectionHeading(title: "حضور و غیاب")
+            SectionHeading(title: L("حضور و غیاب", "Attendance"))
             AttendanceCard(data: data)
             if let bulletin = data.bulletins.first {
-                SectionHeading(title: "اطلاعیهٔ مدرسه", action: "همه", perform: openBulletins)
+                SectionHeading(title: L("اطلاعیهٔ مدرسه", "School Announcement"), action: L("همه", "All"), perform: openBulletins)
                 LatestBulletinCard(item: bulletin)
             }
-            SectionHeading(title: "تکالیف نزدیک", action: "همهٔ تکالیف", perform: openHomework)
+            SectionHeading(title: L("تکالیف نزدیک", "Upcoming Homework"), action: L("همهٔ تکالیف", "All Homework"), perform: openHomework)
             let upcoming = data.assignments.filter { !store.completed.contains($0.id) }.prefix(3)
             if upcoming.isEmpty {
-                EmptyCard(title: "تکلیف بازی ندارید", icon: "checkmark.circle")
+                EmptyCard(title: L("تکلیف بازی ندارید", "You have no open homework"), icon: "checkmark.circle")
             } else {
                 VStack(spacing: 8) {
                     ForEach(upcoming) { item in AssignmentRow(item: item) }
@@ -97,18 +98,18 @@ struct HomeScreen: View {
             }
         }
         .refreshable { await store.refresh() }
-        .navigationTitle("هم‌مدرسه")
+        .navigationTitle(L("هم‌مدرسه", "HamMadreseh"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 NavigationLink(value: SchoolRoute.search) {
                     Image(systemName: "magnifyingglass")
-                }.accessibilityLabel("جست‌وجو")
+                }.accessibilityLabel(L("جست‌وجو", "Search"))
             }
             ToolbarItem(placement: .topBarTrailing) {
                 NavigationLink(value: SchoolRoute.bulletins) {
                     Image(systemName: store.read.isSuperset(of: data.bulletins.map(\.id)) ? "bell" : "bell.badge")
-                }.accessibilityLabel("اطلاعیه‌ها")
+                }.accessibilityLabel(L("اطلاعیه‌ها", "Announcements"))
             }
         }
         .sheet(item: $lesson) { LessonSheet(target: $0) }
@@ -116,9 +117,13 @@ struct HomeScreen: View {
 
     /// «۳ کلاس امروز • ۱ تکلیف تا امشب» like the web home header.
     private func summary(_ now: Date, slots: [ScheduleSlot]) -> String {
-        var text = slots.isEmpty ? "امروز کلاسی ندارید" : "\(fa(slots.count)) کلاس امروز"
+        var text = slots.isEmpty
+            ? L("امروز کلاسی ندارید", "No classes today")
+            : L("\(fa(slots.count)) کلاس امروز", "\(fa(slots.count)) \(slots.count == 1 ? "class" : "classes") today")
         let due = data.dueSoon(store.completed, now: now).count
-        if due > 0 { text += " • \(fa(due)) تکلیف تا امشب" }
+        if due > 0 {
+            text += L(" • \(fa(due)) تکلیف تا امشب", " • \(fa(due)) \(due == 1 ? "assignment" : "assignments") due tonight")
+        }
         return text
     }
 
@@ -152,7 +157,11 @@ struct ClassStatus: View {
         let comingDay = (1...7).map { (day + $0) % 7 }.first { !ScheduleSlot.forDay($0, in: timetable).isEmpty }
         let nextDay = comingDay.flatMap { ScheduleSlot.forDay($0, in: timetable).first }
         let isBreak = current == nil && later != nil && slots.contains { $0.end <= time }
-        let label = current != nil ? "در حال برگزاری" : isBreak ? "زنگ تفریح • کلاس بعدی" : later != nil ? "زنگ بعدی" : slots.isEmpty ? "کلاسی برای امروز نیست" : "کلاس‌های امروز تمام شد"
+        let label = current != nil ? L("در حال برگزاری", "In Progress")
+            : isBreak ? L("زنگ تفریح • کلاس بعدی", "Break • Next Class")
+            : later != nil ? L("زنگ بعدی", "Next Period")
+            : slots.isEmpty ? L("کلاسی برای امروز نیست", "No Classes Today")
+            : L("کلاس‌های امروز تمام شد", "Today’s Classes Are Over")
         if let slot = current ?? later ?? nextDay {
             let subject = Subject.forID(slot.lesson.subjectId)
             let slotDate = current != nil || later != nil ? now : comingDay.map { ClassStatus.comingDate($0, after: day, now: now) } ?? now
@@ -172,7 +181,7 @@ struct ClassStatus: View {
                     }
                     if current != nil {
                         ProgressView(value: Double(time - slot.start), total: Double(slot.end - slot.start))
-                        Text("\(fa(slot.end - time)) دقیقه تا پایان").font(.footnote).foregroundStyle(.secondary)
+                        Text(L("\(fa(slot.end - time)) دقیقه تا پایان", "\(fa(slot.end - time)) min left")).font(.footnote).foregroundStyle(.secondary)
                     } else {
                         let prefix = current == nil && later == nil ? comingDay.map { "\(SchoolCalendar.weekdays[$0]) • " } ?? "" : ""
                         Text(prefix + slot.time).font(.footnote.weight(.semibold))
@@ -182,7 +191,7 @@ struct ClassStatus: View {
                 }.schoolCard(padding: 20)
             }.buttonStyle(.plain)
         } else {
-            EmptyCard(title: "برنامهٔ کلاس هنوز ثبت نشده", icon: "calendar.badge.clock")
+            EmptyCard(title: L("برنامهٔ کلاس هنوز ثبت نشده", "No Timetable Yet"), icon: "calendar.badge.clock")
         }
     }
 
@@ -212,12 +221,12 @@ struct ScheduleScreen: View {
     var body: some View {
         SchoolPage {
             if let code = data.profile.classCode {
-                Text("کلاس \(code) • زمان به وقت تهران").font(.subheadline).foregroundStyle(.secondary)
+                Text(L("کلاس \(code) • زمان به وقت تهران", "Class \(code) • Tehran Time")).font(.subheadline).foregroundStyle(.secondary)
             }
-            Picker("نمای برنامه", selection: $mode) {
-                Text("روزانه").tag(ScheduleViewMode.day)
-                Text("هفتگی").tag(ScheduleViewMode.list)
-                Text("جدول").tag(ScheduleViewMode.table)
+            Picker(L("نمای برنامه", "Schedule View"), selection: $mode) {
+                Text(L("روزانه", "Day")).tag(ScheduleViewMode.day)
+                Text(L("هفتگی", "Week")).tag(ScheduleViewMode.list)
+                Text(L("جدول", "Table")).tag(ScheduleViewMode.table)
             }.pickerStyle(.segmented)
             TimelineView(.everyMinute) { context in
                 ClassStatus(timetable: data.timetable, now: context.date) { slot, date in
@@ -243,7 +252,7 @@ struct ScheduleScreen: View {
                             Button { day = index } label: {
                                 VStack(spacing: 5) {
                                     Text(SchoolCalendar.weekdays[index]).font(.caption.bold())
-                                    Text(fa(SchoolCalendar.calendar.component(.day, from: SchoolCalendar.weekDate(index))))
+                                    Text(fa(SchoolCalendar.displayCalendar.component(.day, from: SchoolCalendar.weekDate(index))))
                                         .font(.title3.bold())
                                 }
                                 .frame(minWidth: typeSize.isAccessibilitySize ? 92 : 63, minHeight: 67)
@@ -259,7 +268,7 @@ struct ScheduleScreen: View {
                 lessonRows(day)
             }
         }
-        .navigationTitle("برنامهٔ هفتگی")
+        .navigationTitle(L("برنامهٔ هفتگی", "Weekly Schedule"))
         .refreshable { await store.refresh() }
         .sheet(item: $lesson) { LessonSheet(target: $0) }
         .onReceive(NotificationCenter.default.publisher(for: .schoolShortcut)) { _ in openRequestedLesson() }
@@ -293,7 +302,7 @@ struct ScheduleScreen: View {
         let slots = ScheduleSlot.forDay(day, in: data.timetable)
         let date = SchoolCalendar.weekDate(day)
         if slots.isEmpty {
-            EmptyCard(title: "کلاسی ثبت نشده", icon: "calendar")
+            EmptyCard(title: L("کلاسی ثبت نشده", "No Classes Recorded"), icon: "calendar")
         } else {
             VStack(spacing: 8) {
                 ForEach(slots) { slot in
@@ -341,13 +350,14 @@ private struct WeekTable: View {
                 TimelineView(.everyMinute) { context in
                     grid(now: context.date)
                 }
-                Text("ساعت هر زنگ در هر روز کمی فرق دارد؛ برای دیدن ساعت و جزئیات کلاس روی خانهٔ آن بزنید.")
+                Text(L("ساعت هر زنگ در هر روز کمی فرق دارد؛ برای دیدن ساعت و جزئیات کلاس روی خانهٔ آن بزنید.",
+                       "Each period’s time differs slightly by day; tap a cell to see the class time and details."))
                     .font(.footnote).foregroundStyle(.secondary)
             }
             .schoolCard(padding: 10)
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         } else {
-            EmptyCard(title: "کلاسی ثبت نشده", icon: "calendar")
+            EmptyCard(title: L("کلاسی ثبت نشده", "No Classes Recorded"), icon: "calendar")
         }
     }
 
@@ -383,9 +393,9 @@ private struct WeekTable: View {
         let isToday = day == today
         let holiday = slotsByDay[day].isEmpty
         let date = SchoolCalendar.weekDate(day, from: now)
-        let tag = holiday ? "تعطیل"
-            : isToday ? "امروز"
-            : fa(SchoolCalendar.calendar.component(.day, from: date))
+        let tag = holiday ? L("تعطیل", "Off")
+            : isToday ? L("امروز", "Today")
+            : fa(SchoolCalendar.displayCalendar.component(.day, from: date))
         return VStack(spacing: 3) {
             Text(SchoolCalendar.weekdays[day])
                 .font(.caption2.weight(.bold))
@@ -401,7 +411,9 @@ private struct WeekTable: View {
         .padding(.horizontal, 2)
         .background(isToday ? tint : schoolCanvas, in: .rect(cornerRadius: 10))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(SchoolCalendar.weekdays[day] + (isToday ? "، امروز" : "") + (holiday ? "، تعطیل" : ""))
+        .accessibilityLabel(SchoolCalendar.weekdays[day]
+                            + (isToday ? L("، امروز", ", today") : "")
+                            + (holiday ? L("، تعطیل", ", holiday") : ""))
         .accessibilityAddTraits(isToday ? [.isSelected] : [])
     }
 
@@ -414,7 +426,7 @@ private struct WeekTable: View {
                     .font(.caption2.weight(.bold))
                     .monospacedDigit()
             }
-            Text("زنگ \(fa(period))")
+            Text(L("زنگ \(fa(period))", "Period \(fa(period))"))
                 .font(.caption2)
                 .foregroundStyle(.secondary)
         }
@@ -424,7 +436,10 @@ private struct WeekTable: View {
         .frame(width: timeWidth)
         .frame(maxHeight: .infinity, alignment: .top)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(start.map { "زنگ \(fa(period))، ساعت شروع \(SchoolCalendar.time($0))" } ?? "زنگ \(fa(period))")
+        .accessibilityLabel(start.map {
+            L("زنگ \(fa(period))، ساعت شروع \(SchoolCalendar.time($0))",
+              "Period \(fa(period)), starts at \(SchoolCalendar.time($0))")
+        } ?? L("زنگ \(fa(period))", "Period \(fa(period))"))
     }
 
     @ViewBuilder
@@ -455,7 +470,8 @@ private struct WeekTable: View {
                     .strokeBorder(isToday ? tint.opacity(0.4) : Color.secondary.opacity(0.25),
                                   style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
             }
-            .accessibilityLabel("\(SchoolCalendar.weekdays[day])، زنگ \(fa(period)): کلاس ندارد")
+            .accessibilityLabel(L("\(SchoolCalendar.weekdays[day])، زنگ \(fa(period)): کلاس ندارد",
+                                  "\(SchoolCalendar.weekdays[day]), period \(fa(period)): no class"))
     }
 
     private func lessonButton(_ slot: ScheduleSlot, day: Int, date: Date, isToday: Bool, minute: Int) -> some View {
@@ -474,7 +490,7 @@ private struct WeekTable: View {
                         .foregroundStyle(.secondary)
                 }
                 if live {
-                    Text("اکنون")
+                    Text(L("اکنون", "Now"))
                         .font(.caption2.weight(.bold))
                         .foregroundStyle(.white)
                         .padding(.horizontal, 5)
@@ -500,13 +516,13 @@ private struct WeekTable: View {
     }
 
     private func lessonLabel(_ slot: ScheduleSlot, subject: Subject, day: Int, live: Bool) -> String {
-        var parts = [SchoolCalendar.weekdays[day], "زنگ \(fa(slot.period))"]
-        if slot.half > 0 { parts.append("نیم‌زنگ \(fa(slot.half))") }
+        var parts = [SchoolCalendar.weekdays[day], L("زنگ \(fa(slot.period))", "Period \(fa(slot.period))")]
+        if slot.half > 0 { parts.append(L("نیم‌زنگ \(fa(slot.half))", "Part \(fa(slot.half))")) }
         parts.append(subject.name)
         if let teacher = slot.lesson.teacher, !teacher.isEmpty { parts.append(teacher) }
         parts.append(slot.time)
-        if live { parts.append("در حال برگزاری") }
-        return parts.joined(separator: "، ")
+        if live { parts.append(L("در حال برگزاری", "In Progress")) }
+        return parts.joined(separator: L("، ", ", "))
     }
 }
 
@@ -536,32 +552,35 @@ struct LessonSheet: View {
                     Text(subject.name).font(.title.bold())
                     if slot.period > 0 {
                         Label(slot.time, systemImage: "clock").font(.subheadline)
-                        Text(slot.half == 0 ? "زنگ \(fa(slot.period))" : "زنگ \(fa(slot.period)) • نیم‌زنگ \(fa(slot.half))")
+                        Text(slot.half == 0
+                             ? L("زنگ \(fa(slot.period))", "Period \(fa(slot.period))")
+                             : L("زنگ \(fa(slot.period)) • نیم‌زنگ \(fa(slot.half))", "Period \(fa(slot.period)) • Part \(fa(slot.half))"))
                             .font(.subheadline).foregroundStyle(.secondary)
                     }
                     if !slot.lesson.topic.isEmpty { Text(slot.lesson.topic).font(.body) }
                     if let teacher = slot.lesson.teacher, !teacher.isEmpty { Label(teacher, systemImage: "person") }
                     if let note = slot.lesson.note, !note.isEmpty { Label(note, systemImage: "note.text") }
                 }.schoolCard()
-                SectionHeading(title: "یادداشت شخصی")
+                SectionHeading(title: L("یادداشت شخصی", "Personal Note"))
                 VStack(alignment: .leading, spacing: 10) {
                     Label(SchoolCalendar.label(target.date), systemImage: "calendar")
                         .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                    TextField("مثلاً: فردا تمرین صفحهٔ ۱۲ را ببرم", text: $text, axis: .vertical)
+                    TextField(L("مثلاً: فردا تمرین صفحهٔ ۱۲ را ببرم", "e.g. Bring the page 12 exercise tomorrow"), text: $text, axis: .vertical)
                         .lineLimit(3...8)
                     if !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                         Divider()
                         Button(role: .destructive) { confirmDelete = true } label: {
-                            Label("حذف یادداشت", systemImage: "trash").font(.subheadline)
+                            Label(L("حذف یادداشت", "Delete Note"), systemImage: "trash").font(.subheadline)
                         }
                     }
                 }.schoolCard()
-                Text("یادداشت خودکار روی همین دستگاه و جدا برای همین حساب ذخیره می‌شود.")
+                Text(L("یادداشت خودکار روی همین دستگاه و جدا برای همین حساب ذخیره می‌شود.",
+                       "The note is saved automatically on this device, separately for this account."))
                     .font(.footnote).foregroundStyle(.secondary)
             }
-            .navigationTitle("جزئیات کلاس")
+            .navigationTitle(L("جزئیات کلاس", "Class Details"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("بستن") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(L("بستن", "Done")) { dismiss() } } }
         }
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
@@ -569,12 +588,12 @@ struct LessonSheet: View {
         .onChange(of: text) { _, value in
             store.saveNote(value, subjectId: subjectId, date: target.date)
         }
-        .confirmationDialog("این یادداشت حذف شود؟", isPresented: $confirmDelete, titleVisibility: .visible) {
-            Button("حذف", role: .destructive) {
+        .confirmationDialog(L("این یادداشت حذف شود؟", "Delete this note?"), isPresented: $confirmDelete, titleVisibility: .visible) {
+            Button(L("حذف", "Delete"), role: .destructive) {
                 store.deleteNote(subjectId: subjectId, date: target.date)
                 text = ""
             }
-            Button("انصراف", role: .cancel) {}
+            Button(L("انصراف", "Cancel"), role: .cancel) {}
         }
     }
 }

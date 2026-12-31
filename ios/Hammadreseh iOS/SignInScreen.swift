@@ -17,15 +17,16 @@ struct SignInScreen: View {
             VStack(alignment: .leading, spacing: 24) {
                 SymbolTile(symbol: "book.fill", color: tint, size: 64)
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("هم‌مدرسه").font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
-                    Text("برنامهٔ کلاس، تکالیف و کارنامه\nهمه در یک جا، کنار شما.")
+                    Text(L("هم‌مدرسه", "HamMadreseh")).font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
+                    Text(L("برنامهٔ کلاس، تکالیف و کارنامه\nهمه در یک جا، کنار شما.",
+                           "Your class schedule, homework and report card,\nall in one place with you."))
                         .font(.title3).foregroundStyle(.secondary)
                 }
                 if store.configured {
                     VStack(alignment: .leading, spacing: 14) {
-                        Text("ورود به حساب مدرسه").font(.headline)
+                        Text(L("ورود به حساب مدرسه", "Sign In to Your School Account")).font(.headline)
                         VStack(alignment: .leading, spacing: 14) {
-                            TextField("نام کاربری", text: $username)
+                            TextField(L("نام کاربری", "Username"), text: $username)
                                 .textContentType(.username)
                                 .textInputAutocapitalization(.never)
                                 .autocorrectionDisabled()
@@ -43,9 +44,9 @@ struct SignInScreen: View {
                             HStack(spacing: 8) {
                                 Group {
                                     if revealed {
-                                        TextField("رمز عبور", text: $password)
+                                        TextField(L("رمز عبور", "Password"), text: $password)
                                     } else {
-                                        SecureField("رمز عبور", text: $password)
+                                        SecureField(L("رمز عبور", "Password"), text: $password)
                                     }
                                 }
                                 .textContentType(.password)
@@ -64,7 +65,7 @@ struct SignInScreen: View {
                                 }
                                 .buttonStyle(.plain)
                                 .foregroundStyle(.secondary)
-                                .accessibilityLabel(revealed ? "پنهان کردن رمز" : "نمایش رمز")
+                                .accessibilityLabel(revealed ? L("پنهان کردن رمز", "Hide Password") : L("نمایش رمز", "Show Password"))
                             }
                         }
                         if let issue = store.issue {
@@ -78,10 +79,10 @@ struct SignInScreen: View {
                                 if store.busy {
                                     HStack(spacing: 8) {
                                         ProgressView().tint(.white)
-                                        Text("در حال ورود…")
+                                        Text(L("در حال ورود…", "Signing In…"))
                                     }
                                 } else {
-                                    Text("ورود")
+                                    Text(L("ورود", "Sign In"))
                                 }
                             }
                             .frame(maxWidth: .infinity, minHeight: 36)
@@ -90,31 +91,32 @@ struct SignInScreen: View {
                         .disabled(!ready)
                         .accessibilityIdentifier("school-sign-in")
                         if name.count > 0 && name.count < 3 {
-                            Text("نام کاربری دست‌کم سه نویسه است.")
+                            Text(L("نام کاربری دست‌کم سه نویسه است.", "Username must be at least three characters."))
                                 .font(.footnote).foregroundStyle(.secondary)
                         }
                     }.schoolCard()
                 } else {
                     VStack(alignment: .leading, spacing: 8) {
-                        Label("ورود به حساب مدرسه در دسترس نیست", systemImage: "exclamationmark.triangle")
+                        Label(L("ورود به حساب مدرسه در دسترس نیست", "School account sign-in unavailable"), systemImage: "exclamationmark.triangle")
                             .font(.headline)
-                        Text(SchoolAPI.configurationProblem ?? "اتصال به سرویس مدرسه تنظیم نشده است.")
+                        Text(SchoolAPI.configurationProblem ?? L("اتصال به سرویس مدرسه تنظیم نشده است.", "The school service connection is not configured."))
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
-                        Text("تا رفع این مشکل می‌توانید نسخهٔ نمونه را ببینید.")
+                        Text(L("تا رفع این مشکل می‌توانید نسخهٔ نمونه را ببینید.", "Until this is fixed, you can open the demo version."))
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                     }
                     .schoolCard()
                 }
                 Button { store.openDemo() } label: {
-                    Label("مشاهدهٔ نسخهٔ نمونه", systemImage: "sparkles")
+                    Label(L("مشاهدهٔ نسخهٔ نمونه", "View Demo"), systemImage: "sparkles")
                         .frame(maxWidth: .infinity, minHeight: 34)
                 }
                 .buttonStyle(.bordered)
                 .accessibilityIdentifier("open-demo")
                 .disabled(store.busy)
-                Text("نام کاربری و رمزی که مدرسه به شما داده است را وارد کنید. حالت نمونه از اطلاعات ساختگی استفاده می‌کند و به حساب مدرسه متصل نیست.")
+                Text(L("نام کاربری و رمزی که مدرسه به شما داده است را وارد کنید. حالت نمونه از اطلاعات ساختگی استفاده می‌کند و به حساب مدرسه متصل نیست.",
+                       "Enter the username and password your school gave you. Demo mode uses fictional data and is not connected to a school account."))
                     .font(.footnote).foregroundStyle(.secondary)
             }
             .padding(.top, 32)
@@ -146,35 +148,36 @@ struct ChangePasswordSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    Text("رمز اولیه‌ای که مدرسه به شما داده است بهتر است عوض شود تا حسابتان امن بماند. این کار اختیاری است.")
+                    Text(L("رمز اولیه‌ای که مدرسه به شما داده است بهتر است عوض شود تا حسابتان امن بماند. این کار اختیاری است.",
+                           "It is best to change the initial password your school gave you to keep your account safe. This is optional."))
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
                 Section {
-                    SecureField("رمز جدید", text: $password)
+                    SecureField(L("رمز جدید", "New Password"), text: $password)
                         .textContentType(.newPassword)
-                    SecureField("تکرار رمز جدید", text: $confirm)
+                    SecureField(L("تکرار رمز جدید", "Confirm New Password"), text: $confirm)
                         .textContentType(.newPassword)
                 } footer: {
                     if let error {
                         Text(error).foregroundStyle(.red)
                     } else {
-                        Text("رمز باید دست‌کم \(fa(minimum)) نویسه باشد.")
+                        Text(L("رمز باید دست‌کم \(fa(minimum)) نویسه باشد.", "Password must be at least \(fa(minimum)) characters."))
                     }
                 }
             }
-            .navigationTitle("تغییر رمز عبور")
+            .navigationTitle(L("تغییر رمز عبور", "Change Password"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("بعداً") {
+                    Button(L("بعداً", "Later")) {
                         store.dismissPasswordSuggestion()
                         dismiss()
                     }
                     .disabled(busy)
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(busy ? "در حال ذخیره…" : "تغییر رمز") { submit() }
+                    Button(busy ? L("در حال ذخیره…", "Saving…") : L("تغییر رمز", "Change Password")) { submit() }
                         .disabled(busy)
                 }
             }
@@ -186,11 +189,11 @@ struct ChangePasswordSheet: View {
     private func submit() {
         guard !busy else { return }
         guard password.count >= minimum else {
-            error = "رمز باید دست‌کم \(fa(minimum)) نویسه باشد."
+            error = L("رمز باید دست‌کم \(fa(minimum)) نویسه باشد.", "Password must be at least \(fa(minimum)) characters.")
             return
         }
         guard password == confirm else {
-            error = "دو رمز یکسان نیستند."
+            error = L("دو رمز یکسان نیستند.", "The passwords do not match.")
             return
         }
         error = nil

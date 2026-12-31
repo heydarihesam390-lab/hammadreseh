@@ -13,11 +13,12 @@ struct SearchScreen: View {
             .filter { $0.searchText.contains(needle) }
         SchoolPage {
             if needle.isEmpty {
-                EmptyCard(title: "جست‌وجو در هم‌مدرسه", icon: "magnifyingglass",
-                          detail: "نام درس، تکلیف، اطلاعیه، امتحان، یادداشت یا درخواست را بنویسید. نیم‌فاصله و اعراب مهم نیستند.")
+                EmptyCard(title: L("جست‌وجو در هم‌مدرسه", "Search HamMadreseh"), icon: "magnifyingglass",
+                          detail: L("نام درس، تکلیف، اطلاعیه، امتحان، یادداشت یا درخواست را بنویسید. نیم‌فاصله و اعراب مهم نیستند.",
+                                    "Type a subject, homework, announcement, exam, note or request. Half-spaces and diacritics do not matter."))
                 let hints = suggestions
                 if !hints.isEmpty {
-                    SectionHeading(title: "پیشنهادها")
+                    SectionHeading(title: L("پیشنهادها", "Suggestions"))
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 104), spacing: 8)], alignment: .leading, spacing: 8) {
                         ForEach(hints, id: \.self) { hint in
                             Button { query = hint } label: {
@@ -31,8 +32,9 @@ struct SearchScreen: View {
                     }
                 }
             } else if results.isEmpty {
-                EmptyCard(title: "نتیجه‌ای پیدا نشد", icon: "magnifyingglass",
-                          detail: "برای «\(query)» چیزی پیدا نشد. املا یا کلمهٔ دیگری را امتحان کنید.")
+                EmptyCard(title: L("نتیجه‌ای پیدا نشد", "No Results Found"), icon: "magnifyingglass",
+                          detail: L("برای «\(query)» چیزی پیدا نشد. املا یا کلمهٔ دیگری را امتحان کنید.",
+                                    "Nothing found for “\(query).” Try a different spelling or word."))
             } else {
                 ForEach(SearchResult.Kind.allCases, id: \.self) { kind in
                     let items = results.filter { $0.kind == kind }
@@ -51,14 +53,15 @@ struct SearchScreen: View {
                         }
                     }
                 }
-                Text("\(fa(results.count)) نتیجه از جست‌وجوی «\(query)»")
+                Text(L("\(fa(results.count)) نتیجه از جست‌وجوی «\(query)»",
+                       "\(fa(results.count)) \(results.count == 1 ? "result" : "results") for “\(query)”"))
                     .font(.footnote).foregroundStyle(.secondary)
             }
         }
-        .navigationTitle("جست‌وجو")
+        .navigationTitle(L("جست‌وجو", "Search"))
         .navigationBarTitleDisplayMode(.inline)
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always),
-                    prompt: "جست‌وجوی درس، تکلیف، اطلاعیه…")
+                    prompt: L("جست‌وجوی درس، تکلیف، اطلاعیه…", "Search subjects, homework, announcements…"))
         .scrollDismissesKeyboard(.immediately)
         .sheet(item: $lesson) { LessonSheet(target: $0) }
     }
@@ -101,7 +104,8 @@ private struct SearchRowLabel: View {
         }
         .schoolCard(padding: 13)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(result.kind.title)، \(result.title)، \(result.detail)")
+        .accessibilityLabel(L("\(result.kind.title)، \(result.title)، \(result.detail)",
+                              "\(result.kind.title), \(result.title), \(result.detail)"))
     }
 }
 
@@ -112,12 +116,12 @@ private struct SearchResult: Identifiable {
 
         var title: String {
             switch self {
-            case .assignment: "تکلیف"
-            case .bulletin: "اطلاعیه"
-            case .exam: "امتحان"
-            case .lesson: "درس برنامه"
-            case .request: "درخواست"
-            case .note: "یادداشت"
+            case .assignment: L("تکلیف", "Homework")
+            case .bulletin: L("اطلاعیه", "Announcement")
+            case .exam: L("امتحان", "Exam")
+            case .lesson: L("درس برنامه", "Timetable Lesson")
+            case .request: L("درخواست", "Request")
+            case .note: L("یادداشت", "Note")
             }
         }
     }
@@ -162,7 +166,9 @@ private struct SearchResult: Identifiable {
                 let pairing = "\(slot.lesson.subjectId)|\(slot.lesson.topic)"
                 guard seen.insert(pairing).inserted else { continue }
                 let subject = Subject.forID(slot.lesson.subjectId)
-                let topic = slot.lesson.topic.isEmpty ? "روزهای \(SchoolCalendar.weekdays[day])" : slot.lesson.topic
+                let topic = slot.lesson.topic.isEmpty
+                    ? L("روزهای \(SchoolCalendar.weekdays[day])", "\(SchoolCalendar.weekdays[day])s")
+                    : slot.lesson.topic
                 out.append(SearchResult(id: "ls-\(pairing)-\(day)", kind: .lesson, title: subject.name,
                                         detail: topic, symbol: subject.symbol, color: subject.color,
                                         route: nil,
@@ -171,7 +177,9 @@ private struct SearchResult: Identifiable {
         }
         for item in requests {
             out.append(SearchResult(id: "rq-\(item.id.uuidString)", kind: .request, title: item.subject,
-                                    detail: item.detail.isEmpty ? "\(item.kind.title) • \(item.status.title)" : item.detail,
+                                    detail: item.detail.isEmpty
+                                        ? "\(item.kind.title) • \(item.status.title)"
+                                        : item.detail,
                                     symbol: item.kind.symbol, color: .teal,
                                     route: .requests, lessonTarget: nil))
         }

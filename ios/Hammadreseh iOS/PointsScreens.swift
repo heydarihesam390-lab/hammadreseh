@@ -10,7 +10,7 @@ struct PointsCard: View {
             VStack(alignment: .leading, spacing: 13) {
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
                     VStack(alignment: .leading, spacing: 3) {
-                        Text("امتیاز این نیمسال").font(.subheadline).foregroundStyle(.secondary)
+                        Text(L("امتیاز این نیمسال", "Points This Term")).font(.subheadline).foregroundStyle(.secondary)
                         Text(faSigned(data.pointsTotal))
                             .font(.system(size: 40, weight: .bold, design: .rounded))
                             .monospacedDigit()
@@ -19,21 +19,22 @@ struct PointsCard: View {
                     Spacer(minLength: 6)
                     if let mine = data.myRank {
                         VStack(alignment: .trailing, spacing: 3) {
-                            Text("رتبهٔ \(fa(mine.rank)) از \(fa(data.ranking.count))")
+                            Text(L("رتبهٔ \(fa(mine.rank)) از \(fa(data.ranking.count))",
+                                   "Rank \(fa(mine.rank)) of \(fa(data.ranking.count))"))
                                 .font(.subheadline.weight(.semibold))
                             if data.sharedRank {
-                                Text("مشترک با هم‌کلاسی‌ها").font(.caption).foregroundStyle(.secondary)
+                                Text(L("مشترک با هم‌کلاسی‌ها", "Tied with Classmates")).font(.caption).foregroundStyle(.secondary)
                             }
                         }
                     } else {
-                        Text("رتبه‌بندی کلاس منتشر نشده")
+                        Text(L("رتبه‌بندی کلاس منتشر نشده", "Class ranking not published"))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.trailing)
                     }
                 }
                 if data.points.isEmpty {
-                    Text("هنوز امتیازی ثبت نشده است.").font(.subheadline).foregroundStyle(.secondary)
+                    Text(L("هنوز امتیازی ثبت نشده است.", "No points recorded yet.")).font(.subheadline).foregroundStyle(.secondary)
                 } else {
                     Divider()
                     VStack(alignment: .leading, spacing: 10) {
@@ -44,7 +45,7 @@ struct PointsCard: View {
                     }
                 }
                 HStack(spacing: 4) {
-                    Text("همهٔ امتیازها").font(.subheadline.weight(.semibold)).foregroundStyle(tint)
+                    Text(L("همهٔ امتیازها", "All Points")).font(.subheadline.weight(.semibold)).foregroundStyle(tint)
                     Spacer(minLength: 0)
                     Image(systemName: "chevron.forward").font(.caption).foregroundStyle(.tertiary)
                 }
@@ -70,9 +71,9 @@ struct PointsScreen: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     summary
-                    Picker("بخش امتیازها", selection: $section) {
-                        Text("امتیازهای من").tag(Pane.mine)
-                        Text("رتبه‌بندی کلاس").tag(Pane.rank)
+                    Picker(L("بخش امتیازها", "Points Section"), selection: $section) {
+                        Text(L("امتیازهای من", "My Points")).tag(Pane.mine)
+                        Text(L("رتبه‌بندی کلاس", "Class Ranking")).tag(Pane.rank)
                     }.pickerStyle(.segmented)
                     if section == .mine {
                         myPoints
@@ -87,7 +88,7 @@ struct PointsScreen: View {
             }
             .background(schoolCanvas.ignoresSafeArea())
         }
-        .navigationTitle("امتیازات")
+        .navigationTitle(L("امتیازات", "Points"))
         .navigationBarTitleDisplayMode(.inline)
         .refreshable { await store.refresh() }
     }
@@ -98,7 +99,7 @@ struct PointsScreen: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("امتیاز شما").font(.subheadline).foregroundStyle(.secondary)
+                    Text(L("امتیاز شما", "Your Points")).font(.subheadline).foregroundStyle(.secondary)
                     Text(faSigned(data.pointsTotal))
                         .font(.system(size: 46, weight: .bold, design: .rounded))
                         .monospacedDigit()
@@ -107,21 +108,23 @@ struct PointsScreen: View {
                 Spacer(minLength: 8)
                 if let mine = data.myRank {
                     VStack(alignment: .trailing, spacing: 3) {
-                        Text("رتبهٔ \(fa(mine.rank))").font(.title3.bold())
-                        Text("از \(fa(data.ranking.count))\(data.sharedRank ? " • مشترک" : "")")
+                        Text(L("رتبهٔ \(fa(mine.rank))", "Rank \(fa(mine.rank))")).font(.title3.bold())
+                        Text(L("از \(fa(data.ranking.count))\(data.sharedRank ? " • مشترک" : "")",
+                               "of \(fa(data.ranking.count))\(data.sharedRank ? " • Tied" : "")"))
                             .font(.footnote).foregroundStyle(.secondary)
                     }
                 }
             }
             split
             HStack(spacing: 16) {
-                Label("مثبت: \(fa(data.pointsPositive))", systemImage: "arrow.up.right")
-                Label("منفی: \(fa(-data.pointsNegative))", systemImage: "arrow.down.right")
+                Label(L("مثبت: \(fa(data.pointsPositive))", "Positive: \(fa(data.pointsPositive))"), systemImage: "arrow.up.right")
+                Label(L("منفی: \(fa(-data.pointsNegative))", "Negative: \(fa(-data.pointsNegative))"), systemImage: "arrow.down.right")
             }
             .font(.footnote)
             .foregroundStyle(.secondary)
             if data.myRank == nil {
-                Text("رتبه‌بندی کلاس را مدرسه هنوز منتشر نکرده است؛ امتیازهای خودتان در فهرست پایین می‌آید.")
+                Text(L("رتبه‌بندی کلاس را مدرسه هنوز منتشر نکرده است؛ امتیازهای خودتان در فهرست پایین می‌آید.",
+                       "The school has not published the class ranking yet; your own points appear in the list below."))
                     .font(.footnote).foregroundStyle(.secondary)
             }
         }
@@ -148,7 +151,8 @@ struct PointsScreen: View {
         }
         .frame(height: 8)
         .accessibilityElement()
-        .accessibilityLabel("\(fa(data.pointsPositive)) امتیاز مثبت و \(fa(-data.pointsNegative)) امتیاز منفی")
+        .accessibilityLabel(L("\(fa(data.pointsPositive)) امتیاز مثبت و \(fa(-data.pointsNegative)) امتیاز منفی",
+                              "\(fa(data.pointsPositive)) positive points and \(fa(-data.pointsNegative)) negative points"))
     }
 
     /* ---------------- My points ---------------- */
@@ -165,9 +169,9 @@ struct PointsScreen: View {
 
     @ViewBuilder private var myPoints: some View {
         HStack(spacing: 8) {
-            chip("همه (\(fa(data.points.count)))", .all)
-            chip("مثبت", .positive)
-            chip("منفی", .negative)
+            chip(L("همه (\(fa(data.points.count)))", "All (\(fa(data.points.count)))"), .all)
+            chip(L("مثبت", "Positive"), .positive)
+            chip(L("منفی", "Negative"), .negative)
         }
         if shown.isEmpty {
             EmptyCard(title: emptyTitle, icon: "medal")
@@ -180,9 +184,9 @@ struct PointsScreen: View {
 
     private var emptyTitle: String {
         switch filter {
-        case .positive: "هنوز امتیاز مثبتی ثبت نشده است."
-        case .negative: "امتیاز منفی ندارید."
-        case .all: "هنوز امتیازی ثبت نشده است."
+        case .positive: L("هنوز امتیاز مثبتی ثبت نشده است.", "No positive points recorded yet.")
+        case .negative: L("امتیاز منفی ندارید.", "You have no negative points.")
+        case .all: L("هنوز امتیازی ثبت نشده است.", "No points recorded yet.")
         }
     }
 
@@ -205,11 +209,12 @@ struct PointsScreen: View {
 
     @ViewBuilder private func ranking(_ proxy: ScrollViewProxy) -> some View {
         if data.ranking.isEmpty {
-            EmptyCard(title: "رتبه‌بندی کلاس در دسترس نیست", icon: "chart.bar.xaxis",
-                      detail: "مدرسه امتیازهای هم‌کلاسی‌ها را منتشر نکرده است. امتیازهای خودتان در بخش «امتیازهای من» دیده می‌شود.")
+            EmptyCard(title: L("رتبه‌بندی کلاس در دسترس نیست", "Class Ranking Unavailable"), icon: "chart.bar.xaxis",
+                      detail: L("مدرسه امتیازهای هم‌کلاسی‌ها را منتشر نکرده است. امتیازهای خودتان در بخش «امتیازهای من» دیده می‌شود.",
+                                "The school has not published classmates’ points. Your own points appear in “My Points.”"))
         } else {
             if podiumRows.isEmpty {
-                EmptyCard(title: "هنوز کسی در کلاس امتیاز مثبت نگرفته است", icon: "medal")
+                EmptyCard(title: L("هنوز کسی در کلاس امتیاز مثبت نگرفته است", "No One in the Class Has Positive Points Yet"), icon: "medal")
             } else {
                 Podium(rows: podiumRows)
             }
@@ -217,12 +222,12 @@ struct PointsScreen: View {
             let firstNonPositive = rest.firstIndex { $0.score <= 0 }
             let firstNegative = rest.firstIndex { $0.score < 0 }
             HStack(spacing: 8) {
-                Text("همهٔ کلاس").font(.title3.bold()).accessibilityAddTraits(.isHeader)
+                Text(L("همهٔ کلاس", "Whole Class")).font(.title3.bold()).accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 0)
                 Button {
                     withAnimation(.easeInOut) { proxy.scrollTo("rank-me", anchor: .center) }
                 } label: {
-                    Label("رتبهٔ من", systemImage: "location.circle")
+                    Label(L("رتبهٔ من", "My Rank"), systemImage: "location.circle")
                 }
                 .font(.subheadline.weight(.semibold))
                 .frame(minHeight: 44)
@@ -231,9 +236,13 @@ struct PointsScreen: View {
             VStack(spacing: 8) {
                 ForEach(Array(rest.enumerated()), id: \.element.id) { index, row in
                     if index == firstNonPositive {
-                        divider(row.score == 0 ? "بدون امتیاز" : "زیر صفر")
+                        if row.score == 0 {
+                            divider(L("بدون امتیاز", "No Points"))
+                        } else {
+                            divider(L("زیر صفر", "Below Zero"))
+                        }
                     } else if index == firstNegative && firstNegative != firstNonPositive {
-                        divider("زیر صفر")
+                        divider(L("زیر صفر", "Below Zero"))
                     }
                     rankRow(row)
                 }
@@ -265,7 +274,7 @@ struct PointsScreen: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(row.name).font(.subheadline.weight(row.me ? .semibold : .regular))
-                if row.me { Text("شما").font(.caption).foregroundStyle(.secondary) }
+                if row.me { Text(L("شما", "You")).font(.caption).foregroundStyle(.secondary) }
             }
             Spacer(minLength: 8)
             Text(faSigned(row.score))
@@ -282,7 +291,8 @@ struct PointsScreen: View {
         }
         .id(row.me ? "rank-me" : row.id)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("رتبهٔ \(fa(row.rank))، \(row.me ? "شما" : row.name)، \(scorePhrase(row.score))")
+        .accessibilityLabel(L("رتبهٔ \(fa(row.rank))، \(row.me ? "شما" : row.name)، \(scorePhrase(row.score))",
+                              "Rank \(fa(row.rank)), \(row.me ? "you" : row.name), \(scorePhrase(row.score))"))
     }
 }
 
@@ -312,7 +322,7 @@ private struct Podium: View {
                 .frame(width: 48, height: 48)
                 .background(row.me ? tint : Color(uiColor: .tertiarySystemFill), in: .circle)
                 .accessibilityHidden(true)
-            Text(row.me ? "شما" : row.name)
+            Text(row.me ? L("شما", "You") : row.name)
                 .font(.caption.weight(.semibold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
@@ -329,7 +339,8 @@ private struct Podium: View {
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("رتبهٔ \(fa(row.rank))، \(row.me ? "شما" : row.name)، \(scorePhrase(row.score))")
+        .accessibilityLabel(L("رتبهٔ \(fa(row.rank))، \(row.me ? "شما" : row.name)، \(scorePhrase(row.score))",
+                              "Rank \(fa(row.rank)), \(row.me ? "you" : row.name), \(scorePhrase(row.score))"))
     }
 }
 
@@ -376,14 +387,16 @@ struct PointRow: View {
     }
 
     private var supporting: String {
-        let from = point.subjectId.map { Subject.forID($0).name } ?? "مدرسه"
+        let from = point.subjectId.map { Subject.forID($0).name } ?? L("مدرسه", "School")
         guard let date = point.date else { return from }
         return "\(from) • \(SchoolCalendar.label(date))"
     }
 
     private var accessibilityLabel: String {
-        let sign = point.delta > 0 ? "مثبت \(fa(point.delta))" : point.delta < 0 ? "منفی \(fa(-point.delta))" : "بدون تغییر"
-        return "\(point.reason)، \(sign) امتیاز، \(supporting)"
+        let sign = point.delta > 0
+            ? L("مثبت \(fa(point.delta))", "plus \(fa(point.delta))")
+            : point.delta < 0 ? L("منفی \(fa(-point.delta))", "minus \(fa(-point.delta))") : L("بدون تغییر", "no change")
+        return L("\(point.reason)، \(sign) امتیاز، \(supporting)", "\(point.reason), \(sign) points, \(supporting)")
     }
 }
 
@@ -393,5 +406,7 @@ func schoolInitials(_ name: String) -> String {
 
 /// Words, not colour alone: «مثبت ۱۸» / «منفی ۱» / «بدون امتیاز».
 func scorePhrase(_ score: Int) -> String {
-    score > 0 ? "مثبت \(fa(score)) امتیاز" : score < 0 ? "منفی \(fa(-score)) امتیاز" : "بدون امتیاز"
+    score > 0
+        ? L("مثبت \(fa(score)) امتیاز", "plus \(fa(score)) points")
+        : score < 0 ? L("منفی \(fa(-score)) امتیاز", "minus \(fa(-score)) points") : L("بدون امتیاز", "no points")
 }
